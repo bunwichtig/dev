@@ -49,8 +49,8 @@ function taste(i){tasten[i].d=1;Ton.taste();if(L.fertig)return;if(!wach()){retur
  if(modus!='hoert'){modus='hoert';L.da=0}Ton.pfeife(TON[i],.3);tasten[i].an=.26;uhr=0;const st=L.stufe,r=L.spiele(i);
  if(r=='falsch'){nein=1;setTimeout(Ton.nein,180);L.stufe<3?singe(1.5):modus='hoert'}
  if(r=='stufe'){hops=1;setTimeout(()=>{Ton.glocke(1046,.22);Ton.glocke(1318,.18)},330);if(L.fertig){modus='flug';b.aus();setTimeout(b.ende,9500)}else if(L.stufe<3)singe(1.7);else modus='hoert'}}
-let lebt=false,fl=0;b.takt=(dt,zeit)=>{
- if(!L.fertig)feder=Math.max(0,feder-dt/110);const w=wach();if(w&&!lebt){lebt=true;Ton.glocke(784,.15);L.stufe<3?singe(.9):modus='hoert'}if(!w)lebt=false;
+let lebt=false,lebtSchon=false,fl=0;b.takt=(dt,zeit)=>{
+ if(!L.fertig)feder=Math.max(0,feder-dt/110);const w=wach();if(w&&!lebt){lebt=lebtSchon=true;Ton.glocke(784,.15);L.stufe<3?singe(.9):modus='hoert'}if(!w)lebt=false;
  if(w){uhr-=modus=='singt'?dt:0;if(modus=='singt'&&uhr<=0){if(idx<L.soll.length){klang(L.soll[idx++]);uhr=.52}else{modus='hoert';uhr=0}}else if(modus=='hoert'&&L.stufe<3){uhr+=dt;if(uhr>(L.da?6:4.5))singe(.2)}}
  schnabel=Math.max(0,schnabel-dt);hops=Math.max(0,hops-dt*1.3);nein=Math.max(0,nein-dt*1.1);
  tasten.forEach((k,i)=>{k.an=Math.max(0,(k.an||0)-dt);k.l.soll=k.an>0?1:0;k.l.tick(dt);k.d=Math.max(0,k.d-dt*5);k.g.position.z=VZ-k.d*.2});fort.forEach((l,i)=>{l.soll=L.stufe>i?1:0;l.tick(dt)});
@@ -66,4 +66,8 @@ let lebt=false,fl=0;b.takt=(dt,zeit)=>{
    ei.visible=true;const g=clamp(q/1.1,0,1);ei.scale.setScalar(Math.max(.01,1-(1-g)**3));ei.rotation.z=Math.sin(q*5)*.25*Math.exp(-q*.6);eiS.material.opacity=g*(.32+.12*Math.sin(zeit*2))}}
  fluegel.forEach(f=>f.g.rotation.x=-f.s*fw)};
 b.hilf=()=>L.fertig?null:!wach()?[KUX,KUY,VZ+1.2]:L.stufe==3?[TX-2.95,TY,VZ+1]:[KX[L.soll[L.da]],-5.2,VZ+1.2];
+const NAME=['rote','orange','gelbe','grüne','blaue'];
+b.tipps(()=>L.fertig?null:!wach()?{id:'feder',texte:['Ihm fehlt der Schwung. Rechts ist eine Kurbel.','Kurbel im Uhrzeigersinn drehen, bis der Zeiger links im Grünen steht.']}:
+ L.stufe<3?{id:'lied',texte:['Er singt dir etwas vor. Achte darauf, welche Lampe zu welchem Ton leuchtet.','Warte, bis er fertig ist. Dann dieselben Tasten in derselben Reihenfolge.',`Als Nächstes kommt die ${NAME[L.soll[L.da]]} Taste.`]}:
+ {id:'tafel',texte:['Er singt nicht mehr, er schaut nach unten. Was steht auf der Tafel?','Jeder Stift ist ein Ton. Lies sie von links nach rechts, die Farben links sagen dir die Taste.',`Als Nächstes kommt die ${NAME[L.soll[L.da]]} Taste.`]},()=>lebtSchon*1+L.stufe);
 b.L=L;b.los();

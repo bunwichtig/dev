@@ -2,6 +2,9 @@
 
 Seite: `dev/g1/` (Übersicht im Stil „Bühne“ von bunwichtig.github.io). Je Spiel ein Unterordner, statisch, ohne Server.
 
+## Tipps: die Kerze (`g1/quelle/kerze.js`, in allen Spielen)
+Nach 30 Versuchen ohne Fortschritt brennt die Kerze. Klick gibt einen Tipp zum aktuellen Stand, jeder weitere (nach 15 Versuchen) wird deutlicher. Versuch = Tastendruck, Schalter oder Drehregler angefasst. Fortschritt setzt den Zähler zurück.
+
 ## Die Kiste (`g1/die-kiste/`) – Teil 1 spielbar
 Unbekanntes Gerät in einer Scheune, keine Anleitung, keine Wörter auf dem Gerät. three.js, alles in einer `index.html`.
 
@@ -10,7 +13,7 @@ Unbekanntes Gerät in einer Scheune, keine Anleitung, keine Wörter auf dem Ger�
 - **Test:** `index.html#test` hält die Schleife an und gibt `window.kiste` frei (`tick`, `render`, `druck`, `info`).
 
 ### Regeln
-- Keine Hinweistexte. Hilfe kommt nur aus dem Gerät (nach etwa 30 s ohne Eingabe glimmt das nächste Teil).
+- Kein Text auf dem Gerät. Tipps nur über die Kerze, sonst hilft das Gerät selbst (nach etwa 30 s ohne Eingabe glimmt das nächste Teil).
 - Alles muss durch Ausprobieren herleitbar sein; nichts geht dauerhaft kaputt (Aus/An lädt das ROM).
 
 ### ACHTUNG, Lösung (Spoiler)

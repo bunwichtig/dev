@@ -1,11 +1,11 @@
 import * as T from 'three';
 import{RoundedBoxGeometry}from'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import{RoomEnvironment}from'three/examples/jsm/environments/RoomEnvironment.js';
-import{Maschine}from'./maschine.js';import*as Ton from'./ton.js';
+import{Maschine}from'./maschine.js';import*as Ton from'./ton.js';import{kerze}from'../../../quelle/kerze.js';
 const PI=Math.PI,rnd=(a=1,b=0)=>b+Math.random()*(a-b),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
-let ren;try{ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){document.getElementById('fehler').hidden=false;throw e}
+let ren;try{ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){document.getElementById('titel').hidden=true;document.getElementById('fehler').hidden=false;throw e}
 ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;document.body.prepend(ren.domElement);
 const sc=new T.Scene();sc.background=new T.Color('#070605');sc.fog=new T.Fog('#070605',34,62);
 const cam=new T.PerspectiveCamera(27,1,1,120);
@@ -128,7 +128,7 @@ function aus(knall){Z.netz=false;hitze*=knall?.2:1;ma.reset();zeile=-1;fund=null
 const TEXT=[['WER IST DA?'],['41 JAHRE','HAT NIEMAND','GEANTWORTET.'],['DU SUCHST','DEN SENDER','DRAUSSEN.'],['ICH BIN NICHT','DRAUSSEN.'],['ICH BIN','IN DER KISTE.']];
 function schreib(){if(!lebt()||ma.laeuft||fund)return;ma.mem[Z.adr]=Z.schalter.reduce((s,b,i)=>s|b<<7-i,0);Ton.ton(660,.05,.25);if(Z.raster){Z.adr=Math.min(15,Z.adr+1)}}
 function lauf(){if(!lebt()||fund)return;if(ma.laeuft){ma.laeuft=false;zeile=-1;return}ma.start();schrittT=.15;takt=-1}
-function druck(t){Ton.init();ruhe=0;
+function druck(t){Ton.init();ruhe=0;licht.versuch();
  if(t.kipp){if(t.name=='netz'){Ton.haupt();Z.netz?aus():Z.netz=true}else{Ton.klick();if(t.name=='art')Z.raster=!Z.raster;else Z.schalter[t.i]=!Z.schalter[t.i]}}
  if(t.taste){Ton.taste();t.d=1;t.name=='lauf'?lauf():schreib()}}
 let adrF=0;
@@ -138,7 +138,7 @@ function dreh(t,d){ruhe=0;if(t.name=='adr'){const a=Z.adr;if(Math.round(adrF*15)
 const el=ren.domElement,ray=new T.Raycaster(),zeiger=new T.Vector2(),aktiv=new Map();let paX=0,paY=0;
 const treffer=e=>{zeiger.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(zeiger,cam);const h=ray.intersectObjects(teile.map(t=>t.m));return h[0]&&h[0].object.userData};
 const mitte=t=>{const v=new T.Vector3(t.x,t.y,.5).project(cam),w=new T.Vector3(t.x+t.r,t.y,.5).project(cam);return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,r:(w.x-v.x)/2*innerWidth}};
-el.addEventListener('pointerdown',e=>{const t=treffer(e);Ton.init();if(!t)return;el.setPointerCapture(e.pointerId);if(t.knopf)aktiv.set(e.pointerId,{t,x:e.clientX,y:e.clientY});else druck(t)});
+el.addEventListener('pointerdown',e=>{const t=treffer(e);Ton.init();if(!t)return;el.setPointerCapture(e.pointerId);if(t.knopf)licht.versuch(),aktiv.set(e.pointerId,{t,x:e.clientX,y:e.clientY});else druck(t)});
 el.addEventListener('pointermove',e=>{const a=aktiv.get(e.pointerId);if(a){const m=mitte(a.t),rx=a.x-m.x,ry=a.y-m.y,dx=e.clientX-a.x,dy=e.clientY-a.y,l=Math.max(Math.hypot(rx,ry),m.r*.75);dreh(a.t,(rx*dy-ry*dx)/(l*l)/(PI*1.5));a.x=e.clientX;a.y=e.clientY}
  else if(e.pointerType=='mouse'){const t=treffer(e);el.style.cursor=t?(t.knopf?'grab':'pointer'):'';paX=e.clientX/innerWidth*2-1;paY=e.clientY/innerHeight*2-1}});
 for(const n of['pointerup','pointercancel'])el.addEventListener(n,e=>aktiv.delete(e.pointerId));
@@ -161,8 +161,18 @@ function bild(dt){const l=lebt()?clamp((hitze-.6)*4,0,1):0;bx.globalCompositeOpe
 function auge(gr,t,a=1){const zu=t%4.2<.16;for(let r=0;r<6;r++)for(let i=0;i<8;i++)if(ma0[r]>>7-i&1){if(zu&&r!=2&&r!=3)continue;bx.fillStyle=gr(a);bx.fillRect(-160+i*40+3,-120+r*40+3,34,34)}}
 const ma0=ma.mem.slice(9,15);
 
+// ---- Kerze mit Tipps ----
+let weit=0;const TIPPS=[
+ ['Ohne Strom schweigt sie. Der rote Schalter.'],
+ ['Links regelst du die Spannung. Der Zeiger oben zeigt, was ihr guttut.','Zeiger ins Grüne, dann ein paar Sekunden warten, bis die Röhren glühen. Im Roten fliegt die Sicherung.'],
+ ['Das Rauschen ist kein Fehler. Da sendet jemand. Such ihn mit dem großen Regler.','Pfeift es? Je tiefer der Ton, desto näher bist du.','Jemand hat die Stelle in die Skala geritzt, rechts oben am großen Regler.'],
+ ['Achte auf die Lampen: vier Zeichen, dann eine Pause. Worauf wartet er?','1, 2, 4, 8. Immer das Doppelte. Er will die nächsten vier hören.','Der kleine Schalter unten zeigt dir, was in der Kiste gespeichert ist.'],
+ ['Jede Zeile ist ein Befehl. Drück den grünen Knopf und sieh zu, welche Zeile was auslöst.','Der Ritz trennt drei Schalter von fünf: links der Befehl, rechts eine Binärzahl.','Das Programm nimmt eine 1, sendet sie und verdoppelt dreimal. Mit welcher Zahl müsste es anfangen, um 16, 32, 64, 128 zu senden?','Rechter Regler ganz nach links. Nur den 3. und 4. Schalter hoch, heller Knopf, dann der grüne.']];
+const stand=()=>!Z.netz?0:!lebt()?1:q<.4?2:!Z.raster&&weit<4?3:4;
+const licht=kerze({T,sc,cam,zuenden:Ton.zuenden,tipp:()=>{if(fund||fertig)return null;const s=stand();return{id:s,texte:TIPPS[s]}},fort:()=>weit=Math.max(weit,stand())});
+
 // ---- Schleife ----
-function tick(dt){zeit+=dt;ruhe+=dt;
+function tick(dt){licht.tick(dt);zeit+=dt;ruhe+=dt;
  volt+=((Z.netz?Z.volt:0)-volt)*Math.min(1,dt*5);if(Z.netz&&volt>.85){ueber+=dt;if(ueber>1.3){ueber=0;aus(true)}}else ueber=0;
  const vor=hitze;hitze=clamp(hitze+(Z.netz&&volt>.48?dt/4.5:-dt/3),0,1);if(vor>.6&&hitze<=.6&&Z.netz){ma.reset();zeile=-1;fund=null}
  q=lebt()?Math.exp(-(((Z.freq-STATION)/.014)**2)):0;puls=Math.max(0,puls-dt*3.4);
@@ -191,5 +201,5 @@ function tick(dt){zeit+=dt;ruhe+=dt;
 const hilf=schein('#ffc880',3.2,0,0,1);
 let alt=performance.now();function rahmen(t){const dt=Math.min(.05,(t-alt)/1000);alt=t;tick(dt);ren.render(sc,cam);if(!halt)requestAnimationFrame(rahmen)}
 let halt=location.hash=='#test';cam.position.set(0,1.5,dist0);
-if(halt)window.kiste={Z,ma,tick,render:()=>ren.render(sc,cam),druck,dreh,teile,mitte,cam,T,info:()=>({hitze,volt,q,fund:!!fund,fertig,reg,takt,zeile,lebt:lebt()})};else requestAnimationFrame(rahmen);
+if(halt)window.kiste={licht,Z,ma,tick,render:()=>ren.render(sc,cam),druck,dreh,teile,mitte,cam,T,info:()=>({hitze,volt,q,fund:!!fund,fertig,reg,takt,zeile,lebt:lebt()})};else requestAnimationFrame(rahmen);
 setTimeout(()=>document.getElementById('titel').classList.add('weg'),2600);

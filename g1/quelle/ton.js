@@ -20,3 +20,5 @@ export const pfeife=(f,l=.32,v=.5)=>{if(!c)return;const t=c.currentTime,o=c.crea
  riegel=()=>{stoss(.12,700,1,2);plopp(150,.2,1);setTimeout(()=>{stoss(.05,1900,2,1.2);plopp(95,.25,.9)},130)},tick=v=>stoss(.014,4200,4,.25+v),knarren=()=>{for(let i=0;i<9;i++)setTimeout(()=>stoss(.09,240+i*30,9,1.6),i*95)},
  glocke=(f=880,v=.3)=>{if(!c)return;for(const[m,a]of[[1,1],[2.76,.45],[5.4,.2]]){const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.frequency.value=f*m;g.gain.setValueAtTime(v*a,t);g.gain.exponentialRampToValueAtTime(.0004,t+1.5/m**.4);o.connect(g);g.connect(out);o.start(t);o.stop(t+1.6)}},
  nein=()=>{plopp(170,.18,.7);setTimeout(()=>plopp(125,.25,.7),150)};
+
+export const zuenden=()=>{stoss(.45,3200,.6,.9);setTimeout(()=>stoss(.6,700,.5,.35),160)};

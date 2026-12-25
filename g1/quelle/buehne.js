@@ -2,7 +2,7 @@
 import * as T from 'three';
 import{RoundedBoxGeometry}from'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import{RoomEnvironment}from'three/examples/jsm/environments/RoomEnvironment.js';
-import*as Ton from'./ton.js';
+import*as Ton from'./ton.js';import{kerze}from'./kerze.js';
 export{T,RoundedBoxGeometry};
 export const PI=Math.PI,rnd=(a=1,b=0)=>b+Math.random()*(a-b),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mische=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 export const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
@@ -36,7 +36,7 @@ export function buehne({breite,hoehe,mitte=0,spotFarbe='#ffd3a0',start}){
  const el=ren.domElement,ray=new T.Raycaster(),zg=new T.Vector2(),aktiv=new Map();let paX=0,paY=0,ruhe=0;
  const treffer=e=>{zg.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(zg,cam);const h=ray.intersectObjects(teile.map(t=>t.m));return h[0]&&h[0].object.userData};
  const ort=t=>{const a=t.m.getWorldPosition(new T.Vector3()),b=a.clone();b.x+=t.r;a.project(cam);b.project(cam);return{x:(a.x+1)/2*innerWidth,y:(1-a.y)/2*innerHeight,r:(b.x-a.x)/2*innerWidth}};
- el.addEventListener('pointerdown',e=>{Ton.init();const t=treffer(e);if(!t)return;ruhe=0;if(t.dreh){el.setPointerCapture(e.pointerId);aktiv.set(e.pointerId,{t,x:e.clientX,y:e.clientY})}else t.druck()});
+ el.addEventListener('pointerdown',e=>{Ton.init();const t=treffer(e);if(!t)return;ruhe=0;b.zuletzt=t.name;b.kerze&&b.kerze.versuch();if(t.dreh){el.setPointerCapture(e.pointerId);aktiv.set(e.pointerId,{t,x:e.clientX,y:e.clientY})}else t.druck()});
  el.addEventListener('pointermove',e=>{const a=aktiv.get(e.pointerId);if(a){ruhe=0;const m=ort(a.t),rx=a.x-m.x,ry=a.y-m.y,l=Math.max(Math.hypot(rx,ry),m.r*.6);a.t.dreh((rx*(e.clientY-a.y)-ry*(e.clientX-a.x))/(l*l)/(2*PI));a.x=e.clientX;a.y=e.clientY}else if(e.pointerType=='mouse'){const t=treffer(e);el.style.cursor=t?(t.dreh?'grab':'pointer'):'';paX=e.clientX/innerWidth*2-1;paY=e.clientY/innerHeight*2-1}});
  for(const n of['pointerup','pointercancel'])el.addEventListener(n,e=>{const a=aktiv.get(e.pointerId);if(a&&a.t.los)a.t.los();aktiv.delete(e.pointerId)});
  el.addEventListener('wheel',e=>{const t=treffer(e);if(t&&t.dreh){e.preventDefault();ruhe=0;t.dreh(-Math.sign(e.deltaY)/60)}},{passive:false});
@@ -44,8 +44,8 @@ export function buehne({breite,hoehe,mitte=0,spotFarbe='#ffd3a0',start}){
  document.getElementById('nochmal').onclick=()=>location.reload();
  let d0=40;const groesse=()=>{const w=innerWidth,h=innerHeight;ren.setSize(w,h);cam.aspect=w/h;const t=Math.tan(cam.fov*PI/360);d0=Math.max(hoehe/2/t,breite/2/t/cam.aspect)+.6;cam.updateProjectionMatrix()};addEventListener('resize',groesse);groesse();
  const hilf=schein('#ffc880',3,0,0,1.3),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;let zeit=0;
- const b={T,ren,sc,cam,spot,add,schein,lampe,teil,teile,ort,chrom,hilf:null,takt:null,aus(){for(const t of teile)t.m.visible=false;teile.length=0},ende(){document.getElementById('nochmal').hidden=false},
-  tick(dt){zeit+=dt;ruhe+=dt;b.takt(dt,zeit);const h=b.hilf&&b.hilf();hilf.material.opacity=h&&ruhe>18?Math.max(0,Math.sin(zeit*2.2))*.42:0;if(h)hilf.position.set(h[0],h[1],h[2]||1.3);
+ const b={T,ren,sc,cam,spot,add,schein,lampe,teil,teile,ort,chrom,hilf:null,takt:null,aus(){for(const t of teile)t.m.visible=false;teile.length=0},tipps(tipp,fort){b.kerze=kerze({T,sc,cam,zuenden:Ton.zuenden,tipp,fort})},ende(){document.getElementById('nochmal').hidden=false},
+  tick(dt){zeit+=dt;ruhe+=dt;b.takt(dt,zeit);b.kerze&&b.kerze.tick(dt);const h=b.hilf&&b.hilf();hilf.material.opacity=h&&ruhe>18?Math.max(0,Math.sin(zeit*2.2))*.42:0;if(h)hilf.position.set(h[0],h[1],h[2]||1.3);
    for(let i=0;i<sn;i++){sp[i*3]+=Math.sin(zeit*.3+i)*dt*.09;sp[i*3+1]-=dt*.05;if(sp[i*3+1]<-6)sp[i*3+1]=11}sg.attributes.position.needsUpdate=true;
    const kx=ruhig?0:paX*1.7+Math.sin(zeit*.17)*.5,ky=ruhig?0:-paY*.8;cam.position.x+=(kx-cam.position.x)*Math.min(1,dt*2.5);cam.position.y+=(1.5+mitte+ky-cam.position.y)*Math.min(1,dt*2.5);cam.position.z=d0;cam.lookAt(0,mitte,0)},render:()=>ren.render(sc,cam),
   los(){cam.position.set(0,1.5+mitte,d0);setTimeout(()=>document.getElementById('titel').classList.add('weg'),2200);if(location.hash=='#test'){window.spiel=b;return}let alt=performance.now();const r=t=>{const dt=clamp((t-alt)/1000,0,.05);alt=t;b.tick(dt);b.render();requestAnimationFrame(r)};requestAnimationFrame(r)}};

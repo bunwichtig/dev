@@ -69,4 +69,10 @@ let nz=0;b.takt=(dt,zeit)=>{
   ax.fillStyle='#031008';ax.fillRect(0,0,256,256);const zu=zeit%3.8<.16;ax.fillStyle='#8dffbb';const k=Math.round(Math.sin(zeit*.7)*8);for(let r=0;r<6;r++)for(let i=0;i<8;i++)if(AUGE[r]>>7-i&1&&(!zu||r==2||r==3))ax.fillRect(48+i*20+(r>1&&r<4&&i>1&&i<6?k:0),68+r*20,17,17);at.needsUpdate=true}};
 const WINKEL=v=>(v+.5)*PI/3;
 b.hilf=()=>offen?null:!L.radFertig?[GX,GY+Y0]:!L.walzenFertig?(()=>{const i=L.walzen.findIndex((w,i)=>w!=L.loesung[i]);return[ecke[i][0],ecke[i][1]+Y0]})():!L.hebelFertig?[0,-3.9+Y0]:[GX,.62+Y0];
+// Tipp zu dem Schloss, an dem zuletzt gearbeitet wurde, sonst zum ersten offenen
+const TIPPS={rad:['Das Zahlenrad und der Zeiger gehören zusammen.','Je weiter der Zeiger ausschlägt, desto näher bist du. Steht er im Grünen, lass das Rad kurz los.','Drei Stellen nacheinander, für jede geht eine kleine Lampe an. Dreh langsam und kehr um, sobald der Zeiger fällt.'],
+ w:['Auf der Tür sind vier Zeichen eingeritzt. Sieh dir an, was darunter steht.','Zähl die Punkte. Über den Walzen stehen auch welche.','Das Zeichen mit einem Punkt gehört auf die Walze mit einem Punkt, und so weiter.'],
+ h:['Die Linien zeigen, welcher Hebel welche Lampen schaltet.','Alle fünf Lampen müssen leuchten. Jeder Hebel dreht seine eigene und die direkten Nachbarn um.','Zwei Hebel reichen immer. Probier Paare durch, Reihenfolge egal.'],
+ griff:['Alle drei grünen Lampen sind an. Fehlt nur noch das Messingrad.']};
+b.tipps(()=>{if(offen)return null;if(L.offen)return{id:'griff',texte:TIPPS.griff};const zu={rad:!L.radFertig,w:!L.walzenFertig,h:!L.hebelFertig},z=b.zuletzt||'',k=z=='rad'?'rad':/^[wh]\d/.test(z)?z[0]:'',id=zu[k]?k:Object.keys(zu).find(i=>zu[i]);return{id,texte:TIPPS[id]}},()=>L.stelle+3*L.walzenFertig+3*L.hebelFertig);
 b.L=L;b.los();

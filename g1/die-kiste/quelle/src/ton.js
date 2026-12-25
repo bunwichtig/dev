@@ -16,3 +16,5 @@ function plopp(f,l,v){if(!c)return;const o=c.createOscillator(),g=c.createGain()
 export const klick=()=>{stoss(.035,2600,2,1.1);plopp(210,.05,.35)},raste=()=>stoss(.018,3600,3,.5),taste=()=>{stoss(.03,1500,1.5,.9);plopp(130,.07,.4)},
  haupt=()=>{stoss(.07,900,1,1.6);plopp(90,.16,.9)},knall=()=>{stoss(.5,500,.4,2.5,'lowpass');stoss(.12,5000,.7,1.5);plopp(120,.4,1.3)},
  herz=()=>{plopp(62,.2,.9);setTimeout(()=>plopp(52,.24,.7),210)};
+
+export const zuenden=()=>{stoss(.45,3200,.6,.9);setTimeout(()=>stoss(.6,700,.5,.35),160)};
