@@ -10,8 +10,8 @@ window.PROJEKTE = [
   },
   {
     kennung: "G1",
-    name: "Die Kiste",
-    text: "Games: Ein unbekanntes Gerät ohne Anleitung. Finde heraus, was es tut und wohin es sendet.",
+    name: "Games",
+    text: "Drei rätselhafte Geräte ohne Anleitung: Die Kiste, Der Tresor und Der Vogel.",
     bild: "bilder/g1.jpg",
     alt: "Altes grünes Gerät mit Bildröhre, Drehreglern und Kippschaltern auf einer Werkbank"
   }

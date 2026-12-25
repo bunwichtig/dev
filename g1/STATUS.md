@@ -26,6 +26,13 @@ Unbekanntes Gerät in einer Scheune, keine Anleitung, keine Wörter auf dem Ger�
 - Klang und Bildrate auf echtem Handy prüfen.
 - Teil 2 und Ds eigene Ideen.
 
+## Der Vogel und Der Tresor – leichter, spielbar
+Quellen in `g1/quelle/`: `buehne.js` (gemeinsame 3D-Bühne, Bedienteile), `*-logik.js` (reine Regeln), `tresor.js`, `vogel.js`.
+Bauen: `npm i && npm run build`. Regeln prüfen: `npm test` (20.000 Zufallsspiele). `#test` gibt `window.spiel` frei. Jedes Spiel wird neu ausgewürfelt.
+
+- **Tresor (Spoiler):** Zahlenrad drehen, bis der Zeiger grün steht, kurz halten, dreimal. Zeichen auf der Tür haben 1 bis 4 Punkte, die Walzen auch. Jeder Hebel schaltet seine Lampe und die Nachbarn, alle fünf müssen leuchten. Dann das Speichenrad drehen.
+- **Vogel (Spoiler):** Kurbel im Uhrzeigersinn, Lied nachspielen (3, 4, 5 Töne), danach die Stifte auf der Tafel von links nach rechts spielen. Farbe und Höhe = Taste.
+
 ## Weitere Spielideen
 - **Ohne dich:** Dorf, das in Echtzeit weiterlebt. Findet D gut.
 - **Flickwerk:** 60-Sekunden-Runden, Maschine mit falschen Teilen am Laufen halten. Vorschlag, noch nicht entschieden.

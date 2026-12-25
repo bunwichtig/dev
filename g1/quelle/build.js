@@ -1,0 +1,2 @@
+import fs from'fs';import{buildSync}from'esbuild';
+for(const[datei,ordner,titel]of[['tresor','der-tresor','Der Tresor'],['vogel','der-vogel','Der Vogel']]){const js=buildSync({entryPoints:[datei+'.js'],bundle:true,minify:true,format:'esm',write:false}).outputFiles[0].text;fs.mkdirSync('../'+ordner,{recursive:true});fs.writeFileSync(`../${ordner}/index.html`,fs.readFileSync('seite.html','utf8').replaceAll('/*TITEL*/',titel).replace('/*JS*/',()=>js.replace(/<\/script/g,'<\\/script')));console.log(ordner,fs.statSync(`../${ordner}/index.html`).size>>10,'KB')}
