@@ -88,9 +88,9 @@ export function szene(){
  const A=new T.Color(),B=new T.Color();
  function licht(dt){const h=stunde(S),so=Math.sin((h-6)/12*PI),tag=kl(so*2.6+.35),daem=kl(1-Math.abs(so)*3.2),w=(h-6)/12*PI,tr=S.wetter?.45:0;
   const seite=Math.cos(w);son.position.set(blick.x+seite*26,8+Math.max(so,.0)*24+(so<0?14:0),blick.y+15);son.target.position.set(blick.x,0,blick.y);
-  if(so>-.06){son.color.set('#fff1dc').lerp(A.set('#ff9a55'),daem*.85);son.intensity=3.3*kl(so*3.4+.2)*(1-tr*.8)}else{son.color.set('#8fb0e0');son.intensity=1.25}
-  A.set(P.nebel[0]).lerp(B.set(P.nebel[1]),daem*.8);if(S.wetter)A.lerp(B.set('#7f868a'),.55);B.set('#0c131c');A.lerp(B,1-kl(tag+.02));sc.fog.color.copy(A);sc.background.copy(A);const dz=S.wetter&&S.wetter.art=='schnee'?2.1:S.wetter&&S.wetter.art!='kaelte'?1.35:1;sc.fog.density+=(P.dichte*dz*(17/Math.max(17,blick.d))**.95-sc.fog.density)*Math.min(1,dt*.8);
-  hemi.color.set('#cdd9e4').lerp(B.set('#4a6890'),1-tag);hemi.groundColor.set('#6a5a48').lerp(B.set('#1a1c22'),1-tag);hemi.intensity=mix(2.3,1.35,tag);ren.toneMappingExposure=mix(1.3,1.12,tag)*(P===PAL.winter?.88:1);
+  if(so>-.06){son.color.set('#fff1dc').lerp(A.set('#ff9a55'),daem*.85);son.intensity=3.3*kl(so*3.4+.2)*(1-tr*.8)}else{son.color.set('#8fb0e0');son.intensity=2.3}
+  A.set(P.nebel[0]).lerp(B.set(P.nebel[1]),daem*.8);if(S.wetter)A.lerp(B.set('#7f868a'),.55);B.set('#2b3b50');A.lerp(B,1-kl(tag+.02));sc.fog.color.copy(A);sc.background.copy(A);const dz=S.wetter&&S.wetter.art=='schnee'?2.1:S.wetter&&S.wetter.art!='kaelte'?1.35:1;sc.fog.density+=(P.dichte*dz*(17/Math.max(17,blick.d))**.95-sc.fog.density)*Math.min(1,dt*.8);
+  hemi.color.set('#cdd9e4').lerp(B.set('#86a3cc'),1-tag);hemi.groundColor.set('#6a5a48').lerp(B.set('#454a56'),1-tag);hemi.intensity=mix(2.9,1.35,tag);ren.toneMappingExposure=mix(1.42,1.12,tag)*(P===PAL.winter?mix(.68,.88,tag):P===PAL.moor||P===PAL.grund?mix(1.2,1,tag):1);
   wmat.specular.set('#8fa0a8').multiplyScalar(.25+tag*.75);wmat.color.set(P.wasser).lerp(A,.05);
   const ziel=S.c.welt=='winter'?.95:S.temp<3?.16+kl((1-S.temp)/9)*.72:P.schnee*(S.temp<8?.6:0);U.schnee.value+=(ziel-U.schnee.value)*Math.min(1,dt*.35);U.nass.value+=((S.wetter&&S.wetter.art=='regen'?1:P===PAL.moor?.45:.1)-U.nass.value)*Math.min(1,dt*.5);return{tag,daem}}
  const lampen=[];
