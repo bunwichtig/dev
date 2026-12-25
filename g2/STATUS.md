@@ -8,3 +8,5 @@ Bühne, Töne und Tipp-Kerze kommen aus `g1/quelle/`. **Bauen:** `cd g1/quelle &
 - **Boot:** Feuer ins Visier drehen, dasselbe Feuer auf der Karte antippen, zwei Linien = Standort. Eine Sanduhr = ein Kästchen. Strömung ist konstant und muss herausgerechnet werden. Licht kurz-lang-kurz ist nicht auf der Karte.
 - **Zimmer 9:** Fenster und Vorhang auf, Böe wirft das Bild ab. Lampe aus, Vorhang zu, bei etwa 3:05 zeigt das Licht von nebenan drei Ziffern. Am Telefon einstellen, abheben, wenn es klingelt. Fenster schließen, Tür öffnen.
 - **Stellwerk:** Glockenschläge = Wagen, gleich oft zurückläuten. Weichen stellen, Einfahrt ziehen. Gleis 1 bis 3 fasst 1 bis 3 Wagen. Grün = will abfahren. Geisterzug (5 Schläge): Gleis 3 frei, Ausfahrt offen lassen, dann Einfahrt.
+- **Fahrstuhl:** Jeder Knopf rechnet mit der Etage (+3, +5, -2, -4, -1, mal 2, halb, gespiegelt 12-x), vier davon zufällig. Karte zeigt das Ziel, Strom für 7 Fahrten. Nach drei Gästen ist auch 13 erreichbar.
+- **Waage:** 3 Kugeln/1 Wägung, 9/2, 12/3 (schwerer oder leichter unbekannt). Die Waage wählt immer das ungünstigste Ergebnis, nur echte Schlüsse führen zum Ziel. Antwort in die goldene Schale.

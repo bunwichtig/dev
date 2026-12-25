@@ -18,7 +18,7 @@ window.PROJEKTE = [
   {
     kennung: "G2",
     name: "Logikspiele: Orte",
-    text: "Fünf Orte mit eigenen Regeln: Lichtung, Gewächshaus, Boot, Zimmer 9 und Stellwerk.",
+    text: "Sieben Rätsel mit eigenen Regeln, vom Boot im Nebel bis zum Fahrstuhl ohne Beschriftung.",
     bild: "bilder/g2.jpg",
     alt: "Steuerstand eines Bootes bei Nacht mit Kompass, Steuerrad und Seekarte"
   }

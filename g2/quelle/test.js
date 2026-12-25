@@ -11,3 +11,12 @@ for(let n=0;n<N;n++){const b=new Boot(),w=b.weg();m=Math.max(m,w.length);
   a(s.geist);let sicher=0;if(s.gleis[2]&&!s.bereit(2))s.geistWarten=1;
  const t=new Garten();a(!t.fertig);mg=Math.max(mg,t.loesungen().length);t.platz=[...t.loesung.platz];t.lampe=t.loesung.lampe;for(let i=0;i<5;i++)while(t.durst(i))t.giesse(i);a(t.fertig)}
 console.log(N,'Runden je Spiel lösbar. Boot: höchstens',m,'Fahrten, Kreuzpeilung auf',g.toFixed(2),'genau. Garten: höchstens',mg,'Lösungen');
+import{Fahrstuhl,F}from'./fahrstuhl-logik.js';import{Waage}from'./waage-logik.js';
+let fm=0;for(let n=0;n<N;n++){const f=new Fahrstuhl();while(!f.fertig){const z=f.ziel,q=[[f.etage,[]]],s=new Set([f.etage]);let w;while(q.length){const[x,p]=q.shift();if(x==z){w=p;break}f.fn.forEach((k,j)=>{const y=F[k](x);if(y>=0&&y<=f.max&&!s.has(y)){s.add(y);q.push([y,[...p,j]])}})}fm=Math.max(fm,w.length);let r;for(const j of w)r=f.druecke(j);a(r.r=='ziel'||r.r=='ende',r.r)}}
+// Waage: Suche über alle Wägungen (nach Klassen verdächtig schwer/leicht/beides/gut) schlägt die gemeine Waage
+const merk=new Map(),geht=(u,h,l,g,w)=>{const c=u+h+l;if(c<=1)return true;if(!w)return false;const k=[u,h,l,g,w].join();if(merk.has(k))return merk.get(k);let gut=null;
+ for(let ul=0;ul<=u&&!gut;ul++)for(let ur=0;ul+ur<=u&&!gut;ur++)for(let hl=0;hl<=h&&!gut;hl++)for(let hr=0;hl+hr<=h&&!gut;hr++)for(let ll=0;ll<=l&&!gut;ll++)for(let lr=0;ll+lr<=l&&!gut;lr++){const A=ul+hl+ll,B=ur+hr+lr,d=Math.abs(A-B);if(!A&&!B||d>g)continue;const T=u+h+l+g;
+  const eq=[u-ul-ur,h-hl-hr,l-ll-lr],li=[0,ul+hl,ur+lr],re=[0,ur+hr,ul+ll];if([eq,li,re].every(([x,y,z])=>geht(x,y,z,T-x-y-z,w-1)))gut=[ul,ur,hl,hr,ll,lr,d,A<B]}merk.set(k,gut);return gut};
+for(let n=0;n<N;n++){const w=new Waage();let r;while(!w.fertig){const kl=()=>{const u=[],h=[],l=[],g=[];w.ort.forEach((_,i)=>{const s=w.offen.filter(m=>m[0]==i).map(m=>m[1]);(s.length>1?u:!s.length?g:s[0]>0?h:l).push(i)});return[u,h,l,g]};
+  for(;;){const[u,h,l,g]=kl();if(u.length+h.length+l.length==1){r=w.antworte([...u,...h,...l][0]);a(r=='richtig'||r=='ende');break}const p=geht(u.length,h.length,l.length,g.length,w.rest);a(p,'lösbar');w.ort.fill(0);const nimm=(v,k,s)=>v.splice(0,k).forEach(i=>w.ort[i]=s);nimm(u,p[0],-1);nimm(u,p[1],1);nimm(h,p[2],-1);nimm(h,p[3],1);nimm(l,p[4],-1);nimm(l,p[5],1);nimm(g,p[6],p[7]?-1:1);a.notEqual(w.wiege(),'ungleich')}}}
+console.log('Fahrstuhl: höchstens',fm,'Fahrten je Ziel. Waage: jede Runde sicher lösbar.');
