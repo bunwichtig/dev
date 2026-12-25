@@ -1,7 +1,7 @@
 // Kerze auf der Werkbank. Nach 30 Versuchen ohne Fortschritt brennt sie; Klick darauf gibt einen Tipp zum aktuellen Stand.
 // tipp(): {id, texte:[vage … deutlich]} oder null. fort(): Zahl, die mit jedem gelösten Schritt wächst.
 export const VERSUCHE=30,DANACH=15;
-export function kerze({T,sc,cam,zuenden,tipp,fort}){
+export function kerze({T,sc,cam,zuenden,tipp,fort,ort}){
  const g=new T.Group();sc.add(g);const add=(geo,m,y)=>{const o=new T.Mesh(geo,m);o.position.y=y;o.castShadow=o.receiveShadow=true;g.add(o);return o};
  const blech=new T.MeshStandardMaterial({color:'#8d6a33',metalness:1,roughness:.42}),wachs=new T.MeshStandardMaterial({color:'#e6d8b4',roughness:.55,emissive:'#ff9a3c',emissiveIntensity:0});
  add(new T.CylinderGeometry(.62,.5,.1,40),blech,.05);add(new T.TorusGeometry(.61,.04,10,40).rotateX(Math.PI/2),blech,.1);add(new T.CylinderGeometry(.27,.3,.78,32),wachs,.48);add(new T.TorusGeometry(.23,.05,10,32).rotateX(Math.PI/2),wachs,.87);add(new T.CylinderGeometry(.018,.018,.16,8),new T.MeshStandardMaterial({color:'#15100c'}),.94);
@@ -19,6 +19,6 @@ export function kerze({T,sc,cam,zuenden,tipp,fort}){
  const p=new T.Vector3();
  return{versuch(){if(tipp()&&++n>=VERSUCHE&&!an){an=true;kn.hidden=false;zuenden()}},get stand(){return{n,an,zettel:zt.hidden?'':zt.textContent}},
   tick(dt){zeit+=dt;const f=fort();if(f>max){if(max>=0){n=0;aus();zt.hidden=true}max=f}if(an&&!tipp())aus();
-   const quer=cam.aspect>1;g.position.set(quer?6.6:2.9,-6.45,quer?1.2:6.6);g.scale.setScalar(quer?1:.8);glut+=((an?1:0)-glut)*Math.min(1,dt*(an?4:7));const w=glut*(.9+Math.sin(zeit*11)*.05+Math.sin(zeit*17.3)*.05);
+   const quer=cam.aspect>1;const o=ort?ort[quer?'quer':'hoch']:quer?[6.6,-6.45,1.2]:[2.9,-6.45,6.6];g.position.set(...o);g.scale.setScalar(quer?1:.8);glut+=((an?1:0)-glut)*Math.min(1,dt*(an?4:7));const w=glut*(.9+Math.sin(zeit*11)*.05+Math.sin(zeit*17.3)*.05);
    fl.material.opacity=w;fl.scale.set(.62+Math.sin(zeit*9)*.03,1.24*(.6+.4*glut)+Math.sin(zeit*7.1)*.06,1);fl.position.x=Math.sin(zeit*3.1)*.025;hof.material.opacity=w*(.5+.16*Math.sin(zeit*2.6));licht.intensity=w*16;wachs.emissiveIntensity=w*.28;
    if(an){p.set(0,quer?1.3:1.04,0).add(g.position).project(cam);kn.style.left=(p.x+1)/2*innerWidth+'px';kn.style.top=(1-p.y)/2*innerHeight+'px'}}}}

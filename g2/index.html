@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G2 · Orte · bunwichtig</title>
+<meta name="description" content="Rätselorte aus der Werkstatt, direkt im Browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23111110'/%3E%3Ctext x='50' y='71' font-size='62' text-anchor='middle' font-family='Arial' font-weight='700' fill='%23fff'%3Eb%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0e10;--ink:#f6f5f2;--mut:#a3a29e;--line:#2a2a2f}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1200px;margin:auto;padding:0 clamp(16px,3vw,32px)}
+header{display:flex;align-items:center;padding-top:14px!important;padding-bottom:20px!important}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;min-height:44px}.logo i{font-style:normal;font-weight:700;width:32px;height:32px;display:grid;place-items:center;background:var(--ink);color:var(--bg);border-radius:10px}.logo span{color:var(--mut);font-weight:500}
+.spiel{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:26px;overflow:hidden;background:linear-gradient(120deg,var(--v));margin-bottom:22px}
+.text{padding:clamp(26px,5vw,56px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.weg{position:absolute;clip-path:inset(50%)}
+h2{font:800 clamp(42px,5.8vw,72px)/.95 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.045em;margin:0 0 18px}
+p{margin:0 0 26px;max-width:42ch;color:#dfe5dd}
+.btn{background:var(--ink);color:var(--bg);font-weight:600;padding:12px 24px;border-radius:99px}.btn:after{content:"";position:absolute;inset:0}
+.spiel img{width:100%;height:100%;min-height:300px;max-height:620px;object-fit:cover;display:block}
+footer{color:var(--mut);font-size:14px;padding-top:28px!important;padding-bottom:36px!important}
+@media(max-width:760px){.spiel{grid-template-columns:1fr}.spiel img{order:-1;max-height:46vh;object-position:50% 20%}}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="logo" href="../"><i>b</i>bunwichtig <span>G2 Orte</span></a></header>
+<main class="wrap">
+<h1 class="weg">Orte</h1>
+<article class="spiel" style="--v:#5c7a3c,#2f4425 62%,#1a2414">
+<div class="text"><h2>Die Lichtung</h2><p>Leicht. Fünf Steine, ein Pfahl, eine Eule. Zieh die Sonne über den Himmel und sieh genau hin.</p><a class="btn" href="lichtung/">Betreten</a></div>
+<img src="lichtung/bild.jpg" width="780" height="800" alt="Waldlichtung mit fünf Steinen im Halbkreis, Pilzen, einer Eule und einem hohlen Baum">
+</article>
+<article class="spiel" style="--v:#1f5a62,#123038 62%,#0b1b18">
+<div class="text"><h2>Das Gewächshaus</h2><p>Mittel. Fünf Pflanzen, jede mit eigenem Willen. Bring alle gleichzeitig zum Blühen.</p><a class="btn" href="garten/">Aufschließen</a></div>
+<img src="garten/bild.jpg" width="780" height="800" alt="Fünf blühende Pflanzen unter einer Lampe in einem nächtlichen Gewächshaus">
+</article>
+<article class="spiel" style="--v:#34505c,#1a2b33 62%,#20110a">
+<div class="text"><h2>Das Boot</h2><p>Mittel. Nacht, Nebel, kein Motor. Finde heraus, wo du bist, und bring dich in den Hafen.</p><a class="btn" href="boot/">Ablegen</a></div>
+<img src="boot/bild.jpg" width="780" height="800" alt="Blick vom Steuerstand auf eine neblige See, darunter Kompass, Steuerrad und Seekarte">
+</article>
+<article class="spiel" style="--v:#66683a,#33291a 62%,#1c0d0a">
+<div class="text"><h2>Zimmer 9</h2><p>Schwer. Drei Uhr nachts. Nach zehn Minuten ist es wieder drei Uhr. Die Tür ist zu.</p><a class="btn" href="zimmer/">Einchecken</a></div>
+<img src="zimmer/bild.jpg" width="780" height="800" alt="Altes Hotelzimmer bei Nacht mit Bett, Schrank, Telefon und verschlossener Tür">
+</article>
+<article class="spiel" style="--v:#3b5480,#1d2941 62%,#1c130c">
+<div class="text"><h2>Das Stellwerk</h2><p>Schwer. Schnee, drei Gleise und eine Glocke, die etwas von dir will. Heute kommen sechs Züge. Steht jedenfalls da.</p><a class="btn" href="stellwerk/">Dienst antreten</a></div>
+<img src="stellwerk/bild.jpg" width="780" height="800" alt="Stellwerk mit Hebeln und Gleistafel, draußen Züge im Schnee">
+</article>
+</main>
+<footer class="wrap">© 2026 bunwichtig</footer>
+</body>
+</html>

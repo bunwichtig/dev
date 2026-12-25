@@ -22,3 +22,7 @@ export const pfeife=(f,l=.32,v=.5)=>{if(!c)return;const t=c.currentTime,o=c.crea
  nein=()=>{plopp(170,.18,.7);setTimeout(()=>plopp(125,.25,.7),150)};
 
 export const zuenden=()=>{stoss(.45,3200,.6,.9);setTimeout(()=>stoss(.6,700,.5,.35),160)};
+
+export const tief=(f=70,l=1.6,v=.5)=>{if(!c)return;for(const m of[1,1.5]){const o=c.createOscillator(),g=c.createGain(),b=c.createBiquadFilter(),t=c.currentTime;o.type='sawtooth';o.frequency.value=f*m;b.type='lowpass';b.frequency.value=420;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.5,t+.15);g.gain.setValueAtTime(v*.5,t+l-.4);g.gain.linearRampToValueAtTime(0,t+l);o.connect(b);b.connect(g);g.connect(out);o.start(t);o.stop(t+l)}},
+ platsch=()=>{stoss(.35,900,.7,.9,'lowpass');stoss(.6,2400,.6,.3)},krach=()=>{stoss(.7,320,.5,2.2,'lowpass');stoss(.3,1500,.8,.7);plopp(80,.4,.9)},klopf=()=>{for(const i of[0,1,2])setTimeout(()=>plopp(150,.09,.8),i*190)};
+let wd;export const wind=(v,f=500)=>{if(!c)return;if(!wd){const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=init.buf;s.loop=true;b.type='bandpass';b.Q.value=.8;g.gain.value=0;s.connect(b);b.connect(g);g.connect(out);s.start();wd={b,g}}wd.g.gain.setTargetAtTime(v,c.currentTime,.3);wd.b.frequency.setTargetAtTime(f,c.currentTime,.4)};
