@@ -28,5 +28,12 @@ window.PROJEKTE = [
     text: "Ein Dorf auf Grund, dem man nicht trauen kann. Die Regeln musst du selbst herausfinden.",
     bild: "bilder/g3.jpg",
     alt: "Kleines Dorf aus Blockhäusern am Moor, in der Mitte ein Feuer in der Dämmerung"
+  },
+  {
+    kennung: "GX1",
+    name: "Aufbauspiel: Zeitschichten",
+    text: "Du formst nicht die Höhe des Landes, sondern seine Zeit. Allein gegen die Flut oder gegen acht Nachbardörfer.",
+    bild: "bilder/gx1.jpg",
+    alt: "Gezeichnete Karte mit einem Dorf auf Stufen aus Urzeit, Steinzeit, Antike, Mittelalter und Industrie"
   }
 ];
