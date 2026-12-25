@@ -46,7 +46,8 @@ p{margin:0;color:var(--mut);max-width:46ch;text-wrap:pretty}
 <h1>Projekt wählen</h1>
 <main><ol id="liste"></ol></main>
 <noscript><a href="p1/" style="color:inherit">P1 Idesa starten</a> · <a href="g1/" style="color:inherit">G1 Die Kiste</a></noscript>
-<script src="projekte.js"></script>
+<script>/* immer frisch laden, sonst zeigt der Browser bis zu 10 Minuten die alte Liste */
+document.write('<script src="projekte.js?' + Date.now() + '"><\/script>');</script>
 <script>
 const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; };
 const liste = document.getElementById('liste'), P = window.PROJEKTE;
