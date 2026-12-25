@@ -45,23 +45,24 @@ p{margin:0;color:var(--mut);max-width:46ch;text-wrap:pretty}
 <body>
 <h1>Projekt wählen</h1>
 <main><ol id="liste"></ol></main>
-<noscript><a href="p1/" style="color:inherit">P1 Idesa starten</a></noscript>
+<noscript><a href="p1/" style="color:inherit">P1 Idesa starten</a> · <a href="g1/" style="color:inherit">G1 Die Kiste</a></noscript>
 <script src="projekte.js"></script>
 <script>
 const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; };
 const liste = document.getElementById('liste'), P = window.PROJEKTE;
 liste.classList.toggle('eins', P.length === 1);
 for (const p of P) {
+  const id = p.kennung || 'P' + p.nr;
   const li = el('li'), a = el('a', 'p'), bild = el('div', 'bild'), img = el('img'), info = el('div', 'info'), t = el('div');
-  a.href = 'p' + p.nr + '/';
+  a.href = id.toLowerCase() + '/';
   img.src = p.bild; img.alt = p.alt || '';
   bild.append(img);
   t.append(el('h2', '', p.name), el('p', '', p.text), el('span', 'los', 'Auswählen'));
-  info.append(el('div', 'nr', 'P' + p.nr), t);
+  info.append(el('div', 'nr', id), t);
   a.append(bild, info); li.append(a); liste.append(li);
 }
 const frei = el('li', 'frei');
-frei.append(el('div', 'nr', 'P' + (Math.max(...P.map(p => p.nr)) + 1)), el('span', '', 'Noch frei für das nächste Projekt'));
+frei.append(el('div', 'nr', 'P' + (Math.max(...P.map(p => p.nr || 0)) + 1)), el('span', '', 'Noch frei für das nächste Projekt'));
 liste.append(frei);
 </script>
 </body>
