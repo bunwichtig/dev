@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#d9e3e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Flutsaum</title>
+<meta name="description" content="Steine stapeln am Strand: gleiche Sorten verbinden, bevor der Haufen oben anstößt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23103841'/%3E%3Crect x='16' y='44' width='68' height='34' rx='15' fill='%23f0a52e'/%3E%3Ccircle cx='66' cy='30' r='14' fill='%234fb79c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#d9e3e0;--ink:#103841;--mut:#4d6b70;--key:#eef4f1;--amber:#f0a52e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.45 'Bricolage Grotesque',system-ui,sans-serif;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#app{height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px;
+  padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:16px;height:58px;flex:none}
+.val{line-height:1}
+.val small{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.val b{font-weight:800;font-size:25px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#next{width:58px;height:58px;margin-left:auto}
+.ico{width:44px;height:44px;border-radius:14px;background:var(--key);display:grid;place-items:center;flex:none}
+.ico svg,.keys svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#stage{flex:1;min-height:0;position:relative;display:grid;place-items:center}
+#c{display:block;border-radius:16px}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;height:62px;flex:none}
+.keys button{border-radius:18px;background:var(--key);display:grid;place-items:center;transition:transform .08s}
+.keys button.on{transform:scale(.94);background:#fff}
+.keys svg{width:26px;height:26px}
+#flut{background:#c3d3d0;color:var(--mut);font-weight:700;transition:background .3s,color .3s}
+#flut.ready{background:var(--ink);color:#fff}
+#ov{position:absolute;inset:0;display:grid;place-items:center;z-index:2}
+#ov[hidden]{display:none}
+.card{width:min(100%,340px);max-height:100%;overflow:auto;background:var(--key);border-radius:24px;padding:24px;touch-action:pan-y}
+.card h1{margin:0 0 8px;font-weight:800;font-size:38px;line-height:1;letter-spacing:-.035em}
+.card p{margin:0 0 12px}
+.card .how{color:var(--mut);font-size:15px}
+.card button{width:100%;padding:15px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;font-size:18px;touch-action:manipulation}
+@media (max-height:560px){header{height:46px}#next{width:46px;height:46px}.keys{height:48px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="val"><small>Punkte</small><b id="score">0</b></div>
+    <div class="val"><small>Rekord</small><b id="best">0</b></div>
+    <div class="val"><small>Stufe</small><b id="level">1</b></div>
+    <canvas id="next" aria-label="Nächster Stein"></canvas>
+    <button class="ico" id="snd" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/><path id="sndx" d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg></button>
+    <button class="ico" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.500 6v12M15.500 6v12"/></svg></button>
+  </header>
+  <div id="stage">
+    <canvas id="c" aria-label="Spielfeld"></canvas>
+    <div id="ov"><div class="card">
+      <h1 id="ovT">Flutsaum</h1>
+      <p id="ovP">Verbinde mindestens 5 Steine derselben Sorte, dann spült das Meer sie weg. Der Rest rutscht nach und kann Ketten auslösen.</p>
+      <p class="how" id="ovH"></p>
+      <button id="go">Losspielen</button>
+    </div></div>
+  </div>
+  <div class="keys">
+    <button id="kl" aria-label="Nach links"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="kr" aria-label="Nach rechts"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="flut" aria-label="Flut auslösen">Flut</button>
+    <button id="kd" aria-label="Fallen lassen"><svg viewBox="0 0 24 24"><path d="M12 4v11M6.500 10l5.500 5.500 5.500-5.500M6 20h12"/></svg></button>
+    <button id="ko" aria-label="Drehen"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.200-5.100M19.500 3.500v4.500H15"/></svg></button>
+  </div>
+</div>
+<script>
+'use strict';
+/* ───────── Stellschrauben ───────── */
+const W = 8, H = 14;          // Feldgröße
+const GROUP = 5;              // so viele gleiche Steine lösen sich auf
+const TIDE = 32;              // so viele weggespülte Steine füllen die Flut
+const TIDE_ROWS = 3;          // so viele Reihen räumt die Flut
+const PER_LEVEL = 45;         // weggespülte Steine je Stufe
+const speed = l => Math.max(110, 820 * Math.pow(.87, l - 1)); // ms je Reihe
+/* Sorten: Bernstein, Granit, Kreide, Seeglas, ab Stufe 4 auch Schiefer */
+const MAT = [
+  { c: '#f0a52e', d: '#b8701a' }, { c: '#e4725c', d: '#a8432f' }, { c: '#f4ecd8', d: '#b9ab8b' },
+  { c: '#4fb79c', d: '#25806a' }, { c: '#9a92d6', d: '#6259a3' }
+];
+/* Formen (zwei bis fünf Steine), w = Häufigkeit */
+const SHAPES = [
+  { w: 3, r: ['##'] }, { w: 3, r: ['###'] }, { w: 4, r: ['##', '#.'] },
+  { w: 2, r: ['##', '##', '#.'] }, { w: 1, r: ['#.#', '###'] },
+  { w: 1, r: ['.#.', '###', '.#.'] }, { w: 1, r: ['#..', '#..', '###'] }
+];
+
+/* ───────── Zustand ───────── */
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } };
+let grid, cur, next, score, level, washed, tide, chain, phase = 'menu', timer = 0, fallT = 0, lockT = 0, lockMoves = 0, soft = false;
+let best = +store.get('flutsaum-best') || 0, sound = store.get('flutsaum-ton') !== '0';
+let popping = [], bits = [], texts = [], wave = 0, water = 0, clock = 0, paused = false;
+
+const rnd = n => Math.floor(Math.random() * n);
+function makePiece() {
+  let r = rnd(SHAPES.reduce((s, x) => s + x.w, 0)), s = SHAPES[0];
+  for (const x of SHAPES) { if (r < x.w) { s = x; break } r -= x.w }
+  const kinds = level >= 4 ? 5 : 4, a = rnd(kinds), b = (a + 1 + rnd(kinds - 1)) % kinds;
+  const cells = [];
+  s.r.forEach((row, y) => [...row].forEach((ch, x) => ch === '#' && cells.push({ x, y })));
+  const cut = 1 + rnd(cells.length);               // erste Hälfte Sorte a, Rest Sorte b
+  cells.forEach((c, i) => c.t = i < cut ? a : b);
+  const p = { cells, n: Math.max(s.r.length, s.r[0].length), x: 0, y: 0 };
+  for (let i = rnd(4); i--;) p.cells = turned(p);
+  return p;
+}
+const turned = p => p.cells.map(c => ({ x: p.n - 1 - c.y, y: c.x, t: c.t }));
+const fits = (cells, x, y) => cells.every(c => {
+  const X = c.x + x, Y = c.y + y;
+  return X >= 0 && X < W && Y < H && (Y < 0 || !grid[Y][X]);
+});
+let spawn = function () {
+  cur = next; next = makePiece(); drawNext();
+  const xs = cur.cells.map(c => c.x), ys = cur.cells.map(c => c.y);
+  cur.x = Math.floor((W - (Math.max(...xs) + Math.min(...xs) + 1)) / 2); cur.y = -Math.min(...ys);
+  fallT = lockT = lockMoves = 0; phase = 'fall';
+  if (!fits(cur.cells, cur.x, cur.y)) over();
+}
+function start() {
+  grid = Array.from({ length: H }, () => Array(W).fill(null));
+  score = washed = tide = chain = 0; level = 1; water = 0; popping = []; bits = []; texts = []; paused = false;
+  next = makePiece(); hud(); $('ov').hidden = true; spawn();
+}
+function over() {
+  phase = 'over'; beep(150, .5, 'triangle', .12, 60);
+  const rec = score > best; if (rec) { best = score; store.set('flutsaum-best', best) }
+  hud(); card('Haufen voll', `${score.toLocaleString('de-DE')} Punkte auf Stufe ${level}.` + (rec && score ? ' Neuer Rekord!' : ''), 'Nochmal');
+}
+function card(t, p, b, how) {
+  $('ovT').textContent = t; $('ovP').textContent = p; $('ovH').textContent = how || ''; $('ovH').hidden = !how;
+  $('go').textContent = b; $('ov').hidden = false;
+}
+function setPause(on) {
+  if (phase === 'menu' || phase === 'over' || on === paused) return;
+  paused = on; soft = false; stopRepeat();
+  if (on) card('Pause', 'Das Meer wartet.', 'Weiter', HOW); else $('ov').hidden = true;
+}
+function hud() {
+  $('score').textContent = score.toLocaleString('de-DE'); $('best').textContent = Math.max(best, score).toLocaleString('de-DE');
+  $('level').textContent = level; $('flut').classList.toggle('ready', tide >= TIDE);
+}
+
+/* ───────── Züge ───────── */
+const active = () => phase === 'fall' && !paused;
+const grounded = () => !fits(cur.cells, cur.x, cur.y + 1);
+function touched() { if (lockMoves < 10) { lockT = 0; lockMoves++ } }
+function move(d) {
+  if (!active() || !fits(cur.cells, cur.x + d, cur.y)) return false;
+  cur.x += d; touched(); beep(330, .03, 'sine', .04); return true;
+}
+function rotate() {
+  if (!active()) return;
+  const t = turned(cur);
+  for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, -1], [2, 0], [-2, 0], [1, -1], [-1, -1]])
+    if (fits(t, cur.x + dx, cur.y + dy)) { cur.cells = t; cur.x += dx; cur.y += dy; touched(); beep(440, .05, 'sine', .05); return }
+}
+function step() { if (active() && !grounded()) { cur.y++; fallT = 0; return true } return false }
+function drop() {
+  if (!active()) return;
+  let n = 0; while (!grounded()) { cur.y++; n++ }
+  score += n; lock();
+}
+function lock() {
+  soft = false; chain = 0;
+  let out = false;
+  for (const c of cur.cells) { const y = c.y + cur.y; if (y < 0) out = true; else grid[y][c.x + cur.x] = { t: c.t, o: 0 } }
+  cur = null; beep(120, .08, 'triangle', .14, 70); if (navigator.vibrate) navigator.vibrate(8);
+  if (out) return over();
+  resolve();
+}
+/* Gruppen suchen, auflösen, nachrutschen – bis nichts mehr passt */
+function groups() {
+  const seen = new Set(), res = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!grid[y][x] || seen.has(y * W + x)) continue;
+    const t = grid[y][x].t, st = [[x, y]], g = []; seen.add(y * W + x);
+    while (st.length) {
+      const [a, b] = st.pop(); g.push([a, b]);
+      for (const [i, j] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]])
+        if (grid[j] && grid[j][i] && grid[j][i].t === t && !seen.has(j * W + i)) { seen.add(j * W + i); st.push([i, j]) }
+    }
+    if (g.length >= GROUP) res.push(g);
+  }
+  return res;
+}
+function resolve() {
+  const gs = groups();
+  if (!gs.length) { hud(); return spawn() }
+  chain++; popping = gs.flat(); timer = 0; phase = 'pop';
+  const n = popping.length, pts = Math.round((n * 10 + (n - GROUP) * 8) * chain * (1 + (level - 1) * .1));
+  score += pts; washed += n; tide = Math.min(TIDE, tide + n); level = 1 + Math.floor(washed / PER_LEVEL);
+  const mx = popping.reduce((s, p) => s + p[0], 0) / n + .5, my = popping.reduce((s, p) => s + p[1], 0) / n + .5;
+  texts.push({ x: Math.min(W - 1.6, Math.max(1.6, mx)), y: my, s: (chain > 1 ? chain + 'er-Kette ' : '') + '+' + pts, a: 1 });
+  [0, 4, 7].forEach((h, i) => setTimeout(() => beep(392 * Math.pow(2, (h + (chain - 1) * 2) / 12), .16, 'sine', .08), i * 55));
+  hud();
+}
+function settle() {      // Spalten rutschen nach unten
+  let moved = false;
+  for (let x = 0; x < W; x++) {
+    let to = H - 1;
+    for (let y = H - 1; y >= 0; y--) if (grid[y][x]) {
+      const c = grid[y][x];
+      if (to !== y) { grid[to][x] = c; grid[y][x] = null; c.o += to - y; moved = true }
+      to--;
+    }
+  }
+  timer = 0; phase = 'slide'; if (!moved) resolve();
+}
+function flood() {
+  if (!active() || tide < TIDE) return;
+  tide = 0; wave = 0; phase = 'flood'; hud(); beep(90, .9, 'sawtooth', .05, 240);
+}
+
+/* ───────── Takt ───────── */
+function tick(dt) {
+  clock += dt;
+  if (grid) water += ((tide / TIDE) * TIDE_ROWS - water) * Math.min(1, dt / 350);
+  bits = bits.filter(b => (b.x += b.vx * dt, b.y += b.vy * dt, b.vy += .000022 * dt, (b.a -= dt / 650) > 0));
+  texts = texts.filter(t => (t.y -= dt * .0011, (t.a -= dt / 1100) > 0));
+  if (phase === 'fall') {
+    if (grounded()) { fallT = 0; if ((lockT += dt) > (soft ? 160 : 480)) lock() }
+    else {
+      fallT += dt; const iv = soft ? Math.min(45, speed(level)) : speed(level);
+      while (cur && fallT >= iv && !grounded()) { fallT -= iv; cur.y++; if (soft) score++ }
+      if (soft) hud();
+    }
+  } else if (phase === 'pop') {
+    if ((timer += dt) > 280) {
+      for (const [x, y] of popping) {
+        const c = MAT[grid[y][x].t].c; grid[y][x] = null;
+        for (let i = 0; i < 4; i++) bits.push({ x: x + .5, y: y + .5, vx: (Math.random() - .5) * .009, vy: -Math.random() * .008, a: 1, c, r: .06 + Math.random() * .08 });
+      }
+      popping = []; settle();
+    }
+  } else if (phase === 'slide') {
+    timer += dt; let any = false;
+    for (const r of grid) for (const c of r) if (c && c.o > 0) { c.o = Math.max(0, c.o - dt * (.006 + timer * .00009)); if (c.o) any = true }
+    if (!any) resolve();
+  } else if (phase === 'flood') {
+    const before = wave; wave += dt / 750;
+    for (let x = 0; x < W; x++) if (before < (x + 1) / W && wave >= (x + 1) / W)
+      for (let y = H - TIDE_ROWS; y < H; y++) if (grid[y][x]) { score += 5; grid[y][x] = null }
+    if (wave > 1.25) { keepCur = cur; cur = null; settle() }
+  }
+}
+/* Nach der Flut fällt der gerade gespielte Stein weiter */
+let keepCur = null;
+const spawn0 = spawn;
+spawn = function () {
+  if (keepCur) {
+    cur = keepCur; keepCur = null; while (!fits(cur.cells, cur.x, cur.y) && cur.y > -4) cur.y--;
+    fallT = lockT = lockMoves = 0; phase = 'fall';
+  } else spawn0();
+};
+
+/* ───────── Zeichnen ───────── */
+const cv = $('c'), g = cv.getContext('2d'); let S = 30, dpr = 1;
+function size() {
+  const b = $('stage'); dpr = Math.min(3, devicePixelRatio || 1);
+  S = Math.max(10, Math.floor(Math.min(b.clientWidth / W, b.clientHeight / H)));
+  cv.width = W * S * dpr; cv.height = H * S * dpr; cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px';
+  if (next) drawNext();
+}
+function rr(k, x, y, w, h, r) { k.beginPath(); k.roundRect(x, y, w, h, r); k.fill() }
+/* Gleiche Nachbarn verschmelzen zu einem Kiesel */
+function blob(k, list, s) {
+  const at = new Map(list.map(c => [c.x + ',' + c.y, c])), same = (c, dx, dy) => { const n = at.get((c.x + dx) + ',' + (c.y + dy)); return n && n.t === c.t && (n.o || 0) === (c.o || 0) };
+  const p = s * .05, r = s * .32, e = Math.max(2, s * .1);
+  for (const pass of [0, 1]) for (const c of list) {
+    const x = c.x * s, y = (c.y - (c.o || 0)) * s + (pass ? 0 : e * .6), m = MAT[c.t], w = s - 2 * p, h = s - 2 * p - e * .4;
+    k.fillStyle = pass ? m.c : m.d; rr(k, x + p, y + p, w, h, r);
+    if (same(c, 1, 0)) k.fillRect(x + s / 2, y + p, s, h);
+    if (same(c, 0, 1)) k.fillRect(x + p, y + s / 2, w, s);
+    if (same(c, 1, 0) && same(c, 0, 1) && same(c, 1, 1)) k.fillRect(x + s / 2, y + s / 2, s, s);
+  }
+  for (const c of list) mark(k, c.t, (c.x + .5) * s, (c.y - (c.o || 0) + .48) * s, s);
+}
+/* Maserung, damit die Sorten auch ohne Farbe erkennbar sind */
+function mark(k, t, x, y, s) {
+  k.fillStyle = k.strokeStyle = MAT[t].d; k.lineWidth = s * .07; k.lineCap = 'round'; k.beginPath();
+  if (t === 0) { k.arc(x, y, s * .13, 0, 7); k.stroke() }
+  else if (t === 1) { for (const [a, b] of [[-.16, -.1], [.13, -.16], [.02, .06], [-.13, .18], [.19, .15]]) { k.moveTo(x + a * s, y + b * s); k.arc(x + a * s, y + b * s, s * .05, 0, 7) } k.fill() }
+  else if (t === 2) { k.moveTo(x - s * .15, y); k.lineTo(x + s * .15, y); k.moveTo(x, y - s * .15); k.lineTo(x, y + s * .15); k.stroke() }
+  else if (t === 3) { k.moveTo(x - s * .17, y + s * .1); k.lineTo(x + s * .06, y - s * .15); k.moveTo(x - s * .02, y + s * .15); k.lineTo(x + s * .17, y - s * .06); k.stroke() }
+  else { for (const d of [-.13, 0, .13]) { k.moveTo(x - s * .16, y + d * s); k.lineTo(x + s * .16, y + d * s) } k.stroke() }
+}
+function sea(top, col) {
+  g.fillStyle = col; g.beginPath(); g.moveTo(0, H * S);
+  for (let i = 0; i <= 24; i++) { const x = i / 24 * W; g.lineTo(x * S, (top + Math.sin(x * 1.5 + clock / 700) * .09 + Math.sin(x * .7 - clock / 1100) * .07) * S) }
+  g.lineTo(W * S, H * S); g.fill();
+}
+function draw() {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = '#103841'; g.fillRect(0, 0, W * S, H * S);
+  g.fillStyle = 'rgba(255,255,255,.028)'; for (let x = 0; x < W; x += 2) g.fillRect(x * S, 0, S, H * S);
+  if (!grid) { sea(H - 2.2, '#1b5661'); sea(H - 1.4, '#267180'); return }
+  if (water > .03) { sea(H - water, '#1b5661'); if (tide >= TIDE) sea(H - water + .35, '#267180') }
+  const pop = new Set(popping.map(p => p[1] * W + p[0])), list = [], gone = [];
+  grid.forEach((r, y) => r.forEach((c, x) => c && (pop.has(y * W + x) ? gone : list).push({ x, y, t: c.t, o: c.o })));
+  blob(g, list, S);
+  if (gone.length) {
+    const k = timer / 280; blob(g, gone, S);
+    g.globalAlpha = Math.abs(Math.sin(k * Math.PI * 1.5)) * .75; g.fillStyle = '#fff';
+    for (const c of gone) rr(g, (c.x + .05) * S, (c.y + .05) * S, S * .9, S * .9, S * .32); g.globalAlpha = 1;
+  }
+  if (cur) {
+    let y = cur.y; while (fits(cur.cells, cur.x, y + 1)) y++;
+    if (phase === 'fall' && y > cur.y) { g.lineWidth = 2;
+      for (const c of cur.cells) { g.strokeStyle = MAT[c.t].c; g.globalAlpha = .55; g.beginPath(); g.roundRect((c.x + cur.x + .12) * S, (c.y + y + .12) * S, S * .76, S * .76, S * .26); g.stroke() } g.globalAlpha = 1 }
+    blob(g, cur.cells.map(c => ({ x: c.x + cur.x, y: c.y + cur.y, t: c.t })), S);
+  }
+  if (phase === 'flood') {
+    const x = Math.min(1, wave) * W * S, top = (H - TIDE_ROWS - .5) * S; g.globalAlpha = wave > 1 ? Math.max(0, 1 - (wave - 1) * 4) : 1;
+    g.fillStyle = '#2f8595'; g.beginPath(); g.moveTo(0, H * S); g.lineTo(0, top + S * .6); g.quadraticCurveTo(x * .6, top + S * .5, x, top); g.quadraticCurveTo(x + S * 1.1, top + S * .6, x + S * .5, H * S); g.fill();
+    g.strokeStyle = '#e9f4f1'; g.lineWidth = S * .16; g.beginPath(); g.moveTo(0, top + S * .6); g.quadraticCurveTo(x * .6, top + S * .5, x, top); g.quadraticCurveTo(x + S * .8, top + S * .3, x + S * .7, top + S * 1.3); g.stroke(); g.globalAlpha = 1;
+  }
+  for (const b of bits) { g.globalAlpha = b.a; g.fillStyle = b.c; g.beginPath(); g.arc(b.x * S, b.y * S, b.r * S, 0, 7); g.fill() }
+  g.textAlign = 'center'; g.font = `800 ${Math.round(S * .62)}px 'Bricolage Grotesque',system-ui,sans-serif`; g.lineJoin = 'round';
+  for (const t of texts) { g.globalAlpha = Math.min(1, t.a * 2); g.lineWidth = S * .2; g.strokeStyle = '#103841';
+    const w = g.measureText(t.s).width / 2 + 6, x = Math.min(W * S - w, Math.max(w, t.x * S)); g.strokeText(t.s, x, t.y * S); g.fillStyle = '#fff'; g.fillText(t.s, x, t.y * S) }
+  g.globalAlpha = 1;
+}
+function drawNext() {
+  const n = $('next'), px = n.clientWidth || 58, k = n.getContext('2d'); n.width = n.height = px * dpr; k.scale(dpr, dpr);
+  const xs = next.cells.map(c => c.x), ys = next.cells.map(c => c.y), mx = Math.min(...xs), my = Math.min(...ys), w = Math.max(...xs) - mx + 1, h = Math.max(...ys) - my + 1, s = px / 3.1;
+  k.translate((px - w * s) / 2, (px - h * s) / 2); blob(k, next.cells.map(c => ({ x: c.x - mx, y: c.y - my, t: c.t })), s);
+}
+
+/* ───────── Ton ───────── */
+let ac;
+function beep(f, len, type, vol, to) {
+  if (!sound || !ac) return;
+  const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime;
+  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+  v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + len);
+}
+function wake() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume() } catch (e) { } }
+function sndIcon() { $('sndx').setAttribute('d', sound ? 'M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11' : 'M16 9.500l5 5M21 9.500l-5 5') }
+
+/* ───────── Bedienung ───────── */
+const TOUCH = matchMedia('(pointer:coarse)').matches;
+const HOW = TOUCH
+  ? 'Ziehen bewegt, Tippen dreht, langsam runterziehen beschleunigt, kurzer Wisch nach unten lässt fallen. Ist das Wasser hoch genug, räumt „Flut“ die unteren drei Reihen.'
+  : '← → bewegen, ↑ drehen, ↓ schneller, Leertaste fallen lassen, F Flut, P Pause. Ist das Wasser hoch genug, räumt die Flut die unteren drei Reihen.';
+let rep; const stopRepeat = () => { clearTimeout(rep); clearInterval(rep) };
+function key(id, fn, repeat) {
+  const b = $(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); wake(); b.classList.add('on'); fn(); if (repeat) { stopRepeat(); rep = setTimeout(() => { rep = setInterval(fn, 55) }, 190) } });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => { b.classList.remove('on'); if (repeat) stopRepeat() });
+}
+key('kl', () => move(-1), true); key('kr', () => move(1), true); key('ko', rotate); key('kd', drop); key('flut', flood);
+$('pause').onclick = () => setPause(!paused);
+$('snd').onclick = () => { sound = !sound; store.set('flutsaum-ton', sound ? '1' : '0'); sndIcon(); wake() };
+$('go').onclick = () => { wake(); paused ? setPause(false) : start() };
+
+let tp = null;
+cv.addEventListener('pointerdown', e => { wake(); cv.setPointerCapture(e.pointerId); tp = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), mode: '', p: cur } });
+cv.addEventListener('pointermove', e => {
+  if (!tp || e.pointerId !== tp.id || tp.p !== cur) return;
+  const st = S * .85;
+  if (!tp.mode) { const dx = Math.abs(e.clientX - tp.x0), dy = e.clientY - tp.y0; if (dx > 10 && dx > dy) tp.mode = 'x'; else if (dy > 14) tp.mode = 'y' }
+  if (tp.mode === 'x') while (Math.abs(e.clientX - tp.x) >= st) { const d = Math.sign(e.clientX - tp.x); move(d); tp.x += d * st }
+  if (tp.mode === 'y' && performance.now() - tp.t > 220) soft = active();
+});
+function up(e) {
+  if (!tp || e.pointerId !== tp.id) return;
+  const q = tp, dt = performance.now() - q.t; tp = null; soft = false;
+  if (e.type !== 'pointerup' || q.p !== cur) return;
+  if (!q.mode && dt < 350) rotate(); else if (q.mode === 'y' && dt < 260 && e.clientY - q.y0 > 36) drop();
+}
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (k === 'p' || k === 'Escape') { setPause(!paused); return }
+  if (!$('ov').hidden) return;                       // Enter/Leertaste bedienen dort den Knopf
+  const f = { ArrowLeft: () => move(-1), ArrowRight: () => move(1), ArrowDown: () => { soft = active() }, ArrowUp: () => e.repeat || rotate(), x: () => e.repeat || rotate(), ' ': () => e.repeat || drop(), f: flood }[k];
+  if (f) { e.preventDefault(); wake(); f() }
+});
+addEventListener('keyup', e => { if (e.key === 'ArrowDown') soft = false });
+document.addEventListener('visibilitychange', () => document.hidden && setPause(true));
+addEventListener('blur', () => setPause(true));
+document.addEventListener('contextmenu', e => e.preventDefault());
+new ResizeObserver(size).observe($('stage'));
+
+let last = 0;
+function loop(t) { const dt = Math.min(50, t - last); last = t; if (!paused) tick(dt); draw(); requestAnimationFrame(loop) }
+level = 1; $('ovH').textContent = HOW; $('best').textContent = best.toLocaleString('de-DE'); sndIcon(); size(); $('go').focus({ preventScroll: true });
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

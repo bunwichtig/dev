@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Idesa – Prototyp</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Manrope,system-ui,sans-serif}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;display:none}
+#hud.on{display:block}
+.cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #fffc;border-radius:50%}
+.cross::after{content:'';position:absolute;left:11px;top:11px;width:4px;height:4px;background:#fff;border-radius:50%}
+.score{position:absolute;top:60px;left:50%;transform:translateX(-50%);display:flex;gap:10px;font-weight:800;font-size:26px;text-shadow:0 2px 6px #0008}
+.score b{padding:4px 14px;border-radius:8px}
+.tank{position:absolute;right:28px;bottom:26px;display:flex;gap:6px;align-items:center;font-weight:700;text-shadow:0 2px 6px #000a}
+.tank i{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 6px #0008}
+.tank i.e{background:#fff3}
+.feed{position:absolute;right:24px;top:20px;font-size:15px;line-height:1.7;text-align:right;text-shadow:0 1px 4px #000c}
+.feed span{font-weight:800}
+.hp{position:absolute;left:28px;bottom:26px;display:flex;gap:6px}
+.hp i{width:34px;height:10px;border-radius:5px;background:#fff;box-shadow:0 0 6px #0008}
+.hp i.e{background:#fff4}
+.timer{position:absolute;top:104px;left:50%;transform:translateX(-50%);font-size:16px;font-weight:700;text-shadow:0 1px 4px #000c}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:700;background:#101418;z-index:9}
+#nav{position:fixed;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:5;max-width:calc(100% - 24px)}
+#nav a,#nav button{font:inherit;font-size:14px;font-weight:700;background:#101418cc;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;text-decoration:none}
+#nav span{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);font-size:12px;color:#fff;background:#0008;padding:4px 8px;border-radius:6px;white-space:nowrap}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"}}</script>
+</head><body>
+<div id="loading">Lade Pinnow …</div>
+<nav id="nav"><a href="../">← Idesa</a><button data-view="shooter">Shooter</button><button data-view="strasse">Straße</button><button data-view="dach">Dach</button><button data-view="luft">Luft</button><span>Ziehen: umsehen · WASD: gehen · Shift: rennen · F: fliegen (Leertaste/C) · H: HUD</span></nav>
+<div id="hud"><div class="score"><b style="background:#d8322b">7</b><b style="background:#2b6fd8">4</b></div><div class="timer">2:41</div>
+<div class="feed"><div><span style="color:#ff6b5e">D</span> trifft <span style="color:#7fb0ff">Kalle</span> · Kopf</div><div><span style="color:#7fb0ff">Mia</span> trifft <span style="color:#ff6b5e">Jo</span></div></div>
+<div class="cross"></div><div class="hp"><i></i><i></i><i class="e"></i></div>
+<div class="tank" style="--c:#e8392f"><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i>&nbsp;5/8</div></div>
+<script type="module" src="./main.js"></script>
+</body></html>

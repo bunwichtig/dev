@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<title>Idesa – Farbball in Pinnow</title>
+<!--
+  Eigene HTML-Hülle für den Godot-Web-Export von Idesa (Export-Option html/custom_html_shell = res://web/shell.html).
+  Erst kommt das Startmenü wie bei Farbball Pinnow (Name, Farbe, Raum, Passwort, Raum erstellen/beitreten,
+  Allein üben → Lobby), erst danach lädt das Godot-Spiel. Die Lobby verbindet die Browser schon direkt
+  (WebRTC über PeerJS, der Browser des Erstellers ist Gastgeber). Im Spiel selbst gibt es noch keinen Multiplayer;
+  die Verbindung bleibt offen und steht unter window.IDESA bereit. Zum Testen in zwei Tabs ohne Netz: ?local
+-->
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: white; background-color: black; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+#status, #status-splash, #status-progress { position: absolute; left: 0; right: 0; }
+#status, #status-splash { top: 0; bottom: 0; }
+#status { background-color: #242424; display: flex; flex-direction: column; justify-content: center; align-items: center; visibility: hidden; }
+#status-splash { max-height: 100%; max-width: 100%; margin: auto; }
+#status-splash.show-image--false { display: none; }
+#status-splash.fullsize--true { height: 100%; width: 100%; object-fit: contain; }
+#status-splash.use-filter--false { image-rendering: pixelated; }
+#status-progress, #status-notice { display: none; }
+#status-progress { bottom: 10%; width: 50%; margin: 0 auto; }
+#status-notice { background-color: #5b3943; border-radius: 0.5rem; border: 1px solid #9b3943; color: #e0e0e0; font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+  line-height: 1.3; margin: 0 2rem; overflow: hidden; padding: 1rem; text-align: center; z-index: 1; }
+
+/* ---------- Startmenü und Lobby (Farben und Karten wie Farbball Pinnow / BombRe) ---------- */
+.menu, #room-badge { --bg: #14161f; --panel: #1f2230; --text: #eef0f6; --muted: #9aa0b4; --accent: #ff8a3d; --accent2: #3dc6ff; --border: #33374a;
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.hidden { display: none !important; }
+.menu { position: fixed; inset: 0; z-index: 20; overflow-y: auto; color: var(--text); touch-action: auto;
+  background: radial-gradient(ellipse at 50% 0%, #2a3150 0%, #14161f 70%); }
+.menu * { box-sizing: border-box; }
+.menu #app { max-width: 760px; margin: 0 auto; padding: 16px; }
+.menu header { text-align: center; margin-bottom: 16px; }
+.menu h1 { margin: 0; font-size: 1.8rem; font-weight: 650; letter-spacing: .02em; color: var(--accent); }
+.menu h1 .re { color: var(--accent2); }
+.menu h2 { margin: 0 0 10px; font-size: 1.15rem; font-weight: 600; }
+.menu .sub { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+.menu .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; max-width: 440px; margin: 0 auto; }
+.menu label, .menu .lbl { display: block; margin-bottom: 10px; color: var(--muted); font-size: .84rem; }
+.menu .lbl { margin-bottom: 4px; }
+.menu input:not([type=checkbox]) { display: block; width: 100%; margin-top: 4px; padding: 7px 10px; font-size: .92rem;
+  background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; font-family: inherit; }
+.menu input:focus { outline: 2px solid var(--accent2); border-color: transparent; }
+.menu .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.menu .row.center { justify-content: center; }
+.menu button { flex: 1; min-width: 100px; padding: 8px 14px; font-size: .92rem; font-weight: 500; font-family: inherit;
+  border: 0; border-radius: 7px; cursor: pointer; background: var(--accent); color: #1b1006; }
+.menu button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.menu button:disabled { opacity: .5; cursor: default; }
+.menu .dice-btn { display: block; flex: none; margin: -4px 0 4px auto; padding: 6px 12px; font-size: .85rem; }
+.menu .solo-btn { display: block; width: 100%; margin-top: 12px; }
+.menu .msg { min-height: 1.4em; color: var(--accent2); margin: 12px 0 0; font-size: .88rem; }
+.menu .msg.err { color: #ff8a8a; }
+.menu details { margin-top: 16px; color: var(--muted); font-size: .86rem; }
+.menu summary { cursor: pointer; color: var(--text); font-weight: 500; }
+.menu .note { color: var(--muted); font-size: .82rem; margin: 10px 0 0; }
+.menu a { color: var(--accent); }
+.menu .banner { background: rgba(61, 198, 255, .12); border: 1px solid var(--accent2); border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; font-size: .9rem; }
+.menu .colors { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 12px; }
+.menu .colors .sw { flex: none; min-width: 0; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
+.menu .colors .sw.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent2); }
+.menu .colors .sw:disabled { opacity: .2; cursor: not-allowed; }
+.menu .ver { text-align: center; color: var(--muted); font-size: .72rem; opacity: .7; margin: 18px 0 0; }
+.menu .lobby { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.menu .lobby .panel { width: 100%; max-width: none; margin: 0; padding: 14px 16px; }
+#lobby-players { list-style: none; padding: 0; margin: 0 0 8px; }
+#lobby-players li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: .92rem; }
+#lobby-players li.me .nm { font-weight: 600; }
+#lobby-players .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#lobby-players .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+#lobby-players .badge { font-size: .72rem; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); }
+#lobby-players .kick { flex: none; min-width: 0; padding: 2px 8px; font-size: .8rem; }
+#lobby-players li.wait { color: var(--muted); font-size: .85rem; }
+.menu .inv-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.menu .inv-row input { flex: 1 1 160px; min-width: 0; margin-top: 0 !important; font-size: .8rem !important; }
+.menu .inv-row button { flex: 0 0 auto; min-width: 0; padding: 7px 12px; font-size: .88rem; }
+.menu .inv-pw { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; cursor: pointer; }
+.menu .inv-pw input { width: auto; margin: 0; accent-color: var(--accent); }
+.chat-log { list-style: none; margin: 0 0 8px; padding: 6px 9px; max-height: 160px; min-height: 60px; overflow-y: auto; font-size: .85rem; line-height: 1.35;
+  background: rgba(0,0,0,.25); border: 1px solid var(--border); border-radius: 8px; }
+.chat-log li { padding: 3px 0; overflow-wrap: anywhere; }
+.chat-log li .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.chat-log li.sys { color: var(--muted); font-style: italic; }
+.chat-form { display: flex; gap: 6px; }
+.chat-form input { margin: 0 !important; }
+.chat-form button { flex: none; min-width: 0; padding: 6px 11px; font-size: .85rem; }
+/* Im Spiel: kleines Raum-Schild oben rechts, fängt keine Klicks */
+#room-badge { position: fixed; top: 10px; right: 10px; z-index: 5; pointer-events: none; color: var(--text); font-size: .8rem;
+  background: rgba(31,34,48,.7); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; }
+#room-badge .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 3px 0 6px; vertical-align: 0; }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas">Your browser does not support the canvas tag.</canvas>
+<noscript>Your browser does not support JavaScript.</noscript>
+
+<div id="status">
+  <img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+  <progress id="status-progress"></progress>
+  <div id="status-notice"></div>
+</div>
+
+<div id="room-badge" class="hidden"></div>
+
+<div id="start" class="menu">
+<main id="app">
+  <header>
+    <h1>Ide<span class="re">sa</span></h1>
+    <p class="sub">Farbball im echten Pinnow, Ich-Perspektive.</p>
+  </header>
+
+  <!-- Startbildschirm -->
+  <section id="view-pre" class="panel">
+    <div id="invite-banner" class="banner hidden">🎨 Du bist in den Raum <b id="invite-room"></b> eingeladen. Such dir Namen und Farbe aus und tritt bei.</div>
+    <label>Dein Name <input id="in-name" maxlength="16" autocomplete="nickname" placeholder="z. B. Dave"></label>
+    <div class="lbl">Deine Farbe</div>
+    <div id="in-colors" class="colors"></div>
+    <label>Raumname <input id="in-room" maxlength="30" autocomplete="off" placeholder="z. B. dorfrunde"></label>
+    <label>Passwort <input id="in-pass" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
+    <button id="btn-random" type="button" class="secondary dice-btn" title="Neuen Namen, Raum und Passwort würfeln">🎲 Zufällig</button>
+    <div class="row">
+      <button id="btn-host" type="button">Raum erstellen</button>
+      <button id="btn-join" type="button" class="secondary">Raum beitreten</button>
+    </div>
+    <p id="start-msg" class="msg" role="status"></p>
+    <button id="btn-solo" type="button" class="secondary solo-btn">🚶 Allein herumlaufen und üben</button>
+    <details>
+      <summary>So funktioniert es</summary>
+      <p>Einer erstellt einen Raum mit Name und Passwort. Die anderen geben denselben Raumnamen und dasselbe Passwort ein oder öffnen einfach den Einladungslink und treten bei. Der Browser des Erstellers ist der Gastgeber und muss offen bleiben. Wenn der Gastgeber startet, lädt bei allen das Spiel.</p>
+      <p><b>Noch in Arbeit:</b> Im Spiel seht ihr euch noch nicht gegenseitig, jeder läuft vorerst für sich durch Pinnow. Das kommt mit dem Multiplayer.</p>
+      <p><b>Steuerung:</b> Ins Bild klicken fängt die Maus, dann mit der Maus umsehen. W A S D gehen, Shift rennen, Leertaste springen, Linksklick wirft Farbbälle, Esc gibt die Maus frei.</p>
+      <p>Das Spiel lädt rund 33 MB. Am besten mit eingeschalteter Grafikkarte (Hardwarebeschleunigung im Browser).</p>
+    </details>
+  </section>
+
+  <!-- Lobby -->
+  <section id="view-lobby" class="lobby hidden">
+    <div class="panel">
+      <h2>Raum <span id="lobby-room"></span></h2>
+      <ul id="lobby-players"></ul>
+      <label>Dein Name
+        <div class="inv-row"><input id="lobby-name" maxlength="16" spellcheck="false"><button id="lobby-name-ok" type="button" class="secondary">Ändern</button></div>
+      </label>
+      <div class="lbl">Deine Farbe</div>
+      <div id="lobby-colors" class="colors"></div>
+    </div>
+    <div class="panel">
+      <h2>💬 Chat</h2>
+      <ul id="chat-log" class="chat-log" aria-live="polite"></ul>
+      <form id="chat-form" class="chat-form" autocomplete="off">
+        <input id="chat-in" maxlength="200" placeholder="Nachricht … (Enter)" enterkeyhint="send">
+        <button type="submit">Senden</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>🔗 Einladen</h2>
+      <label for="inv-link">Einladungslink zum Teilen</label>
+      <div class="inv-row">
+        <input id="inv-link" readonly>
+        <button id="btn-copy" type="button">Kopieren</button>
+      </div>
+      <label class="inv-pw"><input type="checkbox" id="inv-pw" checked> Passwort im Link mitschicken</label>
+    </div>
+    <div class="panel">
+      <p id="lobby-note" class="msg" style="margin-top:0"></p>
+      <div class="row"><button id="btn-go" type="button">Spiel starten</button></div>
+      <p class="note">Im Spiel seht ihr euch noch nicht, das kommt mit dem Multiplayer. Der Raum bleibt aber verbunden.</p>
+    </div>
+    <div class="row center"><button id="btn-leave" type="button" class="secondary">Verlassen</button></div>
+  </section>
+  <p class="ver">Idesa · Godot 4 · <a href="../">Zur Idesa-Seite</a> · <a href="../../">Projektauswahl</a></p>
+</main>
+</div>
+
+<script src="index.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":206608,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+// Lädt und startet das Godot-Spiel. Wird erst nach dem Menü aufgerufen (Allein üben oder Spielstart in der Lobby).
+function startGodot() {
+	if (startGodot.done) return;
+	startGodot.done = true;
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) return;
+		if (mode === 'hidden') { statusOverlay.remove(); initializing = false; return; }
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) statusNotice.removeChild(statusNotice.lastChild);
+		text.split('\n').forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) setStatusNotice(err.message);
+		else if (typeof err === 'string') setStatusNotice(err);
+		else setStatusNotice('An unknown error occurred.');
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) return Promise.reject(new Error('Service worker already exists.'));
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				new Promise((resolve) => { setTimeout(() => resolve(), 2000); }),
+			]).then(() => { window.location.reload(); }).catch((err) => { console.error('Error while registering service worker:', err); });
+		} else {
+			displayFailureNotice('Error\nThe following features required to run Godot projects on the Web are missing:\n' + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) { statusProgress.value = current; statusProgress.max = total; }
+				else { statusProgress.removeAttribute('value'); statusProgress.removeAttribute('max'); }
+			},
+		}).then(() => { setStatusMode('hidden'); }, displayFailureNotice);
+	}
+}
+</script>
+
+<script>
+// ---------- Startmenü und Lobby ----------
+(function () {
+	const PREFIX = 'idesa-pinnow-v1-';
+	const LOCAL = new URLSearchParams(location.search).has('local');
+	const MAX = 8;
+	const COLORS = [
+		{ hex: '#ff8a2a', name: 'Orange' }, { hex: '#2f9bff', name: 'Blau' }, { hex: '#ee3f86', name: 'Pink' },
+		{ hex: '#4fcf5a', name: 'Grün' }, { hex: '#a46bff', name: 'Lila' }, { hex: '#ffd21f', name: 'Gelb' },
+		{ hex: '#18c9c0', name: 'Türkis' }, { hex: '#f4f1ea', name: 'Weiß' },
+	];
+	const NAMES = ['Kranich', 'Reiher', 'Haubentaucher', 'Fischotter', 'Kiefer', 'Seerose', 'Eisvogel', 'Dachs', 'Igel', 'Specht',
+		'Moorfrosch', 'Libelle', 'Bussard', 'Rotmilan', 'Schwan', 'Hecht', 'Zander', 'Biber', 'Fuchs', 'Uhu'];
+	const ROOMS = ['Dorfrunde', 'Seeblick', 'Feierabend', 'Bushaltestelle', 'Gartentor', 'Kieferneck', 'Dorfstraße', 'Farbenschlacht',
+		'Pinnower Runde', 'Godern', 'Sonntagsrunde', 'Nachbarn', 'Lattenzaun', 'Laternenlicht', 'Morgennebel', 'Wäscheleine'];
+
+	const $ = (id) => document.getElementById(id);
+	const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+	const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+	const rndInt = (n) => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch { return Math.floor(Math.random() * n); } };
+	const randomPw = () => { let d = '', l = ''; for (let i = 0; i < 3; i++) { d += rndInt(10); l += 'abcdefghijklmnopqrstuvwxyz'[rndInt(26)]; } return d + '.' + l; };
+	const store = {
+		get(k) { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
+		set(k, v) { try { localStorage.setItem(k, v); } catch { /* gesperrt */ } },
+	};
+	const colorIdx = (v) => { const i = Number.isInteger(v) ? v : -1; return i >= 0 && i < COLORS.length ? i : 0; };
+	const cleanName = (n) => String(n || '').trim().slice(0, 16) || NAMES[rndInt(NAMES.length)];
+	async function hashPw(room, pw) {
+		const text = 'idesa|' + room + '|' + pw;
+		if (crypto?.subtle) {
+			const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+			return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+		}
+		let h = 2166136261;
+		for (const c of text) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+		return 'f' + (h >>> 0).toString(16);
+	}
+	const pwToHex = (pw) => [...new TextEncoder().encode(pw)].map((b) => b.toString(16).padStart(2, '0')).join('');
+	function hexToPw(hex) {
+		hex = (hex || '').toLowerCase();
+		if (!/^([0-9a-f]{2})+$/.test(hex)) return '';
+		try { return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(hex.match(/../g).map((h) => parseInt(h, 16)))); } catch { return ''; }
+	}
+
+	// ---------- Verbindung (PeerJS, oder BroadcastChannel mit ?local) ----------
+	function wrap(c) {
+		const conn = { send: (o) => { if (c.open) c.send(o); }, close: () => c.close(), onData: null, onClose: null };
+		c.on('data', (d) => conn.onData?.(d));
+		c.on('close', () => conn.onClose?.());
+		c.on('error', () => conn.onClose?.());
+		return conn;
+	}
+	function loadPeer() {
+		if (window.Peer || LOCAL) return Promise.resolve();
+		return new Promise((ok, bad) => {
+			const s = document.createElement('script');
+			s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+			s.onload = ok; s.onerror = () => bad(new Error('Netzwerk-Bibliothek konnte nicht geladen werden.'));
+			document.head.append(s);
+		});
+	}
+	const Net = {
+		async host(room, onConn) {
+			if (LOCAL) return localHost(room, onConn);
+			await loadPeer();
+			return new Promise((resolve, reject) => {
+				const peer = new Peer(PREFIX + room);
+				let open = false;
+				peer.on('open', () => { open = true; resolve({ close: () => peer.destroy() }); });
+				peer.on('connection', (c) => c.on('open', () => onConn(wrap(c))));
+				peer.on('error', (e) => {
+					if (open) return;
+					peer.destroy();
+					reject(new Error(e.type === 'unavailable-id' ? 'Diesen Raum gibt es schon. Wähle einen anderen Namen oder tritt bei.' : 'Verbindungsfehler: ' + e.type));
+				});
+			});
+		},
+		async join(room) {
+			if (LOCAL) return localJoin(room);
+			await loadPeer();
+			return new Promise((resolve, reject) => {
+				const peer = new Peer();
+				let done = false;
+				const timer = setTimeout(() => { if (!done) { done = true; peer.destroy(); reject(new Error('Keine Antwort vom Gastgeber.')); } }, 15000);
+				peer.on('open', () => {
+					const c = peer.connect(PREFIX + room, { reliable: true });
+					c.on('open', () => {
+						if (done) return; done = true; clearTimeout(timer);
+						const conn = wrap(c);
+						const close = conn.close; conn.close = () => { close(); peer.destroy(); };
+						resolve(conn);
+					});
+				});
+				peer.on('error', (e) => {
+					if (done) return; done = true; clearTimeout(timer); peer.destroy();
+					reject(new Error(e.type === 'peer-unavailable' ? 'Diesen Raum gibt es nicht (mehr). Prüfe den Raumnamen.' : 'Verbindungsfehler: ' + e.type));
+				});
+			});
+		},
+	};
+	function localHost(room, onConn) {
+		const bc = new BroadcastChannel('idesa-' + room), conns = new Map();
+		bc.onmessage = ({ data: m }) => {
+			if (m.to !== 'host') return;
+			if (m.hello) {
+				const conn = { send: (o) => bc.postMessage({ to: m.from, d: o }), close: () => { bc.postMessage({ to: m.from, bye: 1 }); conns.delete(m.from); }, onData: null, onClose: null };
+				conns.set(m.from, conn); onConn(conn);
+				bc.postMessage({ to: m.from, ok: 1 });
+			} else if (m.bye) { const c = conns.get(m.from); conns.delete(m.from); c?.onClose?.(); }
+			else conns.get(m.from)?.onData?.(m.d);
+		};
+		return { close: () => { for (const [id] of conns) bc.postMessage({ to: id, bye: 1 }); bc.close(); } };
+	}
+	function localJoin(room) {
+		return new Promise((resolve, reject) => {
+			const bc = new BroadcastChannel('idesa-' + room), me = Math.random().toString(36).slice(2);
+			const conn = { send: (o) => bc.postMessage({ to: 'host', from: me, d: o }), close: () => { bc.postMessage({ to: 'host', from: me, bye: 1 }); bc.close(); }, onData: null, onClose: null };
+			const timer = setTimeout(() => { bc.close(); reject(new Error('Diesen Raum gibt es nicht (mehr). Prüfe den Raumnamen.')); }, 1500);
+			bc.onmessage = ({ data: m }) => {
+				if (m.to !== me) return;
+				if (m.ok) { clearTimeout(timer); resolve(conn); }
+				else if (m.bye) conn.onClose?.();
+				else conn.onData?.(m.d);
+			};
+			bc.postMessage({ to: 'host', from: me, hello: 1 });
+		});
+	}
+
+	// ---------- Zustand ----------
+	// role: '' (Menü), 'solo', 'host', 'guest'. roster: [{id, name, color}], id 0 = Gastgeber.
+	const S = {
+		role: '', id: 0, name: store.get('idesa-name') || '', color: colorIdx(+store.get('idesa-farbe')),
+		roomName: '', room: '', pw: '', pwHash: '', roster: [], running: false, busy: false,
+		server: null, conn: null, clients: new Map(), nextId: 1, chat: [],
+	};
+	// Für das Spiel und spätere Schritte (Multiplayer): wer bin ich, wer ist im Raum, Nachrichten an alle.
+	window.IDESA = {
+		get role() { return S.role; }, get id() { return S.id; }, get name() { return S.name; },
+		get color() { return COLORS[S.color].hex; }, get room() { return S.roomName; },
+		get players() { return S.roster.map((p) => ({ id: p.id, name: p.name, color: COLORS[p.color].hex })); },
+		onMessage: null, // function (fromId, data) – Nachrichten vom Typ 'game'
+		send(data) { // an alle anderen im Raum
+			if (S.role === 'host') { for (const [, c] of S.clients) c.conn.send({ t: 'game', from: 0, d: data }); }
+			else if (S.role === 'guest') S.conn?.send({ t: 'game', d: data });
+		},
+	};
+
+	const msg = (id, text, err) => { $(id).textContent = text || ''; $(id).classList.toggle('err', !!err); };
+	function swatches(el, taken, pick) {
+		el.innerHTML = COLORS.map((c, i) => `<button type="button" class="sw${i === S.color ? ' on' : ''}" data-i="${i}" style="background:${c.hex}" title="${c.name}${taken.has(i) ? ' (vergeben)' : ''}" aria-label="${c.name}" ${taken.has(i) ? 'disabled' : ''}></button>`).join('');
+		el.querySelectorAll('.sw').forEach((b) => { b.onclick = () => pick(+b.dataset.i); });
+	}
+
+	// ---------- Startbildschirm ----------
+	$('in-name').value = S.name;
+	$('in-room').value = store.get('idesa-raum') || ROOMS[rndInt(ROOMS.length)];
+	$('in-pass').value = store.get('idesa-pass') || randomPw();
+	const preColors = () => swatches($('in-colors'), new Set(), (i) => { S.color = i; store.set('idesa-farbe', String(i)); preColors(); });
+	preColors();
+	$('btn-random').onclick = () => {
+		$('in-name').value = NAMES[rndInt(NAMES.length)];
+		$('in-room').value = ROOMS[rndInt(ROOMS.length)];
+		$('in-pass').value = randomPw();
+	};
+	function readForm(needRoom) {
+		S.name = cleanName($('in-name').value);
+		$('in-name').value = S.name;
+		store.set('idesa-name', S.name);
+		if (!needRoom) return;
+		const roomName = $('in-room').value.trim().slice(0, 30);
+		if (!slug(roomName)) throw new Error('Bitte einen Raumnamen eingeben.');
+		S.roomName = roomName; S.room = slug(roomName); S.pw = $('in-pass').value;
+		store.set('idesa-raum', roomName); store.set('idesa-pass', S.pw);
+	}
+	(function readInvite() {
+		const h = new URLSearchParams(location.hash.slice(1));
+		const roomName = (h.get('raum') || '').trim().slice(0, 30);
+		if (!slug(roomName)) return;
+		const pw = hexToPw(h.get('pwx')) || '';
+		$('in-room').value = roomName;
+		$('in-pass').value = pw;
+		history.replaceState(null, '', location.pathname + location.search);
+		$('invite-banner').classList.remove('hidden');
+		$('invite-room').textContent = roomName;
+		$('btn-join').className = ''; $('btn-host').className = 'secondary';
+		msg('start-msg', pw ? 'Name und Farbe aussuchen, dann „Raum beitreten“.' : 'Name und Farbe aussuchen, Passwort vom Gastgeber eintragen, dann „Raum beitreten“.');
+	})();
+	function setBusy(b) {
+		S.busy = b;
+		for (const id of ['btn-host', 'btn-join', 'btn-solo']) $(id).disabled = b;
+	}
+
+	$('btn-solo').onclick = () => {
+		readForm(false);
+		S.role = 'solo';
+		enterGame();
+	};
+	$('btn-host').onclick = async () => {
+		if (S.busy) return;
+		try { readForm(true); } catch (e) { msg('start-msg', e.message, true); return; }
+		setBusy(true); msg('start-msg', 'Raum wird erstellt …');
+		try {
+			S.pwHash = await hashPw(S.room, S.pw);
+			S.server = await Net.host(S.room, onGuest);
+			S.role = 'host'; S.id = 0; S.running = false;
+			S.roster = [{ id: 0, name: S.name, color: S.color }];
+			S.chat = [];
+			sysChat('Raum erstellt. Schick den Einladungslink an deine Mitspieler.');
+			showLobby();
+		} catch (e) { msg('start-msg', e.message, true); }
+		setBusy(false);
+	};
+	$('btn-join').onclick = async () => {
+		if (S.busy) return;
+		try { readForm(true); } catch (e) { msg('start-msg', e.message, true); return; }
+		setBusy(true); msg('start-msg', 'Verbinde mit dem Gastgeber …');
+		try {
+			S.pwHash = await hashPw(S.room, S.pw);
+			const conn = await Net.join(S.room);
+			S.conn = conn; S.role = 'guest';
+			conn.onData = onHostData;
+			conn.onClose = () => { if (S.role === 'guest') leave('Die Verbindung zum Gastgeber ist weg.'); };
+			conn.send({ t: 'hello', pw: S.pwHash, name: S.name, color: S.color });
+			setTimeout(() => { if (S.role === 'guest' && !S.roster.length) leave('Der Gastgeber antwortet nicht.'); }, 8000);
+		} catch (e) { msg('start-msg', e.message, true); setBusy(false); }
+	};
+
+	// ---------- Gastgeber ----------
+	function freeColor(want) {
+		const used = new Set(S.roster.map((p) => p.color));
+		if (!used.has(want)) return want;
+		for (let i = 0; i < COLORS.length; i++) if (!used.has(i)) return i;
+		return want;
+	}
+	function broadcast(o) { for (const [, c] of S.clients) c.conn.send(o); }
+	function pushRoster() { broadcast({ t: 'roster', roster: S.roster, running: S.running }); renderLobby(); }
+	function onGuest(conn) {
+		let pid = -1;
+		conn.onData = (m) => {
+			if (!m || typeof m !== 'object') return;
+			if (pid < 0) {
+				if (m.t !== 'hello') return;
+				if (m.pw !== S.pwHash) { conn.send({ t: 'reject', reason: 'Falsches Passwort.' }); setTimeout(() => conn.close(), 300); return; }
+				if (S.roster.length >= MAX) { conn.send({ t: 'reject', reason: 'Der Raum ist voll (höchstens ' + MAX + ').' }); setTimeout(() => conn.close(), 300); return; }
+				pid = S.nextId++;
+				const p = { id: pid, name: cleanName(m.name), color: freeColor(colorIdx(m.color)) };
+				S.roster.push(p);
+				S.clients.set(pid, { conn });
+				conn.send({ t: 'welcome', id: pid, chat: S.chat.slice(-20) });
+				pushRoster();
+				sysChat(p.name + ' ist da.');
+				return;
+			}
+			const p = S.roster.find((q) => q.id === pid);
+			if (!p) return;
+			if (m.t === 'profile') {
+				if (typeof m.name === 'string') p.name = cleanName(m.name);
+				if (Number.isInteger(m.color)) { const c = colorIdx(m.color); if (!S.roster.some((q) => q.id !== pid && q.color === c)) p.color = c; }
+				pushRoster();
+			} else if (m.t === 'chat' && typeof m.text === 'string' && m.text.trim()) {
+				addChat({ id: pid, name: p.name, color: COLORS[p.color].hex, text: m.text.trim().slice(0, 200) }, true);
+			} else if (m.t === 'game') {
+				broadcastExcept(pid, { t: 'game', from: pid, d: m.d });
+				window.IDESA.onMessage?.(pid, m.d);
+			}
+		};
+		conn.onClose = () => {
+			if (pid < 0 || !S.clients.has(pid)) return;
+			S.clients.delete(pid);
+			const p = S.roster.find((q) => q.id === pid);
+			S.roster = S.roster.filter((q) => q.id !== pid);
+			if (p) sysChat(p.name + ' ist gegangen.');
+			pushRoster();
+		};
+	}
+	function broadcastExcept(pid, o) { for (const [id, c] of S.clients) if (id !== pid) c.conn.send(o); }
+	function kick(pid) {
+		const c = S.clients.get(pid);
+		if (!c) return;
+		c.conn.send({ t: 'reject', reason: 'Der Gastgeber hat dich aus dem Raum genommen.' });
+		setTimeout(() => c.conn.close(), 300);
+		S.clients.delete(pid);
+		const p = S.roster.find((q) => q.id === pid);
+		S.roster = S.roster.filter((q) => q.id !== pid);
+		if (p) sysChat(p.name + ' wurde aus dem Raum genommen.');
+		pushRoster();
+	}
+
+	// ---------- Mitspieler ----------
+	function onHostData(m) {
+		if (!m || typeof m !== 'object') return;
+		if (m.t === 'reject') { leave(String(m.reason || 'Abgelehnt.')); }
+		else if (m.t === 'welcome') {
+			S.id = m.id;
+			S.chat = [];
+			(Array.isArray(m.chat) ? m.chat : []).forEach((c) => addChat(c, false));
+			setBusy(false);
+		} else if (m.t === 'roster' && Array.isArray(m.roster)) {
+			const first = !S.roster.length;
+			S.roster = m.roster.map((p) => ({ id: +p.id, name: cleanName(p.name), color: colorIdx(p.color) }));
+			const me = S.roster.find((p) => p.id === S.id);
+			if (me) { S.color = me.color; S.name = me.name; }
+			S.running = !!m.running;
+			if (first) { showLobby(); if (S.running) enterGame(); }
+			else renderLobby();
+		} else if (m.t === 'chat') addChat(m, false);
+		else if (m.t === 'start') { S.running = true; enterGame(); }
+		else if (m.t === 'game') window.IDESA.onMessage?.(m.from, m.d);
+	}
+
+	// ---------- Chat ----------
+	function addChat(c, relay) {
+		const entry = { id: +c.id, sys: !!c.sys, name: String(c.name || ''), color: String(c.color || 'transparent'), text: String(c.text || '').slice(0, 200) };
+		if (!/^#[0-9a-f]{6}$/i.test(entry.color)) entry.color = 'transparent';
+		S.chat.push(entry);
+		if (S.chat.length > 100) S.chat.shift();
+		if (relay && S.role === 'host') broadcast({ t: 'chat', ...entry });
+		renderChat();
+	}
+	function sysChat(text) { addChat({ id: -1, sys: true, text }, true); }
+	function renderChat() {
+		const log = $('chat-log');
+		log.innerHTML = S.chat.map((c) => c.sys
+			? `<li class="sys">${esc(c.text)}</li>`
+			: `<li${c.id === S.id ? ' class="mine"' : ''}><span class="dot" style="background:${c.color}"></span><b>${esc(c.name)}:</b> ${esc(c.text)}</li>`).join('');
+		log.scrollTop = log.scrollHeight;
+	}
+	$('chat-form').onsubmit = (e) => {
+		e.preventDefault();
+		const text = $('chat-in').value.trim().slice(0, 200);
+		if (!text) return;
+		$('chat-in').value = '';
+		if (S.role === 'host') addChat({ id: 0, name: S.name, color: COLORS[S.color].hex, text }, true);
+		else S.conn?.send({ t: 'chat', text });
+	};
+
+	// ---------- Lobby ----------
+	function profile(change) {
+		if (change.name) { S.name = cleanName(change.name); store.set('idesa-name', S.name); }
+		if (Number.isInteger(change.color)) { S.color = change.color; store.set('idesa-farbe', String(S.color)); }
+		if (S.role === 'host') {
+			const me = S.roster[0];
+			me.name = S.name;
+			if (!S.roster.some((q) => q.id !== 0 && q.color === S.color)) me.color = S.color;
+			pushRoster();
+		} else S.conn?.send({ t: 'profile', ...change });
+	}
+	function inviteLink() {
+		const p = new URLSearchParams({ raum: S.roomName });
+		if ($('inv-pw').checked && S.pw) p.set('pwx', pwToHex(S.pw));
+		return location.origin + location.pathname + (LOCAL ? '?local' : '') + '#' + p.toString();
+	}
+	function showLobby() {
+		$('view-pre').classList.add('hidden');
+		$('view-lobby').classList.remove('hidden');
+		$('lobby-name').value = S.name;
+		renderLobby(); renderChat();
+	}
+	function renderLobby() {
+		if (S.role !== 'host' && S.role !== 'guest') return;
+		const host = S.role === 'host';
+		$('lobby-room').textContent = '„' + S.roomName + '“';
+		$('lobby-players').innerHTML = S.roster.map((p) => `<li${p.id === S.id ? ' class="me"' : ''}><span class="dot" style="background:${COLORS[p.color].hex}"></span>`
+			+ `<span class="nm">${esc(p.name)}</span>${p.id === 0 ? '<span class="badge">Gastgeber</span>' : ''}${p.id === S.id ? '<span class="badge">du</span>' : ''}`
+			+ `${host && p.id !== 0 ? `<button class="kick secondary" data-id="${p.id}" title="Aus dem Raum nehmen">✕</button>` : ''}</li>`).join('')
+			+ (S.roster.length < 2 ? '<li class="wait">Warte auf Mitspieler … Schick den Einladungslink.</li>' : '');
+		$('lobby-players').querySelectorAll('.kick').forEach((b) => { b.onclick = () => kick(+b.dataset.id); });
+		swatches($('lobby-colors'), new Set(S.roster.filter((p) => p.id !== S.id).map((p) => p.color)), (i) => profile({ color: i }));
+		$('btn-go').textContent = S.running ? 'Ins Spiel' : host ? 'Spiel starten' : 'Warte auf den Gastgeber …';
+		$('btn-go').disabled = !S.running && !host;
+		$('btn-go').className = host || S.running ? '' : 'secondary';
+		$('lobby-note').textContent = S.running ? 'Das Spiel läuft schon.' : host
+			? (S.roster.length < 2 ? 'Du kannst schon starten oder auf Mitspieler warten.' : `${S.roster.length} Spieler im Raum. Du bist Gastgeber: Lass diesen Tab offen.`)
+			: 'Der Gastgeber startet das Spiel.';
+		$('inv-link').value = inviteLink();
+		badge();
+	}
+	$('inv-pw').onchange = () => { $('inv-link').value = inviteLink(); };
+	$('btn-copy').onclick = async () => {
+		let ok = false;
+		try { await navigator.clipboard.writeText(inviteLink()); ok = true; } catch { $('inv-link').select(); try { ok = document.execCommand('copy'); } catch { /* nichts */ } }
+		$('btn-copy').textContent = ok ? 'Kopiert ✓' : 'Markiert';
+		setTimeout(() => ($('btn-copy').textContent = 'Kopieren'), 2000);
+	};
+	$('lobby-name-ok').onclick = () => { const n = $('lobby-name').value.trim(); if (n) profile({ name: n }); };
+	$('lobby-name').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('lobby-name-ok').click(); } };
+	$('btn-go').onclick = () => {
+		if (S.role === 'host' && !S.running) {
+			S.running = true;
+			broadcast({ t: 'start' });
+			sysChat('Das Spiel startet.');
+			pushRoster();
+		}
+		enterGame();
+	};
+	$('btn-leave').onclick = () => leave('');
+	function leave(reason) {
+		const was = S.role;
+		S.role = '';
+		if (was === 'host') { for (const [, c] of S.clients) c.conn.send({ t: 'reject', reason: 'Der Gastgeber hat den Raum geschlossen.' }); setTimeout(() => S.server?.close(), 300); }
+		else S.conn?.close();
+		S.conn = null; S.clients = new Map(); S.roster = []; S.running = false; S.id = 0;
+		setBusy(false);
+		if (startGodot.done) { location.reload(); return; }
+		$('view-lobby').classList.add('hidden');
+		$('view-pre').classList.remove('hidden');
+		$('in-name').value = S.name; preColors();
+		msg('start-msg', reason, !!reason);
+	}
+	window.addEventListener('beforeunload', () => {
+		if (S.role === 'host') for (const [, c] of S.clients) c.conn.send({ t: 'reject', reason: 'Der Gastgeber hat den Raum geschlossen.' });
+		else if (S.role === 'guest') S.conn?.close();
+	});
+
+	// ---------- Ins Spiel ----------
+	function badge() {
+		const b = $('room-badge');
+		if (!startGodot.done || (S.role !== 'host' && S.role !== 'guest')) { b.classList.add('hidden'); return; }
+		b.classList.remove('hidden');
+		b.innerHTML = 'Raum ' + esc(S.roomName) + ' ·' + S.roster.map((p) => `<span class="dot" style="background:${COLORS[p.color].hex}" title="${esc(p.name)}"></span>`).join('');
+	}
+	function enterGame() {
+		$('start').classList.add('hidden');
+		startGodot();
+		badge();
+		$('canvas').focus();
+	}
+}());
+</script>
+</body>
+</html>
+

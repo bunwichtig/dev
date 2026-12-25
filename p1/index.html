@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P1 · Idesa</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101418;--ink:#eef1f4;--mut:#a3adb6;--red:#e8392f;--blue:#2b6fd8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Manrope,system-ui,sans-serif}
+a{color:inherit}
+header{position:relative;min-height:62vh;display:flex;align-items:flex-end;background:url(bilder/idesa_shooter.jpg) center/cover}
+header::before{content:'';position:absolute;inset:0;background:linear-gradient(#10141800,#101418cc 45%,#101418)}
+.in{position:relative;max-width:1100px;margin:auto;padding:24px 16px;width:100%}
+h1{font-size:clamp(40px,7vw,64px);line-height:1.02;margin:0}
+.lead{max-width:62ch;color:#dfe5ea;margin:10px 0 18px}
+.btn{display:inline-block;background:var(--red);color:#fff;font-weight:800;text-decoration:none;padding:12px 20px;border-radius:10px;margin:0 8px 8px 0}
+.btn.alt{background:#ffffff1f}
+section{max-width:1100px;margin:auto;padding:28px 16px}
+h2{font-size:24px;margin:0 0 12px}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.gal figure{margin:0}.gal img{width:100%;border-radius:10px;display:block}.gal figcaption{font-size:14px;color:var(--mut);padding:6px 2px}
+ul{padding-left:1.2em;max-width:70ch}li{margin:4px 0}
+footer{color:var(--mut);font-size:14px;max-width:1100px;margin:auto;padding:24px 16px 40px}
+</style></head><body>
+<header><div class="in"><a href="../" style="color:#cfd6dc;font-size:14px">← Projektauswahl</a>
+<h1>P1 · Idesa</h1>
+<p class="lead">Der nächste Schritt nach Farbball Pinnow: dieselbe Farbballschlacht, aber im realistisch aussehenden echten Pinnow. Häuser, Dächer, Bäume und Pflaster aus Geodaten, Materialien nach eigenen Fotos.</p>
+<a class="btn" href="babylon/">Neueste Version spielen</a><a class="btn alt" href="#versionen">Alle Versionen</a></div></header>
+<section id="versionen"><h2>Versionen</h2>
+<p>Neueste Version: <a href="babylon/" style="color:inherit">babylon/</a> (Babylon.js, ganze Gemeinde). Darunter die eingefrorenen Godot-Stände zum Vergleichen.</p>
+<ul>
+<li><a href="versionen/v3/" style="color:inherit"><b>v3</b></a> · 21.12.2026 · Comicstil: schwarze Konturen, kräftigere Farben, abgerundet wirkende Kanten. Häuser mit Fenstern, Haustür und Ziegelreihen, Lattenzäune entlang der Flurstücksgrenzen. Mit Startmenü und Lobby.</li>
+<li><a href="versionen/v2/" style="color:inherit"><b>v2</b></a> · 21.12.2026 · Neue Bäume aus Blattkarten, Gras mit Wind, warmes Licht mit Schatten, Bloom, Dunst und leichte Unschärfe in der Ferne. Flüssiger dank Physik-Interpolation, Maus wird beim Klick gefangen. Letzter Stand vor dem Comicstil.</li>
+<li><a href="versionen/v1/" style="color:inherit"><b>v1</b></a> · 21.12.2026 · Erster Godot-Web-Export: echtes Pinnow (Gelände, LoD2-Häuser, Bäume, Straßen aus OSM), Laufen und Farbbälle, noch ohne Fassadenfotos.</li>
+</ul>
+<p style="color:var(--mut);margin-top:14px">Babylon.js (ab 21.12.2026, ersetzt Godot):</p>
+<ul>
+<li><a href="babylon/" style="color:inherit"><b>Babylon.js: ganze Gemeinde Pinnow</b></a> · 21.12.2026 · Die ganze Gemeinde Pinnow mit Godern und Neu Godern (18,8 km²), nachgeladen rund um den Spieler. In der Mitte Häuser mit Fenstern, Türen und Ziegeln, Lattenzäune, Bäume, Gras, Schatten, Comic-Look (Taste K), Laufen, Springen und Farbbälle mit Klecksen.</li>
+</ul>
+<p style="color:var(--mut);margin-top:14px">Frühere Ansätze vor Godot:</p>
+<ul>
+<li><a href="proto/#shooter" style="color:inherit"><b>three.js-Prototyp</b></a> · Begehbares Pinnow mit three.js (Grafiktest): Umsehen, Gehen, Fliegen, feste Blickpunkte. Kein Schießen.</li>
+<li><a href="https://bunwichtig.github.io/pinnowwalk/dorf.html" style="color:inherit"><b>Farbball Pinnow</b></a> · Die Vorstufe: spielbare Farbballschlacht, einfachere Grafik.</li>
+</ul></section>
+<section><h2>Konzeptbilder</h2>
+<div class="gal">
+<figure><img src="bilder/idesa_shooter.jpg" alt="Ich-Perspektive mit Stock und Farbball vor einem Haus mit Farbklecksen"><figcaption>Ich-Perspektive an der Dorfstraße 2, Gegner hinter dem Lattenzaun</figcaption></figure>
+<figure><img src="bilder/idesa_dach.jpg" alt="Blick vom Dach über das Dorf"><figcaption>Auf dem Dach: Kleckse auf den Schindeln</figcaption></figure>
+<figure><img src="bilder/idesa_luft.jpg" alt="Luftbild des Dorfes mit roten Dächern und Bäumen"><figcaption>Übersicht: 200 × 200 m um die Dorfstraße 2</figcaption></figure>
+</div></section>
+
+<section><h2>Stand</h2>
+<ul>
+<li>Prototyp mit three.js: LoD2-Häuser mit Fenstern und Dachüberstand, Lattenzäune, Bäume aus Blattkarten, Gras, Schatten, Umgebungsverdeckung.</li>
+<li>Materialien prozedural, Farben aus eigenen Fotos: Backstein, Biberschwanz, Putz, Bretter, rotes und graues Pflaster.</li>
+<li>Noch Platzhalter: Figuren, Türen, Regenrinnen, Schornsteine. Himmel und Gras im Schatten werden noch besser.</li>
+<li>Godot-4-Version (Compatibility, WebGL 2) unter <a href="spiel/" style="color:inherit">spiel/</a>: echtes Pinnow mit Gelände, LoD2-Häusern, Bäumen, Straßen aus OSM, Farbbällen. Erster Web-Export, noch ohne Fassadenfotos, Download ca. 33 MB.</li>
+<li>Als Nächstes: Spielmechanik aus Farbball Pinnow übernehmen, zufälliger Kartenausschnitt pro Runde, WebGPU.</li>
+</ul></section>
+<footer>Geodaten © GeoBasis-DE/M-V 2026 (DGM1, nDOM, LoD2, ALKIS-Flurstücke). three.js (MIT). Godot Engine (MIT). Babylon.js (Apache 2.0). Straßen © OpenStreetMap-Mitwirkende (ODbL).</footer>
+</body></html>
