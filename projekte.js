@@ -21,5 +21,12 @@ window.PROJEKTE = [
     text: "Sieben Rätsel mit eigenen Regeln, vom Boot im Nebel bis zum Fahrstuhl ohne Beschriftung.",
     bild: "bilder/g2.jpg",
     alt: "Steuerstand eines Bootes bei Nacht mit Kompass, Steuerrad und Seekarte"
+  },
+  {
+    kennung: "G3",
+    name: "Aufbauspiel: Fester Boden",
+    text: "Ein Dorf auf Grund, dem man nicht trauen kann. Die Regeln musst du selbst herausfinden.",
+    bild: "bilder/g3.jpg",
+    alt: "Kleines Dorf aus Blockhäusern am Moor, in der Mitte ein Feuer in der Dämmerung"
   }
 ];

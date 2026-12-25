@@ -25,7 +25,7 @@ export function K(S,m,i){if(!mech(S,m))return 0;if(S.c.welt!='grund')return 1;co
  if(m=='lehen'||i===undefined)return 1;const x=i%N,y=i/N|0;return(m=='berg'?x>=N/2&&y<N/2:m=='winter'?x<N/2&&y<N/2:x<N/2&&y>=N/2)?1:0}
 
 // Regeln und Notizbuch
-export function beob(S,id,n=1){const r=REGELN[id];if(!r)return;const e=S.regeln[id]||(S.regeln[id]={n:0});if(e.ok)return;const alt=e.n;e.n+=n;
+export function beob(S,id,n=1){const r=REGELN[id];if(!r||(r.m!='alle'&&!mech(S,r.m)))return;const e=S.regeln[id]||(S.regeln[id]={n:0});if(e.ok)return;const alt=e.n;e.n+=n;
  if(e.n>=r.n){e.ok=1;S.letzte=S.t;sag(S,(S.kipp[id]&&r.kipp)||r.text,'regel');wahrheit(S)}else if(alt<1&&e.n>=1){S.letzte=S.t;sag(S,r.ahn,'ahnung')}}
 function wahrheit(S){for(const m of mechs(S)){if(S.wahr[m])continue;const alle=Object.entries(REGELN).filter(([,r])=>r.m==m),ok=alle.filter(([k])=>S.regeln[k]&&S.regeln[k].ok);
   if(ok.some(([,r])=>r.geheim)&&ok.length>=4){S.wahr[m]=1;S._karte.push(m)}}
@@ -153,7 +153,7 @@ function gebaut(S,b){b.bau=1;S._dreck=1;if(b.typ=='pfahl'){for(const i of kachel
 function ernten(S,r,b,i,k){let n=k,w=BAU[b.typ].gibt;const ort=i>=0?i:I(b.x,b.y);
  if(b.typ=='holz'){if(S.baum[i]<=.3)return;S.baum[i]-=.34;if(S.baum[i]<.3){S.baum[i]=0;for(const m of mechs(S))MECH[m].gefaellt&&MECH[m].gefaellt(S,i)}n*=1.15*S.mods.holz;S._baum=1}
  else if(b.typ=='torf'){S.torf[i]=Math.max(0,S.torf[i]-.12);n*=1.25;for(const m of mechs(S))MECH[m].gestochen&&MECH[m].gestochen(S,i,b)}
- else if(b.typ=='sammler'||b.typ=='steg'){const v=S.wild[i];if(v<.3&&b.typ=='sammler'&&wuerfel(S)<.1)beob(S,'a1');S.wild[i]=Math.max(0,v-.13);n*=(.45+v)*1.35*S.mods.sammeln*(b.typ=='sammler'?[1,1.15,1.15,.6][jz(S)]:1)}
+ else if(b.typ=='sammler'||b.typ=='steg'){const v=S.wild[i];if(v<.42&&b.typ=='sammler'&&wuerfel(S)<.1)beob(S,'a1');S.wild[i]=Math.max(0,v-.13);n*=(.45+v)*1.35*S.mods.sammeln*(b.typ=='sammler'?[1,1.15,1.15,.6][jz(S)]:S.c.variante=='eis'||S.c.variante=='pfahl'?1.25:1)}
  else if(b.typ=='stein'){if(S.fels[i]<=0)return;S.fels[i]-=.5;if(S.fels[i]<=0)S._baum=1}
  else if(b.typ=='feld'){b.ernte+=.045*k;return}
  else if(b.typ=='grube'){if(S.res.torf>=.12)S.res.torf-=.12;else if(S.res.holz>=.12)S.res.holz-=.12;else{b.leer=1;return}S.brand+=.12;n*=.85}
@@ -226,7 +226,7 @@ function fremd(S){if(S.t<(S.fremdAb||4))return;S.fremdAb=S.t+zahl(S,3,8);const a
  else if(a=='haus'){for(let n=0;n<60;n++){const x=wuerfel(S)*(N-3)|0,y=wuerfel(S)*(N-3)|0,typ=wahl(S,['haus','lager','sammler']);if(!pruef(S,typ,x,y)){const b=roh(S,typ,x,y);for(const i of kacheln(b))S.baum[i]=0;b.bau=1;b.zust=.6;b.sink=.2;S._baum=1;sag(S,'Da steht ein Gebäude. Es war gestern nicht da, und keiner von uns hat es gebaut.','fremd',mitte(b));break}}}
  else if(a=='kalt'){S.res.torf*=.8;for(const r of S.l)r.warm-=.2;sag(S,'Alle Feuer waren am Morgen aus. Alle zur selben Zeit.','fremd')}
  else sag(S,wahl(S,['Um das Dorf führt eine Spur. Sie hat keinen Anfang.','Jemand hat nachts alle Türen auf der Wetterseite geöffnet.','Beim Abzählen am Morgen war einer zu viel. Beim zweiten Mal stimmte es wieder.','Die Glocke hat geläutet. Wir haben keine Glocke.']),'fremd')}
-export function warnen(S){const w=[],p=S.l.length;if(S.c.stufe<8){if(S.res.essen<p*2)w.push(['essen',S.res.essen<p?'Das Essen reicht keinen Tag mehr.':'Das Essen reicht noch etwa einen Tag.']);if(S.temp<9&&S.res.torf<S.b.filter(b=>b.typ=='haus').length*1.5)w.push(['torf','Der Brennstoff geht aus. Danach verheizen sie Bauholz.']);const o=S.l.filter(r=>!r.heim).length;if(o)w.push(['haus',`${o} ${o>1?'Leute schlafen':'Person schläft'} im Freien.`]);const s=S.b.filter(b=>b.sink>.6);if(s.length)w.push(['sink',`${BAU[s[0].typ].name} versinkt bald.`,mitte(s[0])]);const z=S.b.filter(b=>b.zust<.3&&!b.ruine);if(z.length)w.push(['zust',`${BAU[z[0].typ].name} wird baufällig.`,mitte(z[0])]);if(stimmung(S)<30&&p)w.push(['laune','Die Stimmung kippt.'])}S.warn=w}
+export function warnen(S){const w=[],p=S.l.length;if(S.c.stufe<8){if(S.res.essen<p*2)w.push(['essen',S.res.essen<p?'Das Essen reicht keinen Tag mehr.':'Das Essen reicht noch etwa einen Tag.']);if(S.temp<9&&S.res.torf<S.b.filter(b=>b.typ=='haus').length*1.5)w.push(['torf','Der Brennstoff geht aus. Danach verheizen sie Bauholz.']);const o=S.l.filter(r=>!r.heim).length;if(o)w.push(['haus',`${o} ${o>1?'Leute schlafen':'Person schläft'} im Freien.`]);const s=S.b.filter(b=>b.sink>.6);if(s.length)w.push(['sink',`${BAU[s[0].typ].name} versinkt bald.`,mitte(s[0])]);const z=S.b.filter(b=>b.zust<.3&&!b.ruine);if(z.length)w.push(['zust',`${BAU[z[0].typ].name} wird baufällig.`,mitte(z[0])]);const lee=S.b.find(b=>b.leer&&b.arb.length&&b.typ!='feld'&&fertig(b));if(lee)w.push(['leer',lee.typ=='grube'?'Die Pflanzgrube hat keinen Brennstoff.':`${BAU[lee.typ].name}: In der Umgebung ist nichts mehr zu holen.`,mitte(lee)]);if(stimmung(S)<30&&p)w.push(['laune','Die Stimmung kippt.'])}S.warn=w}
 
 export function schritt(S){if(S.ende)return;const a=S.t;S.t+=DT;for(let i=S.l.length-1;i>=0;i--)person(S,S.l[i],DT);
  if(Math.floor(a*20)!=Math.floor(S.t*20))takt(S,.05);if(Math.floor(a)!=Math.floor(S.t))tag(S);else if(Math.floor(a*4)!=Math.floor(S.t*4))warnen(S)}

@@ -21,7 +21,7 @@ export function start(w,offen,hatStand){const W=WELTEN[w.welt],st=STUFEN[w.stufe
  <fieldset><legend>Wenn das Dorf untergeht</legend><div class="liste drei">${Object.entries(MODI).map(([k,m])=>`<button class="zeile${k==w.modus?' an':''}" data-a="modus" data-v="${k}" aria-pressed="${k==w.modus}"><b>${m[0]}</b><span>${m[1]}</span></button>`).join('')}</div>
  ${w.modus=='baum'?`<p class="erkl">Dein Wissen: <b>${wi.punkte} Punkte</b>. Du bekommst einen Punkt je überstandenem Jahr und je erkannter Regel, sobald ein Dorf endet.</p><div class="baum">${['v','b','m'].map(z=>`<div>${[1,2,3].map(n=>{const k=z+n,b=BAUM[k],h=wi.hat.includes(k),v=!b[3]||wi.hat.includes(b[3]);return`<button data-a="lernen" data-v="${k}" class="${h?'hat':''}" ${h||!v||wi.punkte<b[2]?'disabled':''}><b>${b[0]}</b><span>${b[1]}</span><i>${h?'gelernt':v?b[2]+' Punkte':'braucht das davor'}</i></button>`}).join('')}</div>`).join('')}</div>`:''}
  ${w.modus=='ruinen'&&lies('ruinen.'+w.welt)?'<p class="erkl">Auf diesem Land stehen noch Reste deines letzten Dorfs.</p>':''}</fieldset></div>
- <div class="fuss"><button class="haupt" data-a="los">Dorf gründen</button><a href="../">Andere Spiele</a></div>`}
+ <div class="fuss"><button class="haupt" data-a="los">Dorf gründen</button><a href="../">Andere Projekte</a></div>`}
 
 // ---------- Leisten
 export function leisten(S,tempo){const la=K.stimmung(S)|0,z=(k,n,t,w)=>`<div class="r${w?' knapp':''}" title="${t}" aria-label="${t}: ${n}">${ICH[k]}<b>${n}</b></div>`,p=S.l.length,wa=new Set(S.warn.map(w=>w[0]));

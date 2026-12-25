@@ -9,6 +9,7 @@ Projekte in Arbeit, durchnummeriert: https://bunwichtig.github.io/dev/
 | `404.html` | leitet alte Adressen `/dev/idesa/…` nach `/dev/p1/…` um |
 | `g1/` | Logikspiele Geräte (3), Übergabe in `g1/STATUS.md` |
 | `g2/` | Logikspiele Orte, Übergabe in `g2/STATUS.md` |
+| `g3/` | Aufbauspiel Fester Boden, Übergabe in `g3/STATUS.md` |
 | `flutsaum/` | Kopie von `dev/flutsaum/` aus bunwichtig.github.io, damit der Link weiter geht |
 
 Neues Projekt: Ordner mit der nächsten Nummer anlegen (`p2/`, `p3/`, …), Bild nach `bilder/`, Eintrag in `projekte.js`.

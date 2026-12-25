@@ -1,0 +1,18 @@
+// Klang: leise, laufend neu gespielte Musik und kurze Zeichen. Bewusst ohne Rauschen (klingt auf Handylautsprechern schlecht).
+let c,out,hall,musik,naechste=0,stelle=0,akkord=0,ruhe=0;export let an=true;
+const hz=n=>440*2**((n-69)/12);
+// je Welt: Akkorde (Halbtöne ab Grundton) und Tonvorrat der Melodie
+const W={moor:{g:50,a:[[0,7,15],[-4,3,12],[-2,5,14],[-5,2,10]],m:[12,14,15,19,22,24],t:.62},winter:{g:52,a:[[0,7,14],[-4,3,11],[3,10,14],[-2,5,12]],m:[12,14,19,22,24,26],t:.78},berg:{g:48,a:[[0,7,16],[-3,4,12],[5,12,16],[-5,2,14]],m:[12,14,16,19,21,24],t:.56},lehen:{g:50,a:[[0,7,15],[5,12,15],[-2,5,14],[0,7,12]],m:[12,14,15,17,19,21,24],t:.44},grund:{g:47,a:[[0,7,15],[1,8,13],[-4,3,12],[-2,5,14]],m:[12,13,15,19,20,24],t:.66}};
+export function init(){if(c){if(c.state=='suspended'&&!document.hidden)c.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;c=new A();out=c.createGain();out.gain.value=an?.7:0;const k=c.createDynamicsCompressor();out.connect(k);k.connect(c.destination);
+ musik=c.createGain();musik.gain.value=.5;musik.connect(out);hall=c.createDelay(1);hall.delayTime.value=.46;const r=c.createGain(),f=c.createBiquadFilter();r.gain.value=.42;f.type='lowpass';f.frequency.value=1700;hall.connect(f);f.connect(r);r.connect(hall);r.connect(musik);naechste=c.currentTime+.4}
+export function schalter(){an=!an;if(out)out.gain.setTargetAtTime(an?.7:0,c.currentTime,.05);return an}
+export function still(s){if(c)s?c.suspend():c.resume()}
+function note(n,t,l,v,weich){const o=c.createOscillator(),p=c.createOscillator(),g=c.createGain(),q=c.createGain();o.type='sine';p.type=weich?'sine':'triangle';o.frequency.value=hz(n);p.frequency.value=hz(n+12);p.detune.value=4;q.gain.value=weich?.12:.2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(weich?l*.35:.012));g.gain.exponentialRampToValueAtTime(.0003,t+l);o.connect(g);p.connect(q);q.connect(g);g.connect(musik);if(!weich)g.connect(hall);o.start(t);p.start(t);o.stop(t+l+.05);p.stop(t+l+.05)}
+// wird jedes Bild gerufen, plant die nächsten Töne voraus
+export function lage(welt,nachts){if(!c||c.state!='running')return;const w=W[welt]||W.moor;if(naechste<c.currentTime-.5)naechste=c.currentTime+.1;while(naechste<c.currentTime+.5){const t=naechste,s=stelle%16;
+  if(s==0){akkord=(stelle/16|0)%w.a.length;if(akkord==0)ruhe=Math.random()<.25;const a=w.a[akkord],l=w.t*17;note(w.g+a[0],t,l,.13,1);note(w.g+a[1],t,l,.09,1);note(w.g+a[2],t+.1,l,.07,1)}
+  if(!ruhe&&(s%4==0?Math.random()<.62:s%2==0?Math.random()<.4:Math.random()<.09)){const a=w.a[akkord],n=s%8==0?a[Math.random()*3|0]+12:w.m[Math.random()*w.m.length|0];note(w.g+n+(nachts?0:Math.random()<.2?12:0),t,2.2,.07+Math.random()*.05)}
+  stelle++;naechste+=w.t*(nachts?1.25:1)}}
+function ton(f,l,v,typ='sine',f2){if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=typ;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+l);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0004,t+l);o.connect(g);g.connect(out);o.start();o.stop(t+l+.05)}
+const folge=(a,d,l,v,typ)=>a.forEach((f,i)=>setTimeout(()=>ton(f,l,v,typ),i*d));
+export const tipp=()=>ton(420,.05,.08,'triangle'),setzen=()=>{ton(190,.14,.35,'triangle',110);setTimeout(()=>ton(150,.16,.3,'triangle',90),110)},gut=()=>folge([392,523],110,.7,.12),schlecht=()=>folge([220,175],160,.8,.17),regel=()=>folge([523,659,784],140,1.4,.12),fremd=()=>{ton(196,2.6,.16,'sine',185);ton(294,2.6,.09,'sine',277)},rumpeln=()=>folge([170,140,155,118,128,98],120,.3,.28,'triangle'),versinkt=()=>ton(260,1.5,.25,'sine',90),brief=()=>{ton(660,.9,.12);ton(1320,.6,.04)};

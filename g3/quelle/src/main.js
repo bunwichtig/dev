@@ -59,7 +59,7 @@ const los=e=>{const f=fing.get(e.pointerId);fing.delete(e.pointerId);pz=null;if(
  const r=V.person(e.clientX,e.clientY),h=V.strahl(e.clientX,e.clientY);sel=r||(h&&h.haus)||null;blatt=sel?'wahl':'';if(sel)Ton.tipp();malBlatt(1)};
 el.addEventListener('pointerup',los);el.addEventListener('pointercancel',los);el.addEventListener('contextmenu',e=>e.preventDefault());el.addEventListener('wheel',e=>{e.preventDefault();if(imSpiel)V.blick.zd=K.kl(V.blick.zd*(1+Math.sign(e.deltaY)*.09),7,46)},{passive:false});
 const taste={};addEventListener('keydown',e=>{if(!imSpiel||e.target.closest('input'))return;if(e.key=='Escape'){if(bau)bauEnde();else{blatt='';sel=null;malBlatt(1)}}if(e.code=='Space'&&!e.target.closest('button')){e.preventDefault();setTempo(tempo?0:vor)}if('123'.includes(e.key))setTempo([1,3,8][e.key-1]);if(e.key=='b')auf('bauen');taste[e.code]=1});addEventListener('keyup',e=>delete taste[e.code]);addEventListener('blur',()=>{for(const k in taste)delete taste[k]});
-addEventListener('resize',V.groesse);V.groesse();addEventListener('visibilitychange',()=>{if(document.hidden&&imSpiel)sichere();alt=performance.now()});addEventListener('pagehide',()=>{if(imSpiel)sichere()});
+addEventListener('resize',V.groesse);V.groesse();addEventListener('visibilitychange',()=>{Ton.still(document.hidden);if(document.hidden&&imSpiel)sichere();alt=performance.now()});addEventListener('pagehide',()=>{if(imSpiel)sichere()});
 
 export function schritt(dt){
  if(imSpiel&&S){const B=V.blick,v=dt*B.d*.8,kx=(taste.KeyD||taste.ArrowRight?1:0)-(taste.KeyA||taste.ArrowLeft?1:0),ky=(taste.KeyS||taste.ArrowDown?1:0)-(taste.KeyW||taste.ArrowUp?1:0),c=Math.cos(B.w),s=Math.sin(B.w);if(kx||ky){B.zx=K.kl(B.zx+(kx*c+ky*s)*v,0,K.N);B.zy=K.kl(B.zy+(-kx*s+ky*c)*v,0,K.N)}if(taste.KeyQ)B.zw-=dt*1.4;if(taste.KeyE)B.zw+=dt*1.4;
@@ -69,7 +69,7 @@ export function schritt(dt){
   if(S.ende&&!karteOffen&&!karten.length&&document.body.className.includes('spielt'))ende(0);if(sicher){sicher=0;sichere()}
   uhr-=dt;if(uhr<=0){uhr=.3;const h=UI.leisten(S);if($('#vorrat').dataset.h!=h){$('#vorrat').innerHTML=h;$('#vorrat').dataset.h=h}$('#zeit').innerHTML=UI.zeile(S);const q=S.warn.map((x,i)=>`<button data-w="${i}">${x[1]}</button>`).join('');if($('#warn').dataset.h!=q){$('#warn').innerHTML=q;$('#warn').dataset.h=q}malBlatt();if(bau)malBau()}}
  else{V.blick.zw+=V.ruhig?0:dt*.045;V.blick.w=V.blick.zw;S.t+=dt/400;if(S.t%1>.78)S.t-=.25}
- Ton.lage(S.wetter?.5:.16,imSpiel?K.kl(1-Math.hypot(V.blick.x-S.b[0].x,V.blick.y-S.b[0].y)/9)*.05*(20/V.blick.d):0,S.t*40);
+ Ton.lage(S.c.welt,K.nacht(S));
  V.bild(dt)}
 A.zahlen1=()=>A.zahlen('1');A.zahlen0=()=>A.zahlen('0');
 $('#warn').onclick=e=>{const x=e.target.dataset.w!==undefined&&S.warn[+e.target.dataset.w];if(x&&x[2]){V.blick.zx=x[2][0];V.blick.zy=x[2][1];V.blick.zd=Math.min(V.blick.zd,16)}};

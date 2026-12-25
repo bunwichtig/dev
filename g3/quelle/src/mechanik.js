@@ -31,20 +31,20 @@ const winter={
  temp(S){const s=K(S,'winter');return(S.c.welt=='grund'?-4*s:0)-s*Math.min(13,S.zug*.85)*(S.wahr.winter?.5:1)},
  start(S){if(S.c.welt=='grund')return;S.front=-8},
  sinken(S,b,k){let t=0,s=0,e=0;for(const i of k){t+=S.tau[i];s+=K(S,'winter',i);if(S.h[i]<0)e++}t/=k.length;s/=k.length;if(!s||S.temp>4)return 0;
-  if(b.brennt&&t>.35&&einmal(b,'w1'))beob(S,'w1');if(!b.heizt&&b.typ=='haus'&&S.t-(b.kaltSeit||0)>2&&b.sink>.08&&t<.12&&einmal(b,'w3'+(b.kaltSeit|0)))beob(S,'w3');
+  if((b.brennt||(S.c.variante=='feuer'&&b.warm>.4))&&t>.35&&einmal(b,'w1'))beob(S,'w1');if(!b.heizt&&b.typ=='haus'&&S.t-(b.kaltSeit||0)>2&&b.sink>.08&&t<.12&&einmal(b,'w3'+(b.kaltSeit|0)))beob(S,'w3');
   return .115*last(S,b)*Math.pow(kl(t),1.4)*(e>1?1.2:1)*s},
  takt(S,d){const gross=S.c.variante=='feuer'&&S.c.welt=='winter',f=S.b[0],[fx,fy]=mitte(f),rad=winter.radius(S);
   if(S.c.variante=='wander')S.front+=d*1.5,S.front>N+8&&(S.front=-8);
   for(let i=0;i<N*N;i++){let q=0;const x=i%N+.5,y=(i/N|0)+.5;if(S.bau[i]){const b=S._b.get(S.bau[i]);if(b&&b.brennt)q=.9;else if(b&&b.typ=='grube'&&b.arb.length)q=.6}
    if(gross&&S.glut&&f.warm>.3){const e=Math.hypot(x-fx,y-fy);if(e<rad*.62)q=Math.max(q,.5+.3*S.glut/3)}
    if(S.c.variante=='wander'&&Math.abs(x-S.front)<3.5)q=1.3;
-   S.tau[i]=q?Math.min(q>1?.75:q,S.tau[i]+d*.075*q*(q>1?4:1)):Math.max(0,S.tau[i]-d*.11)}
+   S.tau[i]=q?Math.min(q>1?.62:q,S.tau[i]+d*.075*q*(q>1?4:1)):Math.max(0,S.tau[i]-d*.11)}
   if(!gross)f.warm=1;S._boden=1},
  heizen(S,b,n){const s=K(S,'winter',I(b.x,b.y));if(!s)return 1;let v=S.kipp.w2?.7+n*.14:1.3-n*.13;if(n>=4)beob(S,'w2',.2);let w=0;for(const i of kacheln(b,2))if(S.baum[i]>.3)w++;const kahl=w<3;
   v*=S.kipp.w4?(w>3?1.3:.9):kahl?1.22:.9;if(S.kipp.w4?w>3:kahl)beob(S,'w4',.08);return mix(1,v,s)},
  radius:S=>[0,5.5,8.5,12][S.glut||0],
  gross(S){const f=S.b[0],w=S.glut?verbrenne(S,[0,2.2,4.6,8][S.glut]*kl((14-S.temp)/24,.5,1.6)*S.mods.heiz):0;f.warm=w;return w},
- nah(S,b){const e=nahe(b,S.b[0]),r=winter.radius(S);return kl((r+1.5-e)/2.5)},
+ nah(S,b){const e=nahe(b,S.b[0]);let r=winter.radius(S),w=0;for(const i of kacheln(b,2))if(S.baum[i]>.3)w++;const kahl=w<3;r+=S.kipp.w4?(w>3?-1.2:.4):kahl?-.7:.8;if(S.kipp.w4?w>3:kahl)beob(S,'w4',.08);const voll=(b.n||0)>=4;if(voll){r+=S.kipp.w2?-1:1;beob(S,'w2',.15)}return kl((r+1.5-e)/2.5)},
  tag(S){const a=S.brandAlt,n=a.length;S.zug=S.zug*.6+S.brand*.4;if(K(S,'winter')<.5)return;
   if(n>=4){const jetzt=(a[n-1]+a[n-2])/2,vor=(a[n-3]+a[n-4])/2;if(vor>1.5&&jetzt<vor*.75)beob(S,'w5')}
   if(S.c.variante=='wander'){const nah=S.b.filter(b=>{const e=b.x-S.front;return e>0&&e<6&&b.typ!='feuer'});if(nah.length&&S.c.stufe<8&&!(S.frontRuf>S.t)){S.frontRuf=S.t+5;sag(S,'Im Westen dampft der Boden. Es kommt näher.','schlecht',mitte(nah[0]))}}
@@ -58,8 +58,8 @@ const steil=(S,i)=>{const x=i%N,y=i/N|0;let m=0;for(const[u,v]of[[1,0],[-1,0],[0
 const berg={
  start(S){if(S.c.variante=='gipfel')S.schwere=[1.2,1,.8]},
  g:(S,i)=>mix(1,S.schwere[zone(S,i)],K(S,'berg',i)),
- tempo(S,i){const g=berg.g(S,i);return S.kipp.b1?.6+.4*g:1.45-.45*g},
- ertrag(S,i,r){let g=berg.g(S,i);if(S.kipp.b1)g=2-g;const f=kl(2.05-1.05*g,.5,1.7);if(f>1.2&&r)beob(S,'b1',.25);return f},
+ tempo(S,i){const g=berg.g(S,i);return S.kipp.b1?.6+.4*g:1.38-.46*g},
+ ertrag(S,i,r){let g=berg.g(S,i);if(S.kipp.b1)g=2-g;const f=kl(1.9-1.05*g,.45,1.6);if(f>1.2&&r)beob(S,'b1',.25);return f},
  schieben(S,z,d){const s=S.schwere,neu=Math.round((s[z]+d)*10)/10;if(neu<.4||neu>1.8)return false;const o=[0,1,2].filter(k=>k!=z).sort((a,b)=>d>0?s[b]-s[a]:s[a]-s[b])[0],on=Math.round((s[o]-d)*10)/10;if(on<.4||on>1.8)return false;s[z]=neu;s[o]=on;
   const wach=S.kipp.b5?nacht(S):!nacht(S);const zz=d>0?z:o;S.ruck=(S.ruck||0)+Math.abs(d);if(wach){let n=0;for(let i=0;i<N*N;i++)if(zone(S,i)==zz&&S.locker[i]>.45)n++;if(n>3&&wuerfel(S)<.35+S.ruck*.5){if(berg.rutsch(S,zz))beob(S,'b4')}}else if(!(S.stillTag==Math.floor(S.t+.3))){S.stillTag=Math.floor(S.t+.3);beob(S,'b5')}return true},
  takt(S,d){S.ruck=Math.max(0,(S.ruck||0)-d*.6);for(let i=0;i<N*N;i++){const k=K(S,'berg',i);if(!k||S.h[i]<0)continue;const g=berg.g(S,i),st=steil(S,i);let q=(g<.95?(1-g)*.22:0)+(S.baum[i]<.2?.006:-.02)*Math.min(1,st);if(st<.18)q*=.4;S.locker[i]=kl(S.locker[i]+q*d-(g>1.05?.03*d:0))}
