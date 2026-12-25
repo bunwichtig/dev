@@ -1,0 +1,31 @@
+# G1 – Games (Übergabe für neue Chats)
+
+Seite: `dev/g1/` (Übersicht im Stil „Bühne“ von bunwichtig.github.io). Je Spiel ein Unterordner, statisch, ohne Server.
+
+## Die Kiste (`g1/die-kiste/`) – Teil 1 spielbar
+Unbekanntes Gerät in einer Scheune, keine Anleitung, keine Wörter auf dem Gerät. three.js, alles in einer `index.html`.
+
+- **Bauen:** `cd g1/die-kiste/quelle && npm i && npm run build` schreibt `../index.html`. Nie die fertige `index.html` von Hand ändern.
+- **Quellen:** `maschine.js` (simulierte CPU), `main.js` (3D, Eingabe, Ablauf), `ton.js` (WebAudio), `seite.html`.
+- **Test:** `index.html#test` hält die Schleife an und gibt `window.kiste` frei (`tick`, `render`, `druck`, `info`).
+
+### Regeln
+- Keine Hinweistexte. Hilfe kommt nur aus dem Gerät (nach etwa 30 s ohne Eingabe glimmt das nächste Teil).
+- Alles muss durch Ausprobieren herleitbar sein; nichts geht dauerhaft kaputt (Aus/An lädt das ROM).
+
+### ACHTUNG, Lösung (Spoiler)
+1. Netz an, Spannung in den grünen Bereich (über Rot fliegt die Sicherung).
+2. Mittleren Regler auf den Sender drehen (0,632). Bei 0,207 schlägt ein Herz.
+3. Der Sender schickt 1, 2, 4, 8 und wartet auf vier Antworten.
+4. Raster-Ansicht zeigt 16 Byte Speicher. Befehl = 3 Bit Code + 5 Bit Wert (Ritz im Lack).
+   000 Halt, 001 laden, 010 addieren, 011 schieben, 100 Ton, 101 Sprung, 110 senden, 111 A-1 und Sprung solange A>0.
+5. Byte 0 von `00100001` auf `00110000` ändern, starten: sendet 16, 32, 64, 128.
+6. Ende: „Ich bin in der Kiste.“ Danach blinkt das Auge aus dem Speicher.
+
+### Offen
+- Klang und Bildrate auf echtem Handy prüfen.
+- Teil 2 und Ds eigene Ideen.
+
+## Weitere Spielideen
+- **Ohne dich:** Dorf, das in Echtzeit weiterlebt. Findet D gut.
+- **Flickwerk:** 60-Sekunden-Runden, Maschine mit falschen Teilen am Laufen halten. Vorschlag, noch nicht entschieden.
