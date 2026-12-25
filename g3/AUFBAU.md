@@ -1,4 +1,4 @@
-# Aufbau-Survival (Planung, noch nichts gebaut)
+# Aufbau-Survival „Fester Boden“: Wünsche und Plan (gebaut, siehe STATUS.md)
 
 Eigenständiges Spiel, nicht auf Basis der Kiste. Stand 25.12.2026, nach Ds Antworten:
 
@@ -11,7 +11,7 @@ Eigenständiges Spiel, nicht auf Basis der Kiste. Stand 25.12.2026, nach Ds Antw
 - **Vorbild:** Manor Lords. Auch denkbar: Charakter, Land, politische Richtung, Königreich oder ein Berg, dessen Gravitation man beeinflusst.
 - **Auftrag:** vier Spielmöglichkeiten mit Untermöglichkeiten erstellen, D will überrascht werden. Auswahl zunächst zufällig, dazu einfach, mittel, schwer, sehr schwer, Hardcore.
 
-## Plan (Vorschlag, noch nichts gebaut)
+## Plan
 
 Ein Spielkern, mehrere Welten.
 
@@ -19,7 +19,7 @@ Ein Spielkern, mehrere Welten.
 2. **Der ewige Winter:** Der Frost trägt das Dorf, Heizen taut den Grund auf. Varianten: Wanderdorf, ein großes Feuer, unter dem Eis.
 3. **Der Berg:** Schwerkraft verschieben, dafür rutscht es woanders. Varianten: Hangdorf, Bergwerk, Gipfel.
 4. **Das Lehen:** Gesetze erlassen, Bewohner legen sie auf ihre Art aus. Varianten: Rat, Vogt, Aufstand.
-5. **Für später (Ds Idee):** eine fünfte Welt, die die vier anderen verbindet. Alternative: die vier selbst zusammenlegen.
+5. **Der Grund (Ds Idee):** verbindet die vier anderen. Varianten: Vier Viertel, Jahreskreis, Alles zugleich.
 
 ### Bewohner (von D entschieden: nur zwei Varianten)
 - **Normal:** tun, was man sagt.
@@ -31,10 +31,3 @@ Ein Spielkern, mehrere Welten.
 - **Schwer:** 5 Vorräte verderben, 6 das Unbekannte greift ein
 - **Sehr schwer:** 7 Regeln ändern sich im Lauf
 - **Hardcore:** 8 keine Warnungen, kein Zurückladen
-
-### Erster Bauschritt
-Moor, 12 Bewohner, 5 Gebäude, Stufe 1 und 2, Neustart ohne Übernahme. three.js, Simulation getrennt von der Grafik, damit sie sich automatisch testen lässt. Danach Skill-Tree, Ruinen und weitere Welten.
-
-### Offen
-- Moor als erste Welt bestätigen.
-- Mit welcher Bewohner-Variante der erste Bauschritt startet (Vorschlag: Normal).

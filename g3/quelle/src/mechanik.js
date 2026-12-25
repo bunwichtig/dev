@@ -28,11 +28,11 @@ function markt(S){const T=Math.round(S.t)%6;if(T==3){S.markt=S.t+1.05;sag(S,'Der
 export function handeln(S,was){const zahlt=S.c.welt=='moor'?'torf':'stein',n=zahlt=='torf'?10:6;if(!S.markt||S.res[zahlt]<n)return;S.res[zahlt]-=n;S.res[was]+={essen:12,stein:6,holz:11,torf:11}[was]}
 
 const winter={
- temp(S){const s=K(S,'winter');return(S.c.welt=='grund'?-4*s:0)-s*Math.min(13,S.zug*.85)*(S.wahr.winter?.5:1)},
+ temp(S){const s=K(S,'winter');return(S.c.welt=='grund'?-4*s:0)-s*Math.min(13,S.zug*.65)*(S.wahr.winter?.5:1)},
  start(S){if(S.c.welt=='grund')return;S.front=-8},
  sinken(S,b,k){let t=0,s=0,e=0;for(const i of k){t+=S.tau[i];s+=K(S,'winter',i);if(S.h[i]<0)e++}t/=k.length;s/=k.length;if(!s||S.temp>4)return 0;
   if((b.brennt||(S.c.variante=='feuer'&&b.warm>.4))&&t>.35&&einmal(b,'w1'))beob(S,'w1');if(!b.heizt&&b.typ=='haus'&&S.t-(b.kaltSeit||0)>2&&b.sink>.08&&t<.12&&einmal(b,'w3'+(b.kaltSeit|0)))beob(S,'w3');
-  return .115*last(S,b)*Math.pow(kl(t),1.4)*(e>1?1.2:1)*s},
+  return .09*last(S,b)*Math.pow(kl(t),1.4)*(e>1?1.2:1)*s},
  takt(S,d){const gross=S.c.variante=='feuer'&&S.c.welt=='winter',f=S.b[0],[fx,fy]=mitte(f),rad=winter.radius(S);
   if(S.c.variante=='wander')S.front+=d*1.5,S.front>N+8&&(S.front=-8);
   for(let i=0;i<N*N;i++){let q=0;const x=i%N+.5,y=(i/N|0)+.5;if(S.bau[i]){const b=S._b.get(S.bau[i]);if(b&&b.brennt)q=.9;else if(b&&b.typ=='grube'&&b.arb.length)q=.6}
@@ -74,7 +74,7 @@ const berg={
 
 const lehen={
  plaetze:S=>S.c.variante=='aufstand'?5:3,
- lesen(S){let l=stimmung(S);if(S.kipp.l3)return l>58?2:l>40?1:0;return l>58?0:l>40?1:2},
+ lesen(S){let l=stimmung(S);if(S.kipp.l3)return l>66?2:l>46?1:0;return l>66?0:l>46?1:2},
  erlassen(S,k){if(S.gesetze.length>=lehen.plaetze(S)||S.gesetze.some(g=>g.k==k))return;if(S.c.variante=='rat'&&S.c.welt=='lehen'){if(S.wahlTag>S.t)return'Der Rat tagt nur einmal am Tag.';S.wahlTag=S.t+1;let ja=0;for(const r of S.l)if(wuerfel(S)*100<r.laune+4)ja++;if(ja*2<=S.l.length){sag(S,`Der Rat lehnt ab: ${ja} von ${S.l.length} dafür.`,'schlecht');return''}sag(S,`Der Rat stimmt zu: ${ja} von ${S.l.length} dafür.`,'gut')}
   S.gesetze.push({k,seit:S.t,les:-1});mods(S);return''},
  aufheben(S,k){const g=S.gesetze.find(g=>g.k==k);if(g&&g.vogt>S.t)return'Das ist das Gesetz des Vogts. Es gilt ein Jahr.';S.gesetze=S.gesetze.filter(g=>g.k!=k);mods(S);return''},
@@ -83,6 +83,6 @@ const lehen={
  tag(S){for(const g of S.gesetze)if(g.les<0){g.les=lehen.lesen(S);const t=GESETZE[g.k];sag(S,`„${t[0]}“: ${t[1][g.les][0]}`,'stimme');beob(S,'l1');S.lesarten=S.lesarten||{};S.lesarten[g.les]=1;if(Object.keys(S.lesarten).length>1){beob(S,'l3');S.lesarten={[g.les]:1}}}
   if(S.gesetze.length>=3)beob(S,'l2');if(S.angst&&S.angst<S.t){S.angst=0;beob(S,'l5')}
   if(S.abgabe&&S.abgabe.bis<S.t)lehen.zahlen(S,false);
-  const T=Math.round(S.t);if(T%6==4&&!S.wahr.lehen&&K(S,'lehen')>.3&&S.l.length){const v=lehen.forderung(S),k={},w=[['essen',S.res.essen],['holz',S.res.holz],['torf',S.res.torf]].sort((a,b)=>b[1]-a[1]);if(v>4){k[w[0][0]]=Math.round(v*.65);k[w[1][0]]=Math.round(v*.35);S.abgabe={k,bis:S.t+1.6};S._abgabe=1;sag(S,'Ein Brief der Krone ist da.','brief')}}
+  const T=Math.round(S.t);if((S.c.variante=='kreis'?T%JAHR==2:T%6==4)&&!S.wahr.lehen&&K(S,'lehen')>.3&&S.l.length){const v=lehen.forderung(S),k={},w=[['essen',S.res.essen],['holz',S.res.holz],['torf',S.res.torf]].sort((a,b)=>b[1]-a[1]);if(v>4){k[w[0][0]]=Math.round(v*.65);k[w[1][0]]=Math.round(v*.35);S.abgabe={k,bis:S.t+1.6};S._abgabe=1;sag(S,'Ein Brief der Krone ist da.','brief')}}
   if(S.c.variante=='vogt'&&S.c.welt=='lehen'&&T%JAHR==2){for(const g of S.gesetze.filter(g=>g.vogt))S.gesetze.splice(S.gesetze.indexOf(g),1);const fr=Object.keys(GESETZE).filter(k=>!S.gesetze.some(g=>g.k==k)),k=wahl(S,fr);S.gesetze.push({k,seit:S.t,les:-1,vogt:S.t+JAHR});sag(S,`Der Vogt verkündet: „${GESETZE[k][0]}“.`,'brief')}}};
 export const MECH={moor,winter,berg,lehen};

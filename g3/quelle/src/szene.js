@@ -44,9 +44,10 @@ export function szene(){
  const geist=new T.Group(),gfl=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#8fd08a',transparent:true,opacity:.35,depthTest:false,depthWrite:false}));gfl.renderOrder=4;geist.add(gfl);const gmat=holzstoff();gmat.transparent=true;gmat.opacity=.72;let gtyp='',gmod=null,gr=null;geist.visible=false;sc.add(geist);gr=new T.Mesh(new T.RingGeometry(.985,1,72).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#ffe2b0',transparent:true,opacity:.6,depthTest:false}));geist.add(gr);
 
  let S=null,P=PAL.moor,cache={},bm=new Map(),zeit=0,blick={x:N/2,y:N/2,d:22,w:.7,zx:N/2,zy:N/2,zd:22,zw:.7},anzeige={},fw=0,neuB=0;
- const roh=(x,y)=>{const i=I(kl(x,0,N-1),kl(y,0,N-1)),h=S.h[i];return h<0&&S.eis[i]>.15?-.03:h};
+ const roh=(x,y)=>{const i=I(kl(x,0,N-1),kl(y,0,N-1)),h=S.h[i];return h<0&&S.eis[i]>.15?0:h};
  const hv=(x,y)=>{x-=.5;y-=.5;const a=Math.floor(x),b=Math.floor(y),f=x-a,g=y-b;return mix(mix(roh(a,b),roh(a+1,b),f),mix(roh(a,b+1),roh(a+1,b+1),f),g)};
- const ho=(x,y)=>hv(x,y)+(rausch(x*1.1+3,y*1.1,S.c.seed+31,2)-.5)*.3;
+ const eisig=(x,y)=>{const i=I(kl(x|0,0,N-1),kl(y|0,0,N-1));return S.h[i]<0&&S.eis[i]>.15};
+ const ho=(x,y)=>{const h=hv(x,y);return h+(rausch(x*1.1+3,y*1.1,S.c.seed+31,2)-.5)*(eisig(x,y)||eisig(x-.5,y-.5)||eisig(x+.5,y+.5)?.03:.3)};
  const welt5=()=>S.c.welt=='grund';
  const palette=i=>welt5()&&S.c.variante=='viertel'?(K(S,'winter',i)?PAL.winter:K(S,'berg',i)?PAL.berg:K(S,'moor',i)?PAL.moor:PAL.lehen):welt5()&&S.h[i]>2.2?PAL.berg:P;
  function boden(){const p=geo.attributes.position,c=geo.attributes.color.array;for(let v=0;v<V;v++)for(let u=0;u<V;u++){const k=v*V+u,x=u/R,y=v/R,tx=kl(x|0,0,N-1),ty=kl(y|0,0,N-1);
@@ -57,7 +58,7 @@ export function szene(){
    if(q===PAL.moor||q===PAL.grund)zu([.12,.045,.07],kl((.42-n)*3)*.35*we);
    zu(q.weg,kl(pf*1.3)*.85);zu(q.rand,kl(1-(h-.0)*4)*.8*(S.c.welt=='winter'?.4:1));if(ta>.05)zu([.055,.04,.03],kl(ta*1.25)*.85);if(lo>.3)zu([.33,.3,.26],(lo-.3)*.8);
    let schn=1-kl(pf*1.2)*.8-kl(ta*1.5);const bb0=S.bau[i]&&S._b.get(S.bau[i]);if(bb0&&bb0.typ!='pfahl'&&bb0.typ!='feld')zu(q.weg,.45),schn-=.3;
-   if(S.h[i]<0&&ei>.12){zu([.3,.42,.5],kl(ei)*.9);schn=.25+n*.5}
+   if(S.h[i]<0&&ei>.12){zu([.25,.4,.5],kl(ei)*.95);schn=kl((n-.42)*2.6)*.8}
    if(hebt==1&&h>-.05){const z=zone(S,i);zu([[.1,.25,.4],[.35,.3,.12],[.45,.16,.1]][z],.35)}
    c[k*4]=r;c[k*4+1]=gg;c[k*4+2]=bb;c[k*4+3]=kl(schn)}
   p.needsUpdate=geo.attributes.color.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere()}
@@ -89,7 +90,7 @@ export function szene(){
   const seite=Math.cos(w);son.position.set(blick.x+seite*26,8+Math.max(so,.0)*24+(so<0?14:0),blick.y+15);son.target.position.set(blick.x,0,blick.y);
   if(so>-.06){son.color.set('#fff1dc').lerp(A.set('#ff9a55'),daem*.85);son.intensity=3.3*kl(so*3.4+.2)*(1-tr*.8)}else{son.color.set('#8fb0e0');son.intensity=1.25}
   A.set(P.nebel[0]).lerp(B.set(P.nebel[1]),daem*.8);if(S.wetter)A.lerp(B.set('#7f868a'),.55);B.set('#0c131c');A.lerp(B,1-kl(tag+.02));sc.fog.color.copy(A);sc.background.copy(A);const dz=S.wetter&&S.wetter.art=='schnee'?2.1:S.wetter&&S.wetter.art!='kaelte'?1.35:1;sc.fog.density+=(P.dichte*dz*(17/Math.max(17,blick.d))**.95-sc.fog.density)*Math.min(1,dt*.8);
-  hemi.color.set('#cdd9e4').lerp(B.set('#4a6890'),1-tag);hemi.groundColor.set('#6a5a48').lerp(B.set('#1a1c22'),1-tag);hemi.intensity=mix(2.3,1.35,tag);ren.toneMappingExposure=mix(1.3,1.12,tag);
+  hemi.color.set('#cdd9e4').lerp(B.set('#4a6890'),1-tag);hemi.groundColor.set('#6a5a48').lerp(B.set('#1a1c22'),1-tag);hemi.intensity=mix(2.3,1.35,tag);ren.toneMappingExposure=mix(1.3,1.12,tag)*(P===PAL.winter?.88:1);
   wmat.specular.set('#8fa0a8').multiplyScalar(.25+tag*.75);wmat.color.set(P.wasser).lerp(A,.05);
   const ziel=S.c.welt=='winter'?.95:S.temp<3?.16+kl((1-S.temp)/9)*.72:P.schnee*(S.temp<8?.6:0);U.schnee.value+=(ziel-U.schnee.value)*Math.min(1,dt*.35);U.nass.value+=((S.wetter&&S.wetter.art=='regen'?1:P===PAL.moor?.45:.1)-U.nass.value)*Math.min(1,dt*.5);return{tag,daem}}
  const lampen=[];

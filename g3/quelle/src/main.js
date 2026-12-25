@@ -1,5 +1,5 @@
 import{szene}from'./szene.js';import*as K from'./kern.js';import{MECH,handeln}from'./mechanik.js';import{BAU,WELTEN,REGELN,BAUM}from'./daten.js';import*as UI from'./ui.js';import*as Ton from'./ton.js';
-const{$,lies,schreib}=UI,OFFEN=['moor'];
+const{$,lies,schreib}=UI,OFFEN=Object.keys(WELTEN);
 let V;try{V=szene()}catch(e){document.body.classList.add('kaputt');throw e}
 let S=null,w=UI.wahl0(),imSpiel=false,tempo=1,vor=1,acc=0,blatt='',sel=null,bau=null,karten=[],karteOffen=false,alt=performance.now(),uhr=0,frisch=0,sicher=0;
 if(!OFFEN.includes(w.welt)||!WELTEN[w.welt].v[w.variante]){w.welt='moor';w.variante='pfahl'}
@@ -43,7 +43,7 @@ const A={weiter(){const s=lies('stand');if(!s)return;beginne(K.auspacken(JSON.st
  ton(){Ton.init();Ton.schalter()},sichern(){schreib('hand',K.packen(S));melde({text:'Stand gesichert.',art:'info'})},laden(){const s=lies('hand');if(s)beginne(K.auspacken(JSON.stringify(s)))},start(){sichere();zeigStart()},aufgeben(v,e){if(performance.now()-abrissFrage>3500){abrissFrage=performance.now();e.textContent='Wirklich aufgeben?';return 1}ende(1)},zu:schliesse,fertig(){schliesse();zeigStart()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;Ton.init();Ton.tipp();const r=A[b.dataset.a]?.(b.dataset.v,b);if(!r&&imSpiel)malBlatt()});
 document.querySelectorAll('#leiste [data-b]').forEach(b=>b.onclick=()=>{Ton.init();Ton.tipp();auf(b.dataset.b)});$('#menu').onclick=()=>auf('menu');$('#zu').onclick=()=>{blatt='';sel=null;malBlatt(1)};document.querySelectorAll('#tempo button').forEach(b=>b.onclick=()=>{Ton.init();setTempo(+b.dataset.v)});
-function ende(auf){S.ende=1;schreib('stand',null);const j=S.t/12,ok=UI.regelnVon(S).filter(([k])=>S.regeln[k]?.ok&&!(S.c.altregeln||[]).includes(k)).map(r=>r[0]);let z=`${Math.floor(j)} ${Math.floor(j)==1?'Jahr':'Jahre'} und ${Math.floor(S.t%12)} Tage, höchstens ${Math.max(S.hoch,S.l.length)} Leute, ${ok.length} Regeln erkannt.`;
+function ende(auf){S.ende=1;schreib('stand',null);const j=S.t/12,ok=UI.regelnVon(S).filter(([k])=>S.regeln[k]?.ok&&!(S.c.altregeln||[]).includes(k)).map(r=>r[0]);let z=`${Math.floor(j)} ${Math.floor(j)==1?'Jahr':'Jahre'} und ${Math.floor(S.t%12)} ${Math.floor(S.t%12)==1?'Tag':'Tage'}, höchstens ${Math.max(S.hoch,S.l.length)} Leute, ${ok.length} ${ok.length==1?'Regel':'Regeln'} erkannt.`;
  if(S.c.modus=='baum'){const x=lies('wissen',{punkte:0,hat:[],regeln:[]}),p=Math.floor(j)+ok.length+3*Object.keys(S.wahr).length;x.punkte+=p;x.regeln=[...new Set([...(x.regeln||[]),...ok])];schreib('wissen',x);z+=` Das bringt ${p} Punkte Wissen.`}
  if(S.c.modus=='ruinen'){const b=S.b.filter(b=>b.typ!='feuer'&&b.bau>.5).map(b=>[b.typ,b.x,b.y]);for(const v of S.versunken.slice(-6))b.push(v);schreib('ruinen.'+S.c.welt,{seed:S.c.seed,variante:S.c.variante,b:b.slice(0,30)});z+=' Was noch steht, bleibt stehen.'}
  karten=[];karteOffen=false;blatt='';malBlatt(1);zeigKarte(auf?'Ihr geht fort':'Das Dorf ist leer',auf?'Die Feuer sind aus. Hinter euch schließt sich der Weg.':'Eine Tür schlägt im Wind. Sonst ist es still.',[['Zum Startbild','fertig']],z)}

@@ -16,9 +16,9 @@ export function stoff(m,art='ding'){m.onBeforeCompile=s=>{s.uniforms.uSchnee=U.s
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GLSL).replace('#include <color_fragment>',art=='boden'?`#include <color_fragment>
  float a=n3(vW*vec3(1.3,1.,1.3)),b=n3(vW*5.1),c=n3(vW*vec3(19.,9.,19.));float korn=.62+.32*a+.26*b+.3*c;diffuseColor.rgb*=korn;
  float st=smoothstep(.83,.62,vN2.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.185,.165)*(.55+.9*b),st*.8);
- float sn=uSchnee*smoothstep(.5,.85,vN2.y+.25*(a-.5))*smoothstep(1.02-uSchnee,1.25-uSchnee,.45+a*.45+b*.25);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.85,.92)*(.9+.12*c),sn*vColor.a);`:`#include <color_fragment>
+ float sn=uSchnee*smoothstep(.5,.85,vN2.y+.25*(a-.5))*smoothstep(1.02-uSchnee,1.25-uSchnee,.45+a*.45+b*.25);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.71,.79)*(.86+.16*c+.1*a),sn*vColor.a);`:`#include <color_fragment>
  float b=n3(vW*vec3(7.,16.,7.)),c=n3(vW*31.);diffuseColor.rgb*=.72+.3*b+.26*c;
- float sn=smoothstep(1.02-uSchnee,1.2-uSchnee,n3(vW*vec3(2.6,3.,2.6))*.62+b*.4)*smoothstep(.28,.62,vN2.y+.3*(b-.5))*min(1.,uSchnee*1.6);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.88,.95),sn);`)
+ float sn=smoothstep(1.02-uSchnee,1.2-uSchnee,n3(vW*vec3(2.6,3.,2.6))*.62+b*.4)*smoothstep(.28,.62,vN2.y+.3*(b-.5))*min(1.,uSchnee*1.6);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.79,.87),sn);`)
  .replace('#include <roughnessmap_fragment>',art=='boden'?'#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.38,uNass*(1.-sn)*.7);':'#include <roughnessmap_fragment>')};
  m.customProgramCacheKey=()=>art;return m}
 export const holzstoff=()=>stoff(new T.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0,flatShading:true}));

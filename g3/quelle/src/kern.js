@@ -31,8 +31,8 @@ function wahrheit(S){for(const m of mechs(S)){if(S.wahr[m])continue;const alle=O
   if(ok.some(([,r])=>r.geheim)&&ok.length>=4){S.wahr[m]=1;S._karte.push(m)}}
  if(S.c.welt=='grund'&&!S.wahr.grund&&Object.entries(REGELN).filter(([,r])=>r.geheim).every(([k])=>S.regeln[k]&&S.regeln[k].ok)){S.wahr.grund=1;S._karte.push('grund')}}
 
-export function mods(S){const m={arbeit:1,essen:[.8,.88][S.c.stufe-1]||1,heiz:[.85,.92][S.c.stufe-1]||1,holz:1,laune:0,zuzug:1,faul:1,sink:1,bau:1,kosten:1,wald:1,dieb:0,frieden:0,sammeln:1};
- if(hat(S,'v2'))m.sammeln=1.15;if(hat(S,'v3')){m.faul=.5;m.essen*=.92}if(hat(S,'b1'))m.kosten=.85;if(hat(S,'b2'))m.sink=.8;if(hat(S,'b3'))m.bau=1.5;if(hat(S,'m2'))m.laune+=8;
+export function mods(S){const m={arbeit:1,essen:[.8,.88][S.c.stufe-1]||1,heiz:[.85,.92][S.c.stufe-1]||1,holz:1,laune:0,zuzug:1,faul:1,sink:[.65,.8][S.c.stufe-1]||1,bau:1,kosten:1,wald:1,dieb:0,frieden:0,sammeln:1};
+ if(hat(S,'v2'))m.sammeln=1.15;if(hat(S,'v3')){m.faul=.5;m.essen*=.92}if(hat(S,'b1'))m.kosten=.85;if(hat(S,'b2'))m.sink*=.8;if(hat(S,'b3'))m.bau=1.5;if(hat(S,'m2'))m.laune+=8;
  const dazu=e=>{for(const k in e)if(k=='laune'||k=='dieb'||k=='frieden')m[k]+=e[k];else m[k]*=e[k]};
  for(const f of S.funde)dazu({[FUNDE[f][1]]:FUNDE[f][2]});
  for(const g of S.gesetze)if(g.les>=0)dazu(GESETZE[g.k][1][g.les][1]);
@@ -63,7 +63,7 @@ function gelaende(S){const{welt,variante:va,seed:s}=S.c,W=va;const M=N/2;
   if(zone=='moor'){h=kl((r-(W=='pfahl'?.53:.42))*3,-.9,1.1);fe=kl(.32+h*.42+(f-.5)*.5,.06,.86);to=1;b=h>.08&&q>.5?kl((q-.45)*5,.35,1):0}
   if(zone=='winter'){h=kl((r-.36)*3.2,-.7,1.3);if(W=='eis'){h=kl((r-.62)*4,-.9,1);if(h>=0)b=q>.42?.8:0}if(h<0){S.eis[i]=1;b=0}fe=.95;to=h>0?1:0;if(W=='eis'&&h<0)to=0;wi*=.8}
   if(zone=='berg'){const g=W=='gipfel'?1-d:welt=='grund'?kl((x-y)/N,0,1):(N-1-y)/(N-1);h=.4+g*(W=='hang'?11:W=='gipfel'?10:8)+(r-.5)*3;b=q>(W=='werk'?.6:.48)&&g<.85?kl((q-.42)*5,.35,1):0;fe=.95;to=f>.45?.8:0;wi*=W=='werk'?.35:g>.7?.5:1;
-   if(W!='gipfel'&&welt=='berg'&&y>N-5&&r<.55){h=-.4;b=0}}
+   if(W!='gipfel'&&welt=='berg'&&y>N-7+rausch(x/6,3,s+44)*6&&r<.62){h=-.4;b=0}}
   if(zone=='lehen'){h=.5+(r-.5)*1.4;if(r<.3){h=-.5;b=0}to=f>.5?1:0;fe=.93}
   S.h[i]=h;S.fest[i]=fe;S.baum[i]=b*zahl(S,.8,1);S.wild[i]=h<0?kl(wi*1.3+.2):wi;S.torf[i]=to}
  // Fels in Gruppen

@@ -26,7 +26,7 @@ export function start(w,offen,hatStand){const W=WELTEN[w.welt],st=STUFEN[w.stufe
 // ---------- Leisten
 export function leisten(S,tempo){const la=K.stimmung(S)|0,z=(k,n,t,w)=>`<div class="r${w?' knapp':''}" title="${t}" aria-label="${t}: ${n}">${ICH[k]}<b>${n}</b></div>`,p=S.l.length,wa=new Set(S.warn.map(w=>w[0]));
  return z('essen',Math.floor(S.res.essen),'Essen',wa.has('essen'))+z('torf',Math.floor(S.res.torf),'Brennstoff',wa.has('torf'))+z('holz',Math.floor(S.res.holz),'Holz')+z('stein',Math.floor(S.res.stein),'Stein')+z('leute',`${p}<small>/${K.betten(S)}</small>`,'Leute und Betten',wa.has('haus'))+z('laune',la,'Stimmung',wa.has('laune'))}
-export const zeile=S=>`<span>${tagText(S)}</span><span>${Math.round(S.temp)} °C${S.wetter?', '+wetter[S.wetter.art]:''}</span><span>${K.ledig(S).length} ohne Aufgabe</span>`;
+export const zeile=S=>`<span>${tagText(S)}</span><span>${Math.round(S.temp)} °C${S.wetter?', '+(S.wetter.art=='schnee'&&S.temp>1.5?'Schneeregen':wetter[S.wetter.art]):''}</span><span>${K.ledig(S).length} ohne Aufgabe</span>`;
 
 // ---------- Blätter
 export function blattBauen(S){return`<h2>Bauen</h2><div class="bauten">${REIHE.filter(t=>K.verfuegbar(S,t)).map(t=>{const k=K.preis(S,t);return`<button data-a="bau" data-v="${t}" class="${K.kann(S,k)?'':'arm'}"><b>${BAU[t].name}</b><span class="pr">${preis(k,S)}</span><span>${BAU[t].text}</span></button>`}).join('')}</div>`}

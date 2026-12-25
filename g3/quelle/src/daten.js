@@ -20,7 +20,7 @@ export const REIHE=['haus','sammler','torf','holz','lager','steg','feld','grube'
 export const WELTEN={
  moor:{name:'Das Moor',mech:['moor'],satz:'Alles, was du baust, hat Gewicht.',klima:[3,10,1,-9],farbe:'#5d6b45',
   v:{pfahl:['Pfahldorf','Viel Wasser, kaum fester Grund. Pfähle kosten die Hälfte, Fisch gibt es reichlich.'],torf:['Torfstecher','Kälter als sonst. Alle sechs Tage kommt ein Händler, der Torf nimmt.'],fund:['Fundstätte','Der Torf ist voller alter Dinge. Du entscheidest, was du behältst.']}},
- winter:{name:'Der ewige Winter',mech:['winter'],satz:'Der Frost trägt dein Dorf.',klima:[-7,-3,-8,-13],farbe:'#6d8aa3',
+ winter:{name:'Der ewige Winter',mech:['winter'],satz:'Der Frost trägt dein Dorf.',klima:[-6,-2,-6,-11],farbe:'#6d8aa3',
   v:{wander:['Wanderdorf','Ein warmer Streifen zieht durchs Land und weicht den Boden auf. Abbauen bringt fast alles zurück.'],feuer:['Ein großes Feuer','Nur ein einziges Feuer wärmt alle. Du bestimmst, wie groß es brennt.'],eis:['Unter dem Eis','Das Dorf steht auf einem zugefrorenen See. Holz ist knapp, Fisch nicht.']}},
  berg:{name:'Der Berg',mech:['berg'],satz:'Du bestimmst, was hier schwer ist.',klima:[4,12,3,-8],farbe:'#8a7a68',
   v:{hang:['Hangdorf','Steil und bewaldet. Was sich löst, kommt weit.'],werk:['Bergwerk','Fels überall, Essen kaum. Alle sechs Tage kommt ein Händler, der Stein nimmt.'],gipfel:['Gipfel','Dünne Luft, wenig Platz. Von Anfang an ist oben alles leichter.']}},
