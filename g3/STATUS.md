@@ -24,6 +24,12 @@ Zeit: 1 Tag = 40 s bei einfachem Tempo, 12 Tage = 1 Jahr. Gespeichert wird im Br
 - **Versetzen** (Wunsch von D: „nicht generell, aber neu gebaute Häuser“): im Bau und 3 Tage danach (`NEUZEIT` in `kern.js`, vorläufig gewählt), kostenlos, über „Verschieben“ oder Gedrückthalten. Einsinken und Zustand bleiben. Ältere Gebäude stehen fest, sonst wäre der Grund egal.
 - Handy: Schatten 1024 und nur jedes dritte Bild, unter etwa 28 Bildern je Sekunde wird schrittweise gröber gezeichnet.
 
+## Ertrag und Statistik (27.12.2026, Wunsch von D)
+- **Grundsatz:** Die Anzeigen messen nur, was wirklich geflossen ist (`buche` in `kern.js`, Schnitt über `SCHNITT` = 3 Tage). Sie sagen nichts voraus und nennen keine Ursache, die eine Regel verraten würde. Deshalb gibt es keinen Temperaturverlauf.
+- **Wo:** Gebäude antippen zeigt Ertrag, Verbrauch und Umgebung. Im Bestand steht Zuwachs minus Verbrauch am Tag als kleine Zahl. Tippen auf den Bestand, der Dorfplatz oder das Menü öffnen die Statistik (Vorräte, Gebäude, Leute).
+- Bauen, Handel, Gaben, Abgaben und Ernte zählen nicht zum laufenden Betrieb, die Statistik nennt sie als „einmalig“.
+- Wer künftig Vorräte im laufenden Betrieb ändert, muss `buche(S, gebäude, was, ±menge)` aufrufen, sonst landet es unter „einmalig“.
+
 ## Geheimnisse (Spoiler)
 Eine Wahrheit erscheint, wenn die geheime Regel und mindestens drei weitere der Welt erkannt sind, in „Der Grund“ bei allen vier geheimen Regeln.
 - **Moor:** Es führt Buch (`S.schuld`). Torf und behaltene Funde erhöhen die Schuld, Gaben und Versunkenes senken sie.
