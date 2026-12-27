@@ -13,6 +13,9 @@ Kein Build-Schritt: `index.html` + `main.js` + `lib/babylon.js` (Babylon.js 9.40
 - **Startmenü und Lobby** (`index.html`): wie bei Farbball Pinnow und der Godot-Version (Name, Farbe, Raum, Passwort, Raum
   erstellen/beitreten, Allein üben, Lobby mit Chat und Einladungslink, PeerJS). Erst danach lädt das Spiel. Jede neue Variante
   bekommt dieses Menü (D., 21.12.2026). Zwei Tabs ohne Netz: `?local`. Standbilder (`?shot=…`) überspringen das Menü.
+- **Mitspieler** (`main.js`, Abschnitt „Mitspieler“): zwei Kugeln je Spieler in seiner Farbe, Name darüber. Ein Treffer = 1 Punkt,
+  der Getroffene steigt woanders in der Mitte neu ein, 2,5 s Schutz, kein Rundenende. Werte stehen oben in `MP`. Der Werfer meldet
+  Treffer, der Gastgeber zählt und verteilt den Stand. Bei Änderungen an main.js die Nummer `main.js?v=` in index.html erhöhen.
 - **Aussehen:** standardmäßig ohne Comic-Look (Taste K schaltet ihn ein). Wände, Dächer, Pflaster, Asphalt und Fenster nutzen die
   Texturen aus dem three.js-Prototyp (`tex/`, Kopie aus `idesa/proto/tex/`): Putz, Weiß, Backstein, Holz, Biberschwanz rot/dunkel.
   Wand-/Dachart je Haus aus den Kacheldaten (wallTone/roofTone), in der Mitte gewürfelt.
