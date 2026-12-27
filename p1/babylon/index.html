@@ -72,6 +72,9 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
 .menu .spot { margin-bottom: 10px; }
 .menu .spot label { margin-bottom: 6px; }
 .menu .spot details { margin-top: 0; }
+.menu .spot .grow { margin: 10px 0 0; color: var(--text); }
+.menu .spot .grow input { flex: none; }
+.menu .spot .grow input:disabled + span { opacity: .7; }
 .menu .spot .map { position: relative; margin-top: 8px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); cursor: crosshair; }
 .menu .spot .map img { display: block; width: 100%; }
 .menu .spot .map i { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; border: 2px solid #14161f; pointer-events: none; }
@@ -162,6 +165,7 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
         <div class="map"></div>
         <p class="note"></p>
       </details>
+      <label class="inv-pw grow" title="Gilt für alle im Raum, der Gastgeber stellt es ein"><input type="checkbox"> <span>Figuren wachsen: ab 15 Sekunden, nach 1 Minute sind sie 100 m hoch</span></label>
     </div>
     <label>Raumname <input id="in-room" maxlength="30" autocomplete="off" placeholder="z. B. dorfrunde"></label>
     <label>Passwort <input id="in-pass" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
@@ -177,6 +181,7 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
       <p>Einer erstellt einen Raum mit Name und Passwort. Die anderen geben denselben Raumnamen und dasselbe Passwort ein oder öffnen einfach den Einladungslink und treten bei. Der Browser des Erstellers ist der Gastgeber und muss offen bleiben. Wenn der Gastgeber startet, lädt bei allen das Spiel.</p>
       <p><b>Punkte:</b> Deine Mitspieler sind vorerst Kugelfiguren in ihrer Farbe. Jeder Treffer gibt 1 Punkt, wer getroffen wird, steigt an einer anderen Stelle in der Nähe des Startpunkts wieder ein und ist kurz geschützt (blinkt). Ein Rundenende gibt es noch nicht.</p>
       <p><b>Startpunkt:</b> Ort aus der Liste, zufällig irgendwo in der Gemeinde oder ein beliebiger Punkt auf der Karte. Im Raum gilt der Startpunkt des Gastgebers.</p>
+      <p><b>Figuren wachsen</b> (Schalter): Nach 15 Sekunden im Spiel wird jeder immer größer und ist nach einer Minute 100 m hoch. Wer getroffen wird, behält seine Größe und wächst erst nach 15 Sekunden weiter.</p>
       <p><b>Steuerung:</b> Ins Bild klicken fängt die Maus, dann mit der Maus umsehen. W A S D gehen, Shift rennen, Leertaste springen, Linksklick wirft Farbbälle, K schaltet den Comic-Look ein, Esc gibt die Maus frei. Allein üben: F fliegen, Leertaste hoch, C runter.</p>
       <p>Das Spiel lädt rund 15 MB, beim Laufen kommt die Umgebung nach. Am besten mit eingeschalteter Grafikkarte (Hardwarebeschleunigung im Browser).</p>
     </details>
@@ -217,6 +222,7 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
         <div class="map"></div>
         <p class="note"></p>
       </details>
+      <label class="inv-pw grow" title="Gilt für alle im Raum, der Gastgeber stellt es ein"><input type="checkbox"> <span>Figuren wachsen: ab 15 Sekunden, nach 1 Minute sind sie 100 m hoch</span></label>
     </div>
     <p id="lobby-note" class="msg" style="margin-top:0"></p>
       <div class="row"><button id="btn-go" type="button">Spiel starten</button></div>
@@ -239,7 +245,7 @@ function startGame() {
 		s.src = src; s.onload = ok; s.onerror = () => fail(new Error(src));
 		document.body.appendChild(s);
 	});
-	add('lib/babylon.js').then(() => add('main.js?v=20261227b')).catch((e) => {
+	add('lib/babylon.js').then(() => add('main.js?v=20261227c')).catch((e) => {
 		document.getElementById('loading').textContent = 'Fehler beim Laden: ' + e.message;
 	});
 }
@@ -379,14 +385,14 @@ function startGame() {
 		role: '', id: 0, name: store.get('idesa-name') || '', color: colorIdx(+store.get('idesa-farbe')),
 		roomName: '', room: '', pw: '', pwHash: '', roster: [], running: false, busy: false,
 		server: null, conn: null, clients: new Map(), nextId: 1, chat: [],
-		spot: { id: 'dorf' }, start: null, // spot = Auswahl {id, x, z}, start = daraus beim Spielstart festgelegter Punkt {x, z}
+		spot: { id: 'dorf' }, start: null, grow: store.get('idesa-wachsen') === '1', // spot = Auswahl {id, x, z}, start = daraus beim Spielstart festgelegter Punkt {x, z}
 	};
 	// Für das Spiel und spätere Schritte (Multiplayer): wer bin ich, wer ist im Raum, Nachrichten an alle.
 	window.IDESA = {
 		get role() { return S.role; }, get id() { return S.id; }, get name() { return S.name; },
 		get color() { return COLORS[S.color].hex; }, get room() { return S.roomName; },
 		get players() { return S.roster.map((p) => ({ id: p.id, name: p.name, color: COLORS[p.color].hex })); },
-		get start() { return S.start; },
+		get start() { return S.start; }, get grow() { return S.grow; },
 		onMessage: null, // function (fromId, data) – Nachrichten vom Typ 'game'
 		send(data) { // an alle anderen im Raum
 			if (S.role === 'host') { for (const [, c] of S.clients) c.conn.send({ t: 'game', from: 0, d: data }); }
@@ -441,6 +447,9 @@ function startGame() {
 			const sel = box.querySelector('select'), map = box.querySelector('.map'), note = box.querySelector('.note');
 			const locked = S.role === 'guest' || S.running;
 			sel.disabled = locked;
+			const gr = box.querySelector('.grow input');
+			gr.checked = S.grow; gr.disabled = locked;
+			gr.onchange = () => { S.grow = gr.checked; store.set('idesa-wachsen', S.grow ? '1' : '0'); if (S.role === 'host') pushRoster(); renderSpots(); };
 			box.querySelector('summary').textContent = locked ? '🗺️ Karte ansehen' : '🗺️ Auf der Karte wählen';
 			sel.replaceChildren(...SP.orte.map((o) => new Option(o.name, o.id)), new Option('🎲 Zufällig irgendwo in der Gemeinde', 'zufall'));
 			if (S.spot.id === 'karte') sel.append(new Option('📍 Eigener Punkt auf der Karte', 'karte'));
@@ -564,7 +573,7 @@ function startGame() {
 		return want;
 	}
 	function broadcast(o) { for (const [, c] of S.clients) c.conn.send(o); }
-	function pushRoster() { broadcast({ t: 'roster', roster: S.roster, running: S.running, spot: S.spot, start: S.start }); renderLobby(); }
+	function pushRoster() { broadcast({ t: 'roster', roster: S.roster, running: S.running, spot: S.spot, start: S.start, grow: S.grow }); renderLobby(); }
 	function onGuest(conn) {
 		let pid = -1;
 		conn.onData = (m) => {
@@ -633,11 +642,12 @@ function startGame() {
 			if (me) { S.color = me.color; S.name = me.name; }
 			S.running = !!m.running;
 			S.spot = cleanSpot(m.spot);
+			if (!startGame.done) S.grow = m.grow === true;
 			if (S.running) S.start = cleanStart(m.start);
 			if (first) { showLobby(); if (S.running) enterGame(); }
 			else renderLobby();
 		} else if (m.t === 'chat') addChat(m, false);
-		else if (m.t === 'start') { S.running = true; S.start = cleanStart(m.start); enterGame(); }
+		else if (m.t === 'start') { S.running = true; S.start = cleanStart(m.start); S.grow = m.grow === true; enterGame(); }
 		else if (m.t === 'game') window.IDESA.onMessage?.(m.from, m.d);
 	}
 
@@ -723,7 +733,7 @@ function startGame() {
 		if (S.role === 'host' && !S.running) {
 			S.running = true;
 			S.start = resolveSpot();
-			broadcast({ t: 'start', start: S.start });
+			broadcast({ t: 'start', start: S.start, grow: S.grow });
 			sysChat('Das Spiel startet.');
 			pushRoster();
 		}

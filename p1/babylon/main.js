@@ -1228,7 +1228,7 @@ function makePaint() {
 function addBall(pos, vel, color, mine, drop = false) {
   const m = ballProto.clone("ball"); m.material = paintOf(color).ball; m.setEnabled(true);
   m.position.copyFrom(pos);
-  balls.push({ m, vel, color, mine, drop, life: drop ? 0.9 : 4 });
+  balls.push({ m, vel, color, mine, drop, life: drop ? 0.9 : GROW.on ? 9 : 4 });   // von oben fliegen Bälle länger
 }
 function shoot() {
   const dir = lookDir(player.yaw, player.pitch);
@@ -1296,6 +1296,29 @@ const MP = {
 };
 // Die Figur: zwei Kugeln, [Höhe der Mitte, Radius]
 const BODY = [0.62, 0.55], HEAD = [1.45, 0.34], BALL_R = 0.07;
+const TALL = HEAD[0] + HEAD[1];          // normale Höhe (m)
+// Wachsen (Schalter im Menü): nach einem Treffer bleibt die Größe, der Getroffene wächst erst nach einer Pause weiter (D., 27.12.2026)
+const GROW = {
+  on: !!(window.IDESA && window.IDESA.grow),
+  wait: 15,                // s ohne Wachsen nach dem Start und nachdem man getroffen wurde
+  time: 45,                // s Wachsen bis zur vollen Höhe (mit wait zusammen 1 Minute)
+  height: 100,             // m: volle Höhe
+};
+const grow = { grown: 0, hold: 0, t: 0, scale: 1 };   // grown = s gewachsen, hold = Pause bis, t = zuletzt gerechnet (0 = noch nicht gestartet)
+// Gleichmäßig wirkendes Wachstum: pro Sekunde immer derselbe Faktor (nach 15 s 1,8 m, 37 s 13 m, 60 s 100 m)
+const growScale = (sec) => Math.pow(GROW.height / TALL, Math.min(sec / GROW.time, 1));
+function updateGrow() {
+  if (!GROW.on) return;
+  const now = performance.now();
+  if (!grow.t) {
+    if (net && !mates.size) return;        // allein im Raum läuft die Zeit noch nicht
+    grow.t = now; holdGrow();
+  }
+  grow.grown = Math.min(grow.grown + Math.max(0, now - Math.max(grow.t, grow.hold)) / 1000, GROW.time);
+  grow.t = now;
+  grow.scale = growScale(grow.grown);
+}
+function holdGrow() { grow.hold = performance.now() + GROW.wait * 1000; }
 const net = window.IDESA && (window.IDESA.role === "host" || window.IDESA.role === "guest") ? window.IDESA : null;
 const mates = new Map();                 // id → Mitspieler im Bild
 const scores = new Map(), safeUntil = new Map();
@@ -1309,6 +1332,9 @@ const dryAt = (x, z) => { const c = classAt(x, z); return c !== WATER && c !== N
 const freeAt = (x, z) => dryAt(x, z) && !underHouse(x, z, 0.6) && !hashNear(trunkHash, x, z).some((t) => Math.hypot(t[0] - x, t[1] - z) < t[2] + 0.5);
 // Freie Stelle rund um den Startpunkt, am liebsten auf Straßen und Wegen, nach einem Treffer möglichst weit weg von den anderen
 function randomSpawn([rMin, rMax]) {
+  // Riesen brauchen mehr Abstand, sonst stecken sie ineinander
+  const wide = BODY[1] * (grow.scale + Math.max(1, ...[...mates.values()].map((m) => m.scale)) - 2);
+  if (rMin > 0) { rMin += wide * 0.5; rMax += wide * 2; }
   const near = (x, z) => { const d = Math.hypot(x - START.x, z - START.z); return d >= rMin && d <= rMax; };
   let free = hashNear(roadHash, START.x, START.z, Math.ceil(rMax / CELL)).filter(([x, z]) => near(x, z) && freeAt(x, z));
   // zu wenig Weg in der Nähe (Wald, Feld, Strand): beliebige freie Stellen, notfalls weiter draußen
@@ -1322,7 +1348,7 @@ function randomSpawn([rMin, rMax]) {
   let best = null, bestD = -1;
   for (let i = 0; i < 12 && free.length; i++) {
     const p = free[Math.floor(Math.random() * free.length)];   // nicht rand(): das liefert bei allen dieselbe Folge
-    let d = 40;
+    let d = 40 + wide * 1.5;
     for (const [, m] of mates) if (m.snaps.length) d = Math.min(d, Math.hypot(m.pos.x - p[0], m.pos.z - p[1]));
     if (d > bestD) { bestD = d; best = p; }
   }
@@ -1345,7 +1371,7 @@ function makeMate(p) {
   skin.emissiveColor = color.scale(0.22);
   const eyeMat = mat("auge", col3(0.05, 0.05, 0.07), { cull: true, spec: col3(0.8, 0.8, 0.8) });
   const ball = (name, r, parent, x, y, z, m) => {
-    const s = BABYLON.MeshBuilder.CreateSphere(name, { diameter: r * 2, segments: 16 }, scene);
+    const s = BABYLON.MeshBuilder.CreateSphere(name, { diameter: r * 2, segments: GROW.on ? 32 : 16 }, scene);
     s.parent = parent; s.position.set(x, y, z); s.material = m; s.isPickable = false;
     return s;
   };
@@ -1353,6 +1379,7 @@ function makeMate(p) {
   head.parent = root; head.position.y = HEAD[0];
   const meshes = [ball("koerper", BODY[1], root, 0, BODY[0], 0, skin), ball("kopf", HEAD[1], head, 0, 0, 0, skin)];
   meshes.forEach((m) => receiveAndCast(m));
+  if (GROW.on) skin.fogEnabled = false;   // Riesen sollen auch von weitem zu sehen sein
   // Augen zeigen, wohin jemand schaut (vorn = −z)
   for (const x of [-0.13, 0.13]) meshes.push(ball("auge", 0.07, head, x, 0.06, -0.3, eyeMat));
   const tagTex = new BABYLON.DynamicTexture("name", { width: 512, height: 96 }, scene, true);
@@ -1363,7 +1390,7 @@ function makeMate(p) {
   const tag = BABYLON.MeshBuilder.CreatePlane("name", { width: 1.9, height: 0.356, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene);
   tag.parent = root; tag.position.y = 2.1; tag.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; tag.material = tagMat; tag.isPickable = false;
   root.setEnabled(false);
-  return { id: p.id, name: "", color: p.color, root, head, meshes, tag, tagTex, mats: [skin, eyeMat, tagMat], snaps: [], pos: V3(0, 0, 0), spawn: -1, hidden: false, safe: 0 };
+  return { id: p.id, name: "", color: p.color, root, head, meshes, tag, tagTex, mats: [skin, eyeMat, tagMat], snaps: [], pos: V3(0, 0, 0), scale: 1, spawn: -1, hidden: false, safe: 0 };
 }
 function nameTag(m, name) {
   m.name = name;
@@ -1397,7 +1424,7 @@ function onNet(from, d) {
     const m = mate(from);
     if (!m) return;
     if (d.r !== m.spawn) { m.snaps.length = 0; m.spawn = d.r; m.hidden = false; }   // neu eingestiegen: hinsetzen statt gleiten
-    m.snaps.push({ t: performance.now(), p: d.p, y: d.y, h: d.h });
+    m.snaps.push({ t: performance.now(), p: d.p, y: d.y, h: d.h, g: GROW.on && isNum(d.g, 200) && d.g >= 1 ? d.g : 1 });
     if (m.snaps.length > 20) m.snaps.shift();
   } else if (d.k === "b") {
     const m = mate(from);
@@ -1429,25 +1456,27 @@ function showHit(by, to) {
   feed(a, b);
   const m = mates.get(to);
   if (m) {
-    burst(m.pos, a.color);
+    burst(m.pos, a.color, m.scale);
     m.hidden = true; m.safe = performance.now() + MP.protect;   // taucht mit der nächsten Position wieder auf
   }
   if (to === net.id) {
+    updateGrow(); holdGrow();
     placeAt(MP.backR);
     sendPos();
     flash(a);
   }
 }
 // Farbspritzer, wo jemand getroffen wurde
-function burst(pos, color) {
+function burst(pos, color, scale) {
   for (let i = 0; i < 14; i++) {
     const a = Math.random() * 6.28, s = 1.5 + Math.random() * 3;
-    addBall(pos.add(V3(0, 1, 0)), V3(Math.cos(a) * s, 1 + Math.random() * 4, Math.sin(a) * s), color, false, true);
+    addBall(pos.add(V3(0, scale, 0)), V3(Math.cos(a) * s, 1 + Math.random() * 4, Math.sin(a) * s), color, false, true);
   }
 }
 function sendPos() {
   const p = player.pos;
-  net.send({ k: "p", p: [r2(p.x), r2(p.y), r2(p.z)], y: r2(player.yaw), h: r2(player.pitch), r: respawnNo });
+  updateGrow();   // auch hier, damit man im Hintergrund-Tab weiterwächst
+  net.send({ k: "p", g: r2(grow.scale), p: [r2(p.x), r2(p.y), r2(p.z)], y: r2(player.yaw), h: r2(player.pitch), r: respawnNo });
 }
 
 function updateMates() {
@@ -1461,7 +1490,9 @@ function updateMates() {
     const u = b === a ? 1 : Math.min(Math.max((t - a.t) / (b.t - a.t || 1), 0), 1);
     const mix = (x, y) => x + (y - x) * u;
     m.pos.set(mix(a.p[0], b.p[0]), mix(a.p[1], b.p[1]), mix(a.p[2], b.p[2]));
+    m.scale = mix(a.g, b.g);
     m.root.position.copyFrom(m.pos);
+    m.root.scaling.setAll(m.scale);
     m.root.rotation.y = -mix(a.y, b.y);
     m.head.rotation.x = mix(a.h, b.h);
     // nach einem Treffer kurz blinken = geschützt
@@ -1469,10 +1500,10 @@ function updateMates() {
   }
 }
 // Erster Treffer der Strecke p + dir·[0, len] mit einer der beiden Kugeln, sonst Infinity
-function hitFigure(p, dir, len, feet) {
+function hitFigure(p, dir, len, feet, scale) {
   let best = Infinity;
   for (const [h, r] of [BODY, HEAD]) {
-    const ox = p.x - feet.x, oy = p.y - feet.y - h, oz = p.z - feet.z, R = r + BALL_R;
+    const ox = p.x - feet.x, oy = p.y - feet.y - h * scale, oz = p.z - feet.z, R = r * scale + BALL_R;
     const b = ox * dir.x + oy * dir.y + oz * dir.z, c = ox * ox + oy * oy + oz * oz - R * R;
     if (c <= 0) return 0;
     const q = b * b - c;
@@ -1487,10 +1518,10 @@ function ballHitsMate(b, dir, len) {
   let best = { t: Infinity, id: -1 };
   for (const [id, m] of mates) {
     if (m.hidden || !m.snaps.length || (!b.mine && m.color === b.color)) continue;
-    const t = hitFigure(b.m.position, dir, len, m.pos);
+    const t = hitFigure(b.m.position, dir, len, m.pos, m.scale);
     if (t < best.t) best = { t, id };
   }
-  if (!b.mine) { const t = hitFigure(b.m.position, dir, len, player.pos); if (t < best.t) best = { t, id: net.id }; }
+  if (!b.mine) { const t = hitFigure(b.m.position, dir, len, player.pos, grow.scale); if (t < best.t) best = { t, id: net.id }; }
   return best;
 }
 function claimHit(id) {
@@ -1500,12 +1531,13 @@ function claimHit(id) {
 
 // Anzeige: Punkteliste, Meldungen, eigener Treffer
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+const tallText = () => { const h = TALL * grow.scale; return (h < 10 ? h.toFixed(1).replace(".", ",") : Math.round(h)) + " m groß"; };
 function board() {
   const box = document.getElementById("score");
   box.replaceChildren(...net.players.map((p) => ({ ...p, n: scores.get(p.id) || 0 })).sort((a, b) => b.n - a.n || a.id - b.id).map((p) => {
     const li = el("li", p.id === net.id ? "me" : ""), dot = el("span", "dot"), m = mates.get(p.id);
     dot.style.background = p.color;
-    const far = p.id === net.id ? "du" : m && m.snaps.length ? Math.round(BABYLON.Vector3.Distance(m.pos, player.pos)) + " m" : "lädt …";
+    const far = p.id === net.id ? (grow.scale > 1.05 ? `du, ${tallText()}` : "du") : m && m.snaps.length ? Math.round(BABYLON.Vector3.Distance(m.pos, player.pos)) + " m" : "lädt …";
     li.append(dot, el("span", "nm", p.name), el("span", "far", far), el("b", "", String(p.n)));
     return li;
   }));
@@ -1550,7 +1582,7 @@ function setupInput() {
     keys[e.code] = true;
     if (e.code === "KeyK") comicOn = !comicOn;
     if (e.code === "KeyF" && canFly()) { player.fly = !player.fly; player.vel.y = 0; }
-    if (e.code === "KeyR") { if (net) placeAt(MP.startR); else respawn(); }
+    if (e.code === "KeyR") { if (net) placeAt(MP.startR); else { grow.grown = grow.t = 0; respawn(); } }
     if (e.code === "Space") e.preventDefault();
   });
   window.addEventListener("keyup", (e) => { keys[e.code] = false; });
@@ -1614,7 +1646,8 @@ async function main() {
     const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
     if (!SHOT) {
       updatePlayer(dt);
-      camera.position.set(player.pos.x, player.pos.y + EYE, player.pos.z);
+      updateGrow();
+      camera.position.set(player.pos.x, player.pos.y + EYE * grow.scale, player.pos.z);
       camera.setTarget(camera.position.add(lookDir(player.yaw, player.pitch)));
     }
     updateMates();
@@ -1627,7 +1660,7 @@ async function main() {
       infoT = 0;
       const loaded = [...tiles.values()].filter((t) => t.state === "data").length;
       info.textContent = `${engine.getFps().toFixed(0)} FPS · Comic ${comicOn ? "an" : "aus"} (K)` +
-        (canFly() ? ` · Fliegen ${player.fly ? "an" : "aus"} (F)` : "") + ` · ${loaded} Kacheln`;
+        (canFly() ? ` · Fliegen ${player.fly ? "an" : "aus"} (F)` : "") + (GROW.on && !net ? ` · ${tallText()}` : "") + ` · ${loaded} Kacheln`;
     }
   });
   await scene.whenReadyAsync();
@@ -1636,7 +1669,7 @@ async function main() {
   if (!SHOT) document.getElementById("hint").style.display = "flex";
   engine.runRenderLoop(() => scene.render());
   window.addEventListener("resize", () => engine.resize());
-  window.IDESA_BABYLON = { scene, engine, player, shoot, respawn, tiles, step: updatePlayer, mates, scores, balls };
+  window.IDESA_BABYLON = { scene, engine, player, shoot, respawn, tiles, step: updatePlayer, mates, scores, balls, grow };
 }
 
 // Standbilder für Tests: [x, z, Höhe über Gelände, Blick von Nord im Uhrzeigersinn, Neigung]

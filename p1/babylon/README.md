@@ -18,6 +18,9 @@ Kein Build-Schritt: `index.html` + `main.js` + `lib/babylon.js` (Babylon.js 9.40
   Treffer, der Gastgeber zählt und verteilt den Stand. Bei Änderungen an main.js die Nummer `main.js?v=` in index.html erhöhen.
 - **Startpunkt:** im Menü und in der Lobby wählbar (Ort, zufällig, Punkt auf der Karte); im Raum gilt der des Gastgebers.
   Orte, Zufallspunkte und Grenze: `data/startpunkte.json` (neuer Ort = neue Zeile in `orte`), Karte: `data/karte.jpg` (aus pinnowwalk).
+- **Figuren wachsen** (Schalter im Menü, Standard aus): ab 15 s im Spiel, nach 60 s 100 m hoch, nach einem Treffer bleibt die Größe und der
+  Getroffene wächst 15 s nicht.
+  Der Blick wächst mit. Zeiten und Höhe: `GROW` in `main.js`.
 - **Aussehen:** standardmäßig ohne Comic-Look (Taste K schaltet ihn ein). Wände, Dächer, Pflaster, Asphalt und Fenster nutzen die
   Texturen aus dem three.js-Prototyp (`tex/`, Kopie aus `idesa/proto/tex/`): Putz, Weiß, Backstein, Holz, Biberschwanz rot/dunkel.
   Wand-/Dachart je Haus aus den Kacheldaten (wallTone/roofTone), in der Mitte gewürfelt.
