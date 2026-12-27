@@ -1,0 +1,100 @@
+// Alle Werte und Texte. Längen in Metern, Zeiten in Spielsekunden (1 Tag = TAG).
+export const TAG = 120, JAHR = 12, KARTE = 320, ZELLE = 2, N = KARTE / ZELLE;
+export const JAHRESZEIT = ['Frühling', 'Sommer', 'Herbst', 'Winter'];
+
+export const WARE = {
+  holz: { n: 'Stämme', c: '#9a6b3f', p: 2 }, bretter: { n: 'Bretter', c: '#d0a468', p: 3 }, scheite: { n: 'Brennholz', c: '#c97a3a', p: 1 },
+  stein: { n: 'Stein', c: '#a5a7a8', p: 3 }, erz: { n: 'Erz', c: '#a2594a', p: 4 }, werkzeug: { n: 'Werkzeug', c: '#7f95a8', p: 12 },
+  beeren: { n: 'Beeren', c: '#b8437a', p: 1, essen: 1, faul: .05 }, fisch: { n: 'Fisch', c: '#6fa3b5', p: 1, essen: 1, faul: .04 },
+  fleisch: { n: 'Fleisch', c: '#bb5a4c', p: 2, essen: 1, faul: .04 }, gemuese: { n: 'Gemüse', c: '#86a743', p: 1, essen: 1, faul: .015 },
+  brot: { n: 'Brot', c: '#dca650', p: 2, essen: 1, faul: .01 }, korn: { n: 'Korn', c: '#e0c25c', p: 2 }, mehl: { n: 'Mehl', c: '#ece2c9', p: 3 },
+  felle: { n: 'Felle', c: '#8d6f56', p: 3 }, kleidung: { n: 'Kleidung', c: '#6f7fb5', p: 9 }, kraeuter: { n: 'Kräuter', c: '#5e9a6a', p: 3 }
+};
+export const ESSEN = Object.keys(WARE).filter(k => WARE[k].essen);
+
+export const RANG = [
+  { n: 'Lager', will: [] },
+  { n: 'Weiler', will: [['ew', 12], ['geb', 'haus', 3], ['geb', 'brunnen', 1]] },
+  { n: 'Dorf', will: [['ew', 25], ['ware', 'brot', 20], ['geb', 'kapelle', 1]] },
+  { n: 'Kirchdorf', will: [['ew', 45], ['haus2', 5], ['geb', 'schmiede', 1]] },
+  { n: 'Marktflecken', will: [['ew', 70], ['geb', 'kloster', 1]] }
+];
+
+/* b×t Grundriss, k Baukosten, w Bauzeit eines Arbeiters, pl Arbeitsplätze, r Wirkkreis, rang ab wann.
+   was: wozu, wie: die Mechanik in einem Absatz (steht im Bau-Feld und im Handbuch). */
+export const BAU = {
+  lager: { n: 'Lagerplatz', b: 14, t: 10, k: {}, w: 1, nie: 1, cap: 300, kat: 'lager', was: 'Vorräte und Zelte für alle ohne Haus.', wie: 'Hier beginnt alles. Wer kein Haus hat, schläft hier und friert im Winter schnell.' },
+  haus: { n: 'Wohnhaus', b: 9, t: 7, k: { holz: 10 }, w: 45, kat: 'wohnen', was: 'Ein Dach für bis zu 5 Leute.', wie: 'Jedes Haus heizt für sich, je kälter, desto mehr. Ausbau zum Fachwerkhaus spart ein Drittel Brennholz und bringt Platz für 7. Im Hinterhof gibt es Gemüse, Eier oder Ziegen.' },
+  brunnen: { n: 'Brunnen', b: 4, t: 4, k: { stein: 6 }, w: 30, r: 50, kat: 'wohnen', was: 'Wasser für die Häuser im Umkreis.', wie: 'Ohne Brunnen werden Leute öfter krank. Brennt ein Dach, rettet ein Brunnen in Reichweite das Haus.' },
+  scheune: { n: 'Lagerhaus', b: 12, t: 8, k: { holz: 16 }, w: 60, cap: 350, kat: 'lager', was: 'Platz für 350 Essen und 350 Material.', wie: 'Waren zählen für das ganze Dorf, aber getragen wird wirklich: Jeder läuft zum nächsten Lager. Ein Lagerhaus nah an Wald oder Feld spart Wege, das ist oft mehr wert als ein weiterer Arbeiter.' },
+  holzfaeller: { n: 'Holzfäller', b: 7, t: 6, k: { holz: 4 }, w: 20, pl: 3, r: 55, kat: 'wald', was: 'Fällt Bäume im Umkreis.', wie: 'Gefällt werden echte, ausgewachsene Bäume. Ist der Umkreis leer, müsst ihr umziehen oder aufforsten. Weniger Wald heißt auch weniger Beeren und Wild.' },
+  foerster: { n: 'Förster', b: 7, t: 6, k: { holz: 8 }, w: 30, pl: 2, r: 55, kat: 'wald', was: 'Pflanzt gefällte Bäume nach.', wie: 'Ein Setzling braucht rund zwei Jahre, bis er gefällt werden kann. Ein Förster hält ungefähr zwei Holzfäller am Laufen.' },
+  hacker: { n: 'Holzplatz', b: 7, t: 6, k: { holz: 5 }, w: 20, pl: 2, kat: 'wald', aus: 'scheite', was: 'Spaltet Stämme zu Brennholz.', wie: 'Aus 1 Stamm werden 4 Scheite. Der Winter verbraucht das Zehnfache des Sommers, also ab Sommer vorarbeiten.', rez: { ein: { holz: 2 }, aus: { scheite: 8 }, z: 11 } },
+  saege: { n: 'Sägegrube', b: 9, t: 6, k: { holz: 12 }, w: 40, pl: 2, rang: 1, kat: 'wald', aus: 'bretter', was: 'Sägt Stämme zu Brettern.', wie: 'Aus 1 Stamm werden 2 Bretter. Nötig für Fachwerk, Mühle und Kapelle.', rez: { ein: { holz: 2 }, aus: { bretter: 4 }, z: 16 } },
+  sammler: { n: 'Sammler', b: 7, t: 6, k: { holz: 4 }, w: 20, pl: 3, r: 60, kat: 'essen', was: 'Beeren und Kräuter aus dem Wald.', wie: 'Beeren wachsen von Frühling bis Herbst an festen Sträuchern und brauchen Wald um sich. Beeren verderben schnell, für den Winter taugen sie kaum.' },
+  jaeger: { n: 'Jäger', b: 7, t: 6, k: { holz: 6 }, w: 25, pl: 2, r: 90, kat: 'essen', was: 'Fleisch und Felle.', wie: 'Das Wild vermehrt sich nur, solange genug übrig ist und Wald steht. Wer zu viel jagt, hat im nächsten Jahr nichts. Die Bestandsanzeige steht im Gebäude.' },
+  fischer: { n: 'Fischer', b: 6, t: 5, k: { holz: 6 }, w: 25, pl: 2, kat: 'essen', ufer: 1, was: 'Fisch, auch im Winter.', wie: 'Muss am Ufer stehen. Der Fluss gibt das ganze Jahr etwas her, erholt sich aber langsam. Zwei Fischer verträgt er dauerhaft, vier nicht.' },
+  hof: { n: 'Bauernhof', b: 12, t: 9, k: { holz: 14 }, w: 50, pl: 4, r: 70, kat: 'essen', was: 'Bestellt die Äcker im Umkreis.', wie: 'Im Frühling pflügen und säen, im Herbst ernten. Dazwischen haben die Leute frei und helfen am Bau. Was am ersten Wintertag noch steht, ist verloren.' },
+  acker: { n: 'Acker', b: 24, t: 16, k: {}, w: 1, feld: 1, kat: 'essen', was: 'Getreide oder Gemüse.', wie: 'Boden laugt aus: Getreide zieht viel, Gemüse wenig, Brache erholt ihn. Drei Äcker im Wechsel bringen auf Dauer mehr als drei Äcker Dauergetreide. Schaltet dafür die Dreifelderwirtschaft ein.' },
+  muehle: { n: 'Windmühle', b: 8, t: 8, k: { holz: 10, bretter: 14, stein: 6 }, w: 90, pl: 2, rang: 1, kat: 'essen', aus: 'mehl', was: 'Mahlt Korn zu Mehl.', wie: 'Braucht freien Wind: Jeder Baum und jedes Haus im Umkreis von 25 m bremst sie. Bei Sturm mahlt sie doppelt so schnell.', r: 25, rez: { ein: { korn: 4 }, aus: { mehl: 4 }, z: 10 } },
+  backhaus: { n: 'Backhaus', b: 7, t: 7, k: { holz: 6, stein: 10 }, w: 45, pl: 2, rang: 1, kat: 'essen', aus: 'brot', was: 'Backt aus Mehl und Brennholz Brot.', wie: 'Aus 1 Korn wird 1 Mehl, daraus werden 3 Brote. Brot hält fast ein Jahr und trägt euch durch den Winter.', rez: { ein: { mehl: 2, scheite: 1 }, aus: { brot: 6 }, z: 14 } },
+  steinbruch: { n: 'Steinbruch', b: 10, t: 8, k: { holz: 8 }, w: 35, pl: 3, kat: 'grund', vork: 'stein', was: 'Bricht Stein.', wie: 'Nur an grauen Felsen möglich. Das Vorkommen ist groß, aber endlich.' },
+  erzgrube: { n: 'Erzgrube', b: 10, t: 8, k: { holz: 14, bretter: 6 }, w: 60, pl: 3, rang: 2, kat: 'grund', vork: 'erz', was: 'Fördert Eisenerz.', wie: 'Nur an rötlichen Felsen möglich. Ohne Erz kein Werkzeug.' },
+  schmiede: { n: 'Schmiede', b: 9, t: 7, k: { holz: 8, stein: 14, bretter: 6 }, w: 70, pl: 2, rang: 2, kat: 'grund', aus: 'werkzeug', was: 'Schmiedet Werkzeug.', wie: 'Mit Werkzeug arbeitet jeder ein Viertel schneller. Es nutzt sich ab, ein Stück reicht einem Arbeiter etwa ein Jahr.', rez: { ein: { erz: 2, scheite: 2 }, aus: { werkzeug: 2 }, z: 22 } },
+  schneider: { n: 'Schneiderei', b: 7, t: 7, k: { holz: 8, bretter: 6 }, w: 45, pl: 2, rang: 1, kat: 'grund', aus: 'kleidung', was: 'Näht aus Fellen warme Kleidung.', wie: 'Wer Winterkleidung hat, friert nur halb so stark. Ein Stück hält zwei Winter.', rez: { ein: { felle: 2 }, aus: { kleidung: 1 }, z: 18 } },
+  heiler: { n: 'Kräuterhaus', b: 7, t: 6, k: { holz: 8, bretter: 4 }, w: 40, pl: 1, rang: 1, kat: 'gemein', was: 'Heilt Kranke mit Kräutern.', wie: 'Kranke arbeiten nicht und stecken Hausgenossen an. Der Heiler braucht je Kranken 1 Kraut.' },
+  kapelle: { n: 'Kapelle', b: 14, t: 8, k: { holz: 10, bretter: 16, stein: 20 }, w: 140, rang: 1, r: 90, kat: 'gemein', was: 'Trost und Zusammenhalt.', wie: 'Hebt die Stimmung in Häusern im Umkreis und hilft, Todesfälle schneller zu verwinden.' },
+  schenke: { n: 'Schenke', b: 12, t: 9, k: { holz: 10, bretter: 14, stein: 8 }, w: 90, pl: 1, rang: 2, r: 80, kat: 'gemein', was: 'Bier aus Korn hebt die Stimmung.', wie: 'Verbraucht je Tag 1 Korn auf 10 Einwohner. Steht sie leer, bringt sie nichts.' },
+  handel: { n: 'Handelsplatz', b: 12, t: 10, k: { holz: 14, bretter: 6 }, w: 50, rang: 1, kat: 'gemein', was: 'Kauft und verkauft alle drei Tage.', wie: 'Ihr legt für jede Ware fest: „verkaufen über“ oder „kaufen unter“ einer Menge. Der Händler kommt alle drei Tage und schafft 40 Waren.' },
+  turm: { n: 'Wachturm', b: 5, t: 5, k: { holz: 14 }, w: 50, pl: 1, r: 100, rang: 1, kat: 'gemein', was: 'Hält Wölfe fern, sieht das Wetter kommen.', wie: 'Besetzt vertreibt er Wölfe im Umkreis. Außerdem seht ihr das Wetter für drei Tage statt für einen.' },
+  bruecke: { n: 'Holzbrücke', b: 5, t: 30, k: { holz: 14, bretter: 4 }, w: 60, kat: 'wege', fluss: 1, was: 'Macht das andere Ufer erreichbar.', wie: 'Quer über den Fluss legen. Drüben liegen frischer Wald und weitere Vorkommen.' },
+  pflaster: { n: 'Steinweg', b: 3, t: 12, k: { stein: 3 }, w: 12, kat: 'wege', weg: 1, was: 'Fester Weg, auch bei Regen.', wie: 'Doppelt so schnell wie Wiese und nie matschig. Lohnt sich da, wo eure Leute schon einen Trampelpfad getreten haben.' },
+  kloster: { n: 'Kloster', b: 34, t: 28, k: { holz: 60, bretter: 120, stein: 200, werkzeug: 10 }, w: 1100, rang: 3, r: 200, kat: 'gemein', was: 'Das große gemeinsame Werk.', wie: 'Verschlingt über Jahre Material und Hände. Steht es, ist euer Dorf ein Marktflecken. Danach geht es frei weiter.' }
+};
+export const KAT = { wohnen: 'Wohnen', essen: 'Nahrung', wald: 'Holz', grund: 'Handwerk', gemein: 'Gemeinschaft', lager: 'Lager', wege: 'Wege' };
+
+export const HINTERHOF = {
+  beet: { n: 'Gemüsebeet', k: { holz: 2 }, t: 'Frühling bis Herbst 1 Gemüse am Tag.' },
+  huhn: { n: 'Hühner', k: { holz: 3 }, t: 'Ganzjährig etwas Fleisch und Eier, kostet im Winter etwas Korn.' },
+  ziege: { n: 'Ziegen', k: { holz: 4 }, t: 'Alle vier Tage 1 Fell, dazu etwas Milch.' }
+};
+export const FRUCHT = {
+  korn: { n: 'Getreide', t: 'Hoher Ertrag, der Boden verliert 20 von 100.' },
+  gemuese: { n: 'Gemüse', t: 'Mittlerer Ertrag, der Boden verliert 8.' },
+  brache: { n: 'Brache', t: 'Kein Ertrag, der Boden gewinnt 25.' }
+};
+
+export const AMT = {
+  bau: { n: 'Baumeister', t: 'Alle bauen 30 % schneller.', akt: 'Richtfest', at: 'Die Baustelle mit eurem Banner springt um 40 % voran.' },
+  wald: { n: 'Waldmeister', t: 'Sammler, Jäger und Fischer schaffen 25 % mehr, Bäume wachsen schneller.', akt: 'Schonzeit', at: 'Wild, Fische und Sträucher erholen sich sofort um ein Drittel.' },
+  feld: { n: 'Feldmeister', t: 'Feldarbeit geht 25 % schneller, Böden laugen langsamer aus.', akt: 'Alle aufs Feld', at: 'Bis morgen Abend helfen alle bei Saat und Ernte, egal welchen Beruf sie haben.' },
+  markt: { n: 'Marktmeister', t: 'Der Händler zahlt 25 % mehr.', akt: 'Boten schicken', at: 'Der Händler kommt sofort.' }
+};
+export const AMT_PAUSE = 4; // Tage
+export const RATION = { knapp: { n: 'Knapp', f: .7, s: -10 }, normal: { n: 'Normal', f: 1, s: 0 }, reich: { n: 'Reichlich', f: 1.3, s: 7 } };
+
+export const STUFE = {
+  mild: { n: 'Mild', t: 'Milde Winter, volle Wagen. Zum Kennenlernen.', temp: 3, start: 1.4, un: .6 },
+  normal: { n: 'Normal', t: 'Der erste Winter ist die erste echte Prüfung.', temp: 0, start: 1, un: 1 },
+  hart: { n: 'Hart', t: 'Lange Winter, knappe Vorräte, mehr Unglück.', temp: -6, start: .6, un: 1.8 }
+};
+
+export const WETTER = {
+  klar: { n: 'klar', t: 'Keine Besonderheit.' }, regen: { n: 'Regen', t: 'Felder wachsen gut, Pfade werden matschig.' },
+  sturm: { n: 'Sturm', t: 'Mühlen laufen doppelt, Dächer können Schaden nehmen.' }, schnee: { n: 'Schnee', t: 'Alle laufen langsamer, außer auf Steinwegen.' },
+  duerre: { n: 'Dürre', t: 'Felder wachsen kaum, Brandgefahr.' }, nebel: { n: 'Nebel', t: 'Still und feucht. Keine Folgen.' }
+};
+
+/* Dorfrat: Entscheidungen. Im Zusammenspiel stimmen alle ab. f = Wirkung in kern.js (RATFOLGE). */
+export const RAT = {
+  fremde: { n: 'Fremde am Feuer', t: 'Eine Familie bittet um Aufnahme. Sie bringt Hände mit und Hunger.', o: ['Aufnehmen', 'Proviant geben (15 Essen)', 'Weiterschicken'] },
+  woelfe: { n: 'Wölfe', t: 'Ein Rudel streift um die Häuser. Nachts hört man es bis ans Feuer.', o: ['Zur Jagd rufen: Felle, aber Verletzte möglich', 'Feuer die ganze Nacht (20 Brennholz)', 'Aussitzen'] },
+  fest: { n: 'Erntefest', t: 'Die Scheune ist voll, die Leute wollen feiern.', o: ['Großes Fest (30 Essen)', 'Kleine Runde (10 Essen)', 'Weiterarbeiten'] },
+  wanderer: { n: 'Der Wanderschmied', t: 'Er hat Werkzeug dabei und sucht Winterproviant.', o: ['20 Essen gegen 4 Werkzeug', '12 Felle gegen 6 Werkzeug', 'Danke, nein'] },
+  bruch: { n: 'Sturmholz', t: 'Der Sturm hat Bäume geworfen. Das Holz liegt gut, die Wege sind blockiert.', o: ['Alle räumen auf: 20 Stämme, ein halber Tag Arbeit weg', 'Liegen lassen'] },
+  hochwasser: { n: 'Der Fluss steigt', t: 'Bis morgen steht das Wasser an den untersten Häusern.', o: ['Dämme bauen (15 Stämme)', 'Vorräte hochtragen: ein halber Tag Arbeit weg', 'Hoffen'] }
+};
+
+export const VOR = { m: 'Albrecht Berthold Cuno Dietrich Eckhart Friedrich Gerlach Heinrich Ingolf Jobst Konrad Lampert Markwart Nikolaus Ortwin Poppo Reinmar Seifried Tile Ulrich Volkmar Wenzel'.split(' '),
+  w: 'Adelheid Berta Christina Demut Elsbeth Gerhild Gisela Hedwig Irmgard Jutta Katharina Kunigunde Liutgard Mechthild Nesa Oda Richenza Sophia Trude Uta Walburga Wiltrud'.split(' ') };
+export const NACH = 'Ackermann Birkholz Dorn Eichner Fährmann Grambow Hagen Immel Kröger Lindner Moor Nießen Oldach Pinnow Querfurt Rohde Schwarzkopf Thiel Uhlig Voss Wulff Zander Brandt Stolte Meckel Harms'.split(' ');
