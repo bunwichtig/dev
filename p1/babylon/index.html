@@ -8,7 +8,7 @@
   Idesa mit Babylon.js. Erst kommt das Startmenü wie bei Farbball Pinnow (Name, Farbe, Raum, Passwort,
   Raum erstellen/beitreten, Allein üben → Lobby), erst danach lädt das Spiel (lib/babylon.js, main.js).
   Die Lobby verbindet die Browser schon direkt (WebRTC über PeerJS, der Browser des Erstellers ist Gastgeber).
-  Im Spiel selbst gibt es noch keinen Multiplayer; die Verbindung bleibt offen und steht unter window.IDESA bereit.
+  Die Verbindung bleibt im Spiel offen (window.IDESA); main.js zeigt darüber die Mitspieler, Farbbälle, Treffer und Punkte.
   Menü und Lobby sind dieselben wie in idesa/godot-shell.html. Zum Testen in zwei Tabs ohne Netz: ?local
 -->
 <style>
@@ -102,6 +102,19 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
 #cross { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #000; pointer-events: none; display: none; }
 #info { position: fixed; z-index: 5; left: 10px; top: 8px; color: #fff; font: 13px/1.4 ui-monospace, monospace; text-shadow: 0 1px 2px #000; pointer-events: none; white-space: pre; }
 #loading { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; color: #fff; font: 20px system-ui, sans-serif; background: #6c8aa6; z-index: 4; }
+/* Punkteliste, Treffermeldungen, eigener Treffer */
+#score, #feed { position: fixed; z-index: 5; pointer-events: none; list-style: none; margin: 0; padding: 0; color: #eef0f6; font: 14px/1.4 system-ui, sans-serif; }
+#score { top: 44px; right: 10px; min-width: 170px; background: rgba(31,34,48,.7); border: 1px solid #33374a; border-radius: 8px; padding: 5px 10px; }
+#score li { display: flex; align-items: center; gap: 7px; padding: 2px 0; }
+#score .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+#score .nm { flex: 1; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#score .me .nm { font-weight: 650; }
+#score .far { color: #9aa0b4; font-size: 12px; }
+#score b { min-width: 1.4em; text-align: right; }
+#feed { left: 0; right: 0; top: 14px; text-align: center; text-shadow: 0 1px 3px #000, 0 0 2px #000; font-size: 16px; }
+#hitflash { position: fixed; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity .5s;
+  color: #fff; font: 650 28px system-ui, sans-serif; text-shadow: 0 2px 6px #000, 0 0 3px #000; }
+#hitflash.on { opacity: 1; transition: none; }
 #canvas { width: 100%; height: 100vh; touch-action: none; }
 </style>
 </head>
@@ -115,6 +128,9 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
 <div id="loading">Pinnow wird geladen …</div>
 
 <div id="room-badge" class="hidden"></div>
+<ul id="score" class="hidden"></ul>
+<ul id="feed"></ul>
+<div id="hitflash"></div>
 
 <div id="start" class="menu">
 <main id="app">
@@ -141,7 +157,7 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
     <details>
       <summary>So funktioniert es</summary>
       <p>Einer erstellt einen Raum mit Name und Passwort. Die anderen geben denselben Raumnamen und dasselbe Passwort ein oder öffnen einfach den Einladungslink und treten bei. Der Browser des Erstellers ist der Gastgeber und muss offen bleiben. Wenn der Gastgeber startet, lädt bei allen das Spiel.</p>
-      <p><b>Noch in Arbeit:</b> Im Spiel seht ihr euch noch nicht gegenseitig, jeder läuft vorerst für sich durch Pinnow. Das kommt mit dem Multiplayer.</p>
+      <p><b>Punkte:</b> Deine Mitspieler sind vorerst Kugelfiguren in ihrer Farbe. Jeder Treffer gibt 1 Punkt, wer getroffen wird, steigt an einer anderen Stelle im Dorf wieder ein und ist kurz geschützt (blinkt). Ein Rundenende gibt es noch nicht.</p>
       <p><b>Steuerung:</b> Ins Bild klicken fängt die Maus, dann mit der Maus umsehen. W A S D gehen, Shift rennen, Leertaste springen, Linksklick wirft Farbbälle, K schaltet den Comic-Look ein, Esc gibt die Maus frei. Allein üben: F fliegen, Leertaste hoch, C runter.</p>
       <p>Das Spiel lädt rund 15 MB, beim Laufen kommt die Umgebung nach. Am besten mit eingeschalteter Grafikkarte (Hardwarebeschleunigung im Browser).</p>
     </details>
@@ -178,7 +194,7 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
     <div class="panel">
       <p id="lobby-note" class="msg" style="margin-top:0"></p>
       <div class="row"><button id="btn-go" type="button">Spiel starten</button></div>
-      <p class="note">Im Spiel seht ihr euch noch nicht, das kommt mit dem Multiplayer. Der Raum bleibt aber verbunden.</p>
+      <p class="note">Jeder Treffer gibt 1 Punkt. Ihr startet nah beieinander auf der Dorfstraße.</p>
     </div>
     <div class="row center"><button id="btn-leave" type="button" class="secondary">Verlassen</button></div>
   </section>
@@ -197,7 +213,7 @@ function startGame() {
 		s.src = src; s.onload = ok; s.onerror = () => fail(new Error(src));
 		document.body.appendChild(s);
 	});
-	add('lib/babylon.js').then(() => add('main.js')).catch((e) => {
+	add('lib/babylon.js').then(() => add('main.js?v=20261227')).catch((e) => {
 		document.getElementById('loading').textContent = 'Fehler beim Laden: ' + e.message;
 	});
 }

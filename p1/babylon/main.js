@@ -1183,12 +1183,26 @@ function updatePlayer(dt) {
 const balls = [], splats = [];
 // Farbe aus dem Startmenü (window.IDESA), sonst zufällig
 let ballColor = window.IDESA && window.IDESA.color ? BABYLON.Color3.FromHexString(window.IDESA.color) : BABYLON.Color3.FromHSV(randRange(0, 360), 0.85, 1.0);
-let ballMat, splatMat, splatTex, ballProto;
+let splatTex, ballProto;
+const paints = new Map();   // Farbe (#rrggbb) → Materialien für Ball und Klecks
+function paintOf(hex) {
+  let p = paints.get(hex);
+  if (p) return p;
+  const c = BABYLON.Color3.FromHexString(hex);
+  const ball = mat("ball", c, { cull: true, spec: col3(0.6, 0.6, 0.6) });
+  ball.emissiveColor = c.scale(0.25);
+  const splat = mat("klecks", c, { tex: splatTex });
+  splat.useAlphaFromDiffuseTexture = true;
+  splat.emissiveColor = c.scale(0.35);
+  splat.zOffset = -4;
+  splat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST;
+  splat.alphaCutOff = 0.5;
+  paints.set(hex, p = { ball, splat });
+  return p;
+}
 function makePaint() {
-  ballMat = mat("ball", ballColor, { cull: true, spec: col3(0.6, 0.6, 0.6) });
-  ballMat.emissiveColor = ballColor.scale(0.25);
   ballProto = BABYLON.MeshBuilder.CreateSphere("ball", { diameter: 0.14, segments: 8 }, scene);
-  ballProto.material = ballMat; ballProto.isPickable = false; ballProto.setEnabled(false);
+  ballProto.isPickable = false; ballProto.setEnabled(false);
   splatTex = canvasTexture("klecks", [256, 256], (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#fff";
     ctx.beginPath();
@@ -1203,19 +1217,18 @@ function makePaint() {
       ctx.beginPath(); ctx.arc(w / 2 + Math.cos(a) * d, h / 2 + Math.sin(a) * d, r, 0, 7); ctx.fill();
     }
   }, { alpha: true, clamp: true });
-  splatMat = mat("klecks", ballColor, { tex: splatTex });
-  splatMat.useAlphaFromDiffuseTexture = true;
-  splatMat.emissiveColor = ballColor.scale(0.35);
-  splatMat.zOffset = -4;
-  splatMat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST;
-  splatMat.alphaCutOff = 0.5;
+}
+// drop = Farbspritzer: nur fürs Auge, hinterlässt nichts
+function addBall(pos, vel, color, mine, drop = false) {
+  const m = ballProto.clone("ball"); m.material = paintOf(color).ball; m.setEnabled(true);
+  m.position.copyFrom(pos);
+  balls.push({ m, vel, color, mine, drop, life: drop ? 0.9 : 4 });
 }
 function shoot() {
   const dir = lookDir(player.yaw, player.pitch);
-  const m = ballProto.clone("ball"); m.setEnabled(true);
-  const start = camera.position.add(dir.scale(0.4));
-  m.position.copyFrom(start);
-  balls.push({ m, vel: dir.scale(32).add(player.vel.scale(0.5)), life: 4 });
+  const start = camera.position.add(dir.scale(0.4)), vel = dir.scale(32).add(player.vel.scale(0.5));
+  addBall(start, vel, ballColor.toHexString(), true);
+  if (net) net.send({ k: "b", o: [r2(start.x), r2(start.y), r2(start.z)], v: [r2(vel.x), r2(vel.y), r2(vel.z)] });
 }
 const paintable = (mesh) => mesh.isPickable && mesh.isEnabled() && mesh.metadata && mesh.metadata.paint;
 function updateBalls(dt) {
@@ -1223,17 +1236,27 @@ function updateBalls(dt) {
     const b = balls[i];
     b.vel.y -= 9.81 * dt;
     const step = b.vel.scale(dt), len = step.length();
-    const ray = new BABYLON.Ray(b.m.position, step.scale(1 / len), len);
-    const hit = scene.pickWithRay(ray, paintable, false);
     b.life -= dt;
-    if (hit && hit.hit) {
-      splat(hit, step.scale(1 / len));
+    if (b.drop) {
+      if (b.life <= 0) { b.m.dispose(); balls.splice(i, 1); } else b.m.position.addInPlace(step);
+      continue;
+    }
+    if (!(len > 0)) continue;
+    const dir = step.scale(1 / len);
+    const hit = scene.pickWithRay(new BABYLON.Ray(b.m.position, dir, len), paintable, false);
+    // Figuren zählen nur, wenn keine Wand davor ist
+    const fig = net ? ballHitsMate(b, dir, len) : null;
+    if (fig && fig.t < (hit && hit.hit ? hit.distance : Infinity)) {
+      b.m.dispose(); balls.splice(i, 1);
+      if (b.mine) claimHit(fig.id);
+    } else if (hit && hit.hit) {
+      splat(hit, dir, paintOf(b.color).splat);
       b.m.dispose(); balls.splice(i, 1);
     } else if (b.life <= 0) { b.m.dispose(); balls.splice(i, 1); }
     else b.m.position.addInPlace(step);
   }
 }
-function splat(hit, dir) {
+function splat(hit, dir, splatMat) {
   let n = hit.getNormal(true, true) || dir.scale(-1);
   if (BABYLON.Vector3.Dot(n, dir) > 0) n = n.scale(-1);
   const size = randRange(0.7, 1.0);
@@ -1252,6 +1275,260 @@ function splat(hit, dir) {
   if (splats.length > 300) splats.shift().dispose();
 }
 
+// ---------------------------------------------------------------- Mitspieler (Kugeln), Treffer und Punkte
+// Läuft über die offene Verbindung aus der Lobby (window.IDESA). Nachrichten:
+//   p = Position, b = Farbball geworfen, h = Treffer gemeldet (vom Werfer), s = Punktestand (nur vom Gastgeber)
+// Der Werfer entscheidet, ob er getroffen hat (er sieht den Ball), der Gastgeber zählt.
+const MP = {
+  points: 1,        // Punkte pro Treffer
+  protect: 2500,    // ms Schutz nach einem Treffer
+  sendEvery: 66,    // ms zwischen zwei Positionsmeldungen
+  gone: 10000,      // ms ohne Meldung, dann wird jemand ausgeblendet (Verbindung weg)
+  delay: 130,       // ms, um die Mitspieler verzögert (dafür ruckelfrei) gezeigt werden
+  startR: [6, 25],  // m um den Startpunkt: erster Start
+  backR: [25, 70],  // m um den Startpunkt: Wiedereinstieg nach einem Treffer
+};
+// Die Figur: zwei Kugeln, [Höhe der Mitte, Radius]
+const BODY = [0.62, 0.55], HEAD = [1.45, 0.34], BALL_R = 0.07;
+const net = window.IDESA && (window.IDESA.role === "host" || window.IDESA.role === "guest") ? window.IDESA : null;
+const mates = new Map();                 // id → Mitspieler im Bild
+const scores = new Map(), safeUntil = new Map();
+let respawnNo = 0;
+const isNum = (v, max) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= max;
+const isVec = (a, max) => Array.isArray(a) && a.length === 3 && a.every((v) => isNum(v, max));
+const r2 = (v) => Math.round(v * 100) / 100;
+const personOf = (id) => net.players.find((p) => p.id === id);
+
+// Freie Stelle auf einer Straße der Mitte, nach einem Treffer möglichst weit weg von den anderen
+function randomSpawn([rMin, rMax]) {
+  const free = coreRoadPts.filter(([x, z]) => {
+    const d = Math.hypot(x - SPAWN.x, z - SPAWN.z);
+    return d >= rMin && d <= rMax && !underHouse(x, z, 0.6) && !hashNear(trunkHash, x, z).some((t) => Math.hypot(t[0] - x, t[1] - z) < t[2] + 0.5);
+  });
+  let best = null, bestD = -1;
+  for (let i = 0; i < 12 && free.length; i++) {
+    const p = free[Math.floor(Math.random() * free.length)];   // nicht rand(): das liefert bei allen dieselbe Folge
+    let d = 40;
+    for (const [, m] of mates) if (m.snaps.length) d = Math.min(d, Math.hypot(m.pos.x - p[0], m.pos.z - p[1]));
+    if (d > bestD) { bestD = d; best = p; }
+  }
+  return best ? { x: best[0], z: best[1] } : SPAWN;
+}
+function placeAt(range) {
+  const s = randomSpawn(range);
+  player.pos.set(s.x, ground(s.x, s.z), s.z);
+  player.vel.set(0, 0, 0);
+  player.yaw = s === SPAWN ? BABYLON.Tools.ToRadians(SPAWN.yaw) : Math.atan2(SPAWN.x - s.x, -(SPAWN.z - s.z));   // Blick zur Dorfmitte
+  player.pitch = 0;
+  player.body.position.copyFrom(player.pos);
+  respawnNo++;
+}
+
+function makeMate(p) {
+  const root = new BABYLON.TransformNode("mitspieler" + p.id, scene);
+  const color = BABYLON.Color3.FromHexString(p.color);
+  const skin = mat("mitspieler", color, { cull: true, spec: col3(0.35, 0.35, 0.35) });
+  skin.emissiveColor = color.scale(0.22);
+  const eyeMat = mat("auge", col3(0.05, 0.05, 0.07), { cull: true, spec: col3(0.8, 0.8, 0.8) });
+  const ball = (name, r, parent, x, y, z, m) => {
+    const s = BABYLON.MeshBuilder.CreateSphere(name, { diameter: r * 2, segments: 16 }, scene);
+    s.parent = parent; s.position.set(x, y, z); s.material = m; s.isPickable = false;
+    return s;
+  };
+  const head = new BABYLON.TransformNode("kopf", scene);
+  head.parent = root; head.position.y = HEAD[0];
+  const meshes = [ball("koerper", BODY[1], root, 0, BODY[0], 0, skin), ball("kopf", HEAD[1], head, 0, 0, 0, skin)];
+  meshes.forEach((m) => receiveAndCast(m));
+  // Augen zeigen, wohin jemand schaut (vorn = −z)
+  for (const x of [-0.13, 0.13]) meshes.push(ball("auge", 0.07, head, x, 0.06, -0.3, eyeMat));
+  const tagTex = new BABYLON.DynamicTexture("name", { width: 512, height: 96 }, scene, true);
+  tagTex.hasAlpha = true;
+  const tagMat = mat("name", col3(0, 0, 0), { tex: tagTex });
+  tagMat.useAlphaFromDiffuseTexture = true; tagMat.disableLighting = true; tagMat.emissiveTexture = tagTex; tagMat.emissiveColor = col3(1, 1, 1);
+  tagMat.fogEnabled = false;
+  const tag = BABYLON.MeshBuilder.CreatePlane("name", { width: 1.9, height: 0.356, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene);
+  tag.parent = root; tag.position.y = 2.1; tag.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; tag.material = tagMat; tag.isPickable = false;
+  root.setEnabled(false);
+  return { id: p.id, name: "", color: p.color, root, head, meshes, tag, tagTex, mats: [skin, eyeMat, tagMat], snaps: [], pos: V3(0, 0, 0), spawn: -1, hidden: false, safe: 0 };
+}
+function nameTag(m, name) {
+  m.name = name;
+  const ctx = m.tagTex.getContext();
+  ctx.clearRect(0, 0, 512, 96);
+  ctx.font = "600 52px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.lineWidth = 10; ctx.lineJoin = "round"; ctx.strokeStyle = "#14161f"; ctx.strokeText(name, 256, 50, 490);
+  ctx.fillStyle = "#fff"; ctx.fillText(name, 256, 50, 490);
+  m.tagTex.update(true);
+}
+function dropMate(m) {
+  m.meshes.slice(0, 2).forEach((s) => shadowGen.removeShadowCaster(s));
+  m.tagTex.dispose(); m.mats.forEach((x) => x.dispose()); m.root.dispose();
+  mates.delete(m.id);
+}
+function mate(id) {
+  let m = mates.get(id);
+  if (m || id === net.id) return m;
+  const p = personOf(id);
+  if (!p) return null;
+  m = makeMate(p); nameTag(m, p.name); mates.set(id, m);
+  if (net.role === "host") sendScores();   // wer später dazukommt, bekommt den Stand
+  board();
+  return m;
+}
+
+function onNet(from, d) {
+  if (!d || typeof d !== "object" || from === net.id) return;
+  if (d.k === "p") {
+    if (!isVec(d.p, 1e5) || !isNum(d.y, 1e4) || !isNum(d.h, 2) || !Number.isInteger(d.r)) return;
+    const m = mate(from);
+    if (!m) return;
+    if (d.r !== m.spawn) { m.snaps.length = 0; m.spawn = d.r; m.hidden = false; }   // neu eingestiegen: hinsetzen statt gleiten
+    m.snaps.push({ t: performance.now(), p: d.p, y: d.y, h: d.h });
+    if (m.snaps.length > 20) m.snaps.shift();
+  } else if (d.k === "b") {
+    const m = mate(from);
+    if (!m || !isVec(d.o, 1e5) || !isVec(d.v, 200) || balls.length > 200) return;
+    addBall(V3(...d.o), V3(...d.v), m.color, false);
+  } else if (d.k === "h") { if (net.role === "host") countHit(from, d.to); }
+  else if (d.k === "s" && from === 0) {
+    if (!Array.isArray(d.s)) return;
+    scores.clear();
+    for (const e of d.s) if (Array.isArray(e) && Number.isInteger(e[0]) && isNum(e[1], 1e9)) scores.set(e[0], e[1]);
+    if (Array.isArray(d.hit)) showHit(d.hit[0], d.hit[1]);
+    board();
+  }
+}
+const sendScores = (hit) => net.send({ k: "s", s: [...scores], hit });
+// Nur beim Gastgeber: Treffer zählen und allen melden
+function countHit(by, to) {
+  const now = performance.now();
+  if (by === to || !personOf(by) || !personOf(to) || (safeUntil.get(to) || 0) > now) return;
+  safeUntil.set(to, now + MP.protect);
+  scores.set(by, (scores.get(by) || 0) + MP.points);
+  sendScores([by, to]);
+  showHit(by, to);
+  board();
+}
+function showHit(by, to) {
+  const a = personOf(by), b = personOf(to);
+  if (!a || !b) return;
+  feed(a, b);
+  const m = mates.get(to);
+  if (m) {
+    burst(m.pos, a.color);
+    m.hidden = true; m.safe = performance.now() + MP.protect;   // taucht mit der nächsten Position wieder auf
+  }
+  if (to === net.id) {
+    placeAt(MP.backR);
+    sendPos();
+    flash(a);
+  }
+}
+// Farbspritzer, wo jemand getroffen wurde
+function burst(pos, color) {
+  for (let i = 0; i < 14; i++) {
+    const a = Math.random() * 6.28, s = 1.5 + Math.random() * 3;
+    addBall(pos.add(V3(0, 1, 0)), V3(Math.cos(a) * s, 1 + Math.random() * 4, Math.sin(a) * s), color, false, true);
+  }
+}
+function sendPos() {
+  const p = player.pos;
+  net.send({ k: "p", p: [r2(p.x), r2(p.y), r2(p.z)], y: r2(player.yaw), h: r2(player.pitch), r: respawnNo });
+}
+
+function updateMates() {
+  const now = performance.now(), t = now - MP.delay;
+  for (const [, m] of mates) {
+    const s = m.snaps;
+    if (!s.length) { m.root.setEnabled(false); continue; }
+    if (now - s[s.length - 1].t > MP.gone) { s.length = 0; m.root.setEnabled(false); continue; }
+    while (s.length > 2 && s[1].t <= t) s.shift();
+    const a = s[0], b = s[1] || a;
+    const u = b === a ? 1 : Math.min(Math.max((t - a.t) / (b.t - a.t || 1), 0), 1);
+    const mix = (x, y) => x + (y - x) * u;
+    m.pos.set(mix(a.p[0], b.p[0]), mix(a.p[1], b.p[1]), mix(a.p[2], b.p[2]));
+    m.root.position.copyFrom(m.pos);
+    m.root.rotation.y = -mix(a.y, b.y);
+    m.head.rotation.x = mix(a.h, b.h);
+    // nach einem Treffer kurz blinken = geschützt
+    m.root.setEnabled(!m.hidden && (now > m.safe || Math.floor(now / 120) % 2 === 0));
+  }
+}
+// Erster Treffer der Strecke p + dir·[0, len] mit einer der beiden Kugeln, sonst Infinity
+function hitFigure(p, dir, len, feet) {
+  let best = Infinity;
+  for (const [h, r] of [BODY, HEAD]) {
+    const ox = p.x - feet.x, oy = p.y - feet.y - h, oz = p.z - feet.z, R = r + BALL_R;
+    const b = ox * dir.x + oy * dir.y + oz * dir.z, c = ox * ox + oy * oy + oz * oz - R * R;
+    if (c <= 0) return 0;
+    const q = b * b - c;
+    if (q < 0) continue;
+    const t = -b - Math.sqrt(q);
+    if (t >= 0 && t <= len) best = Math.min(best, t);
+  }
+  return best;
+}
+// Wen trifft der Ball auf diesem Stück? Fremde Bälle verschwinden nur, gezählt wird beim Werfer.
+function ballHitsMate(b, dir, len) {
+  let best = { t: Infinity, id: -1 };
+  for (const [id, m] of mates) {
+    if (m.hidden || !m.snaps.length || (!b.mine && m.color === b.color)) continue;
+    const t = hitFigure(b.m.position, dir, len, m.pos);
+    if (t < best.t) best = { t, id };
+  }
+  if (!b.mine) { const t = hitFigure(b.m.position, dir, len, player.pos); if (t < best.t) best = { t, id: net.id }; }
+  return best;
+}
+function claimHit(id) {
+  if (mates.get(id).safe > performance.now()) return;
+  if (net.role === "host") countHit(net.id, id); else net.send({ k: "h", to: id });
+}
+
+// Anzeige: Punkteliste, Meldungen, eigener Treffer
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function board() {
+  const box = document.getElementById("score");
+  box.replaceChildren(...net.players.map((p) => ({ ...p, n: scores.get(p.id) || 0 })).sort((a, b) => b.n - a.n || a.id - b.id).map((p) => {
+    const li = el("li", p.id === net.id ? "me" : ""), dot = el("span", "dot"), m = mates.get(p.id);
+    dot.style.background = p.color;
+    const far = p.id === net.id ? "du" : m && m.snaps.length ? Math.round(BABYLON.Vector3.Distance(m.pos, player.pos)) + " m" : "lädt …";
+    li.append(dot, el("span", "nm", p.name), el("span", "far", far), el("b", "", String(p.n)));
+    return li;
+  }));
+  box.classList.remove("hidden");
+}
+function feed(a, b) {
+  const box = document.getElementById("feed"), li = el("li"), an = el("b", "", a.name), bn = el("b", "", b.name);
+  an.style.color = a.color; bn.style.color = b.color;
+  li.append(an, " trifft ", bn);
+  box.append(li);
+  while (box.children.length > 5) box.firstChild.remove();
+  setTimeout(() => li.remove(), 5000);
+}
+function flash(by) {
+  const f = document.getElementById("hitflash");
+  f.textContent = "Getroffen von " + by.name;
+  f.style.background = by.color + "aa";
+  f.classList.add("on");
+  clearTimeout(flash.t);
+  flash.t = setTimeout(() => f.classList.remove("on"), 900);
+}
+function setupNet() {
+  if (!net) return;
+  placeAt(MP.startR);
+  net.onMessage = onNet;
+  // Zeitgeber statt Bildtakt: läuft (langsamer) weiter, wenn der Tab im Hintergrund ist
+  setInterval(sendPos, MP.sendEvery);
+  setInterval(() => {
+    const list = net.players;
+    for (const [id, m] of [...mates]) {
+      const p = list.find((q) => q.id === id);
+      if (!p) { dropMate(m); scores.delete(id); safeUntil.delete(id); } else if (p.name !== m.name) nameTag(m, p.name);
+    }
+    board();
+  }, 500);
+}
+
 // ---------------------------------------------------------------- Eingabe
 function setupInput() {
   const hint = document.getElementById("hint");
@@ -1259,7 +1536,7 @@ function setupInput() {
     keys[e.code] = true;
     if (e.code === "KeyK") comicOn = !comicOn;
     if (e.code === "KeyF" && canFly()) { player.fly = !player.fly; player.vel.y = 0; }
-    if (e.code === "KeyR") respawn();
+    if (e.code === "KeyR") { if (net) placeAt(MP.startR); else respawn(); }
     if (e.code === "Space") e.preventDefault();
   });
   window.addEventListener("keyup", (e) => { keys[e.code] = false; });
@@ -1307,6 +1584,7 @@ async function main() {
   makePost(camera);
   setupInput();
   if (SHOT) setupShot();
+  setupNet();
   const focus = () => (SHOT ? camera.position : player.pos);
   // alles in der Nähe vor dem Start bauen
   let t0 = performance.now(), n = 0;
@@ -1324,6 +1602,7 @@ async function main() {
       camera.position.set(player.pos.x, player.pos.y + EYE, player.pos.z);
       camera.setTarget(camera.position.add(lookDir(player.yaw, player.pitch)));
     }
+    updateMates();
     updateBalls(dt);
     const f = focus();
     worldJob(f.x, f.z);
@@ -1342,7 +1621,7 @@ async function main() {
   if (!SHOT) document.getElementById("hint").style.display = "flex";
   engine.runRenderLoop(() => scene.render());
   window.addEventListener("resize", () => engine.resize());
-  window.IDESA_BABYLON = { scene, engine, player, shoot, respawn, tiles, step: updatePlayer };
+  window.IDESA_BABYLON = { scene, engine, player, shoot, respawn, tiles, step: updatePlayer, mates, scores, balls };
 }
 
 // Standbilder für Tests: [x, z, Höhe über Gelände, Blick von Nord im Uhrzeigersinn, Neigung]
