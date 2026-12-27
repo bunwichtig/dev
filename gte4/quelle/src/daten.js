@@ -47,11 +47,11 @@ export const BAU = {
   schenke: { n: 'Schenke', b: 12, t: 9, k: { holz: 10, bretter: 14, stein: 8 }, w: 90, pl: 1, rang: 2, r: 80, kat: 'gemein', was: 'Bier aus Korn hebt die Stimmung.', wie: 'Verbraucht je Tag 1 Korn auf 10 Einwohner. Steht sie leer, bringt sie nichts.' },
   handel: { n: 'Handelsplatz', b: 12, t: 10, k: { holz: 14, bretter: 6 }, w: 50, rang: 1, kat: 'gemein', was: 'Kauft und verkauft alle drei Tage.', wie: 'Ihr legt für jede Ware fest: „verkaufen über“ oder „kaufen unter“ einer Menge. Der Händler kommt alle drei Tage und schafft 40 Waren.' },
   turm: { n: 'Wachturm', b: 5, t: 5, k: { holz: 14 }, w: 50, pl: 1, r: 100, rang: 1, kat: 'gemein', was: 'Hält Wölfe fern, sieht das Wetter kommen.', wie: 'Besetzt vertreibt er Wölfe im Umkreis. Außerdem seht ihr das Wetter für drei Tage statt für einen.' },
-  bruecke: { n: 'Holzbrücke', b: 5, t: 30, k: { holz: 14, bretter: 4 }, w: 60, kat: 'wege', fluss: 1, was: 'Macht das andere Ufer erreichbar.', wie: 'Quer über den Fluss legen. Drüben liegen frischer Wald und weitere Vorkommen.' },
-  pflaster: { n: 'Steinweg', b: 3, t: 12, k: { stein: 3 }, w: 12, kat: 'wege', weg: 1, was: 'Fester Weg, auch bei Regen.', wie: 'Doppelt so schnell wie Wiese und nie matschig. Lohnt sich da, wo eure Leute schon einen Trampelpfad getreten haben.' },
+  bruecke: { n: 'Holzbrücke', b: 5, t: 30, k: { holz: 14, bretter: 4 }, w: 60, kat: 'lager', fluss: 1, was: 'Macht das andere Ufer erreichbar.', wie: 'Quer über den Fluss legen. Drüben liegen frischer Wald und weitere Vorkommen.' },
+  pflaster: { nie: 1, n: 'Steinweg', b: 3, t: 12, k: { stein: 3 }, w: 12, kat: 'lager', weg: 1, was: 'Fester Weg, auch bei Regen.', wie: 'Doppelt so schnell wie Wiese und nie matschig. Lohnt sich da, wo eure Leute schon einen Trampelpfad getreten haben.' },
   kloster: { n: 'Kloster', b: 34, t: 28, k: { holz: 60, bretter: 120, stein: 200, werkzeug: 10 }, w: 1100, rang: 3, r: 200, kat: 'gemein', was: 'Das große gemeinsame Werk.', wie: 'Verschlingt über Jahre Material und Hände. Steht es, ist euer Dorf ein Marktflecken. Danach geht es frei weiter.' }
 };
-export const KAT = { wohnen: 'Wohnen', essen: 'Nahrung', wald: 'Holz', grund: 'Handwerk', gemein: 'Gemeinschaft', lager: 'Lager', wege: 'Wege' };
+export const KAT = { wohnen: 'Wohnen', essen: 'Nahrung', wald: 'Holz', grund: 'Handwerk', gemein: 'Gemeinschaft', lager: 'Lager, Brücke' };
 
 export const HINTERHOF = {
   beet: { n: 'Gemüsebeet', k: { holz: 2 }, t: 'Frühling bis Herbst 1 Gemüse am Tag.' },
@@ -81,7 +81,7 @@ export const STUFE = {
 
 export const WETTER = {
   klar: { n: 'klar', t: 'Keine Besonderheit.' }, regen: { n: 'Regen', t: 'Felder wachsen gut, Pfade werden matschig.' },
-  sturm: { n: 'Sturm', t: 'Mühlen laufen doppelt, Dächer können Schaden nehmen.' }, schnee: { n: 'Schnee', t: 'Alle laufen langsamer, außer auf Steinwegen.' },
+  sturm: { n: 'Sturm', t: 'Mühlen laufen doppelt, Dächer können Schaden nehmen.' }, schnee: { n: 'Schnee', t: 'Alle laufen langsamer, außer auf festen Wegen.' },
   duerre: { n: 'Dürre', t: 'Felder wachsen kaum, Brandgefahr.' }, nebel: { n: 'Nebel', t: 'Still und feucht. Keine Folgen.' }
 };
 
