@@ -1,11 +1,11 @@
 // Alle Texte und Werte. Raten gelten je Minute auf Stufe 1.
 export const N = 12;
 export const EP = [
-  { name: 'Urzeit', kurz: 'Wild und riesige Wälder', f: '#6fae63', w: '#38594d' },
-  { name: 'Steinzeit', kurz: 'Feuerstein', f: '#d3a65a', w: '#80572a' },
-  { name: 'Antike', kurz: 'Marmor und Glas', f: '#ece2c6', w: '#a08e6b' },
-  { name: 'Mittelalter', kurz: 'Felder, Burgen, Gelehrte', f: '#a9cc58', w: '#69722f' },
-  { name: 'Industrie', kurz: 'Maschinen und Forschung', f: '#a79db4', w: '#514a5e' },
+  { name: 'Urzeit', kurz: 'Wild und riesige Wälder', f: '#6d9a82', w: '#38594d' },
+  { name: 'Steinzeit', kurz: 'Feuerstein', f: '#cf9f55', w: '#80572a' },
+  { name: 'Antike', kurz: 'Marmor und Glas', f: '#ebe0c4', w: '#a08e6b' },
+  { name: 'Mittelalter', kurz: 'Felder, Burgen, Gelehrte', f: '#b3bd66', w: '#69722f' },
+  { name: 'Industrie', kurz: 'Maschinen und Forschung', f: '#9a90a3', w: '#514a5e' },
 ];
 export const GUT = {
   nahrung: 'Nahrung', holz: 'Holz', stein: 'Stein', flint: 'Feuerstein', glas: 'Glas', wissen: 'Wissen', zeit: 'Zeitkraft',
@@ -48,16 +48,16 @@ export const MODI = {
 };
 export const DOERFER = ['Altmoor', 'Steinfurt', 'Hohenrad', 'Kaltquell', 'Eschweil', 'Torburg', 'Rauhnau', 'Glimmen'];
 export const AUFGABEN = [
-  { t: 'Baue einen Holzfäller auf ein Feld der Urzeit.', b: 'holz', p: S => S.f.some(f => f.b?.t === 'holz' && f.b.l > 0), g: { holz: 40 } },
-  { t: 'Baue ein Jagdlager in der Urzeit, sonst wird die Nahrung knapp.', b: 'jagd', p: S => S.f.some(f => f.b?.t === 'jagd' && f.b.l > 0), g: { nahrung: 40, holz: 20 } },
-  { t: 'Verschiebe ein Feld in der Zeit: Tippe es an und wähle links eine andere Epoche.', p: S => S.z.geschoben > 0, g: { zeit: 8 } },
-  { t: 'Marmorbruch in der Antike: Ohne Stein geht nichts Größeres.', b: 'bruch', p: S => S.f.some(f => f.b?.t === 'bruch' && f.b.l > 0), g: { stein: 50 } },
-  { t: 'Die Kette beginnt: Feuersteingrube in der Steinzeit.', b: 'grube', p: S => S.f.some(f => f.b?.t === 'grube' && f.b.l > 0), g: { flint: 15, holz: 30 } },
-  { t: 'Baue Häuser, damit genug Leute arbeiten.', b: 'haus', p: S => S.f.some(f => f.b?.t === 'haus' && f.b.l > 0), g: { holz: 60 } },
-  { t: 'Zweites Glied: Werkstatt in der Antike.', b: 'werk', p: S => S.f.some(f => f.b?.t === 'werk' && f.b.l > 0), g: { glas: 8, stein: 40 } },
-  { t: 'Drittes Glied: Labor im Mittelalter.', b: 'labor', p: S => S.f.some(f => f.b?.t === 'labor' && f.b.l > 0), g: { wissen: 6, stein: 60, holz: 60 } },
-  { t: 'Letztes Glied: Zeitwerk in der Industrie.', b: 'zeitwerk', p: S => S.f.some(f => f.b?.t === 'zeitwerk' && f.b.l > 0), g: { zeit: 25 } },
-  { t: 'Baue eine Burg im Mittelalter, nah am Dorfkern.', b: 'burg', p: S => S.f.some(f => f.b?.t === 'burg' && f.b.l > 0), g: { stein: 80 } },
+  { t: 'Baue einen Holzfäller auf ein Feld der Urzeit.', p: S => S.f.some(f => f.b?.t === 'holz' && f.b.l > 0), g: { holz: 40 } },
+  { t: 'Baue ein Jagdlager in der Urzeit, sonst wird die Nahrung knapp.', p: S => S.f.some(f => f.b?.t === 'jagd' && f.b.l > 0), g: { nahrung: 40, holz: 20 } },
+  { t: 'Verschiebe ein Feld in eine andere Epoche. Tippe es an und wähle links eine Schicht.', p: S => S.z.geschoben > 0, g: { zeit: 8 } },
+  { t: 'Marmorbruch in der Antike: Ohne Stein geht nichts Größeres.', p: S => S.f.some(f => f.b?.t === 'bruch' && f.b.l > 0), g: { stein: 50 } },
+  { t: 'Die Kette beginnt: Feuersteingrube in der Steinzeit.', p: S => S.f.some(f => f.b?.t === 'grube' && f.b.l > 0), g: { flint: 15, holz: 30 } },
+  { t: 'Baue Häuser, damit genug Leute arbeiten.', p: S => S.f.some(f => f.b?.t === 'haus' && f.b.l > 0), g: { holz: 60 } },
+  { t: 'Zweites Glied: Werkstatt in der Antike.', p: S => S.f.some(f => f.b?.t === 'werk' && f.b.l > 0), g: { glas: 8, stein: 40 } },
+  { t: 'Drittes Glied: Labor im Mittelalter.', p: S => S.f.some(f => f.b?.t === 'labor' && f.b.l > 0), g: { wissen: 6, stein: 60, holz: 60 } },
+  { t: 'Letztes Glied: Zeitwerk in der Industrie.', p: S => S.f.some(f => f.b?.t === 'zeitwerk' && f.b.l > 0), g: { zeit: 25 } },
+  { t: 'Baue eine Burg im Mittelalter, nah am Dorfkern.', p: S => S.f.some(f => f.b?.t === 'burg' && f.b.l > 0), g: { stein: 80 } },
   { t: 'Baue den Dorfkern auf Stufe 3 aus. Er begrenzt die Stufen aller Gebäude.', p: S => S.f[S.kern].b.l >= 3, g: { zeit: 25 } },
   { nur: 'eroberung', t: 'Baue eine Kaserne und bilde fünf Truppen aus.', p: S => S.truppen.reduce((a, b) => a + b, 0) >= 5, g: { nahrung: 120 } },
   { nur: 'eroberung', t: 'Öffne die Region und gewinne einen Angriff.', p: S => S.z.siege > 0, g: { zeit: 30 } },

@@ -34,13 +34,13 @@ window.PROJEKTE = [
     name: "Aufbauspiel: Zeitschichten",
     text: "Du formst nicht die Höhe des Landes, sondern seine Zeit. Allein gegen die Flut oder gegen acht Nachbardörfer.",
     bild: "bilder/gx1.jpg",
-    alt: "Dorf mit Tempel, Burg und Bauernhöfen auf Geländestufen, daneben Urwald mit Mammuts"
+    alt: "Gezeichnete Karte mit einem Dorf auf Stufen aus Urzeit, Steinzeit, Antike, Mittelalter und Industrie"
   },
   {
     kennung: "GTE4",
     name: "Aufbau-Survival: Talgrund",
-    text: "Ein mittelalterliches Dorf am Fluss, allein oder gemeinsam. Die Mechaniken sind als Mockup spielbar, die 3D-Welt folgt.",
+    text: "Baut in 3D ein mittelalterliches Dorf am Fluss auf, allein oder gemeinsam im selben Tal.",
     bild: "bilder/gte4.jpg",
-    alt: "Draufsicht auf ein Dorf mit Strohdächern, Windmühle, Äckern und herbstlichem Wald"
+    alt: "Dorf mit Reetdächern und Steinkapelle, dahinter reife Kornfelder und herbstliche Bäume"
   }
 ];

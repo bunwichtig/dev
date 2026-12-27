@@ -61,7 +61,7 @@ export function neu(seed = 1, stufe = 'normal') {
   Object.assign(S.res, { holz: 40 * f | 0, scheite: 24 * f | 0, beeren: 30 * f | 0, brot: 90 * f | 0, gemuese: 30 * f | 0, stein: 12 * f | 0, werkzeug: 4 * f | 0, kraeuter: 4 });
   for (const [e, k] of [[2, 1], [2, 2], [2, 0], [2, 0]]) familie(G, e, k, W.start.x, W.start.z);
   for (let i = 0; i < 4; i++) S.vor.push(wuerfelWetter(G, i));
-  tagesWetter(G); S.wetter = 'klar'; S.fakt = faktoren(G);
+  tagesWetter(G); S.wetter = 'klar'; S.t = 14; // halb acht, die Sonne steht schon S.fakt = faktoren(G);
   melde(G, S.leute.length + ' Leute, ein Lager am Fluss. Es ist Frühling.', 'gut');
   return G;
 }
@@ -281,13 +281,13 @@ function plane(G, a) {
   const S = G.S; a.zg = 0; if (a.zi) { if (G.res.get(a.zi) === a.id) G.res.delete(a.zi); a.zi = ''; }
   if (a.tr) { a.tt = 'trägt ins Lager'; return bringen(S, a.x, a.z); }
   const h = geb(S, a.h);
-  if (nacht(S) || a.k > 0) { a.tt = a.k > 0 ? 'liegt krank' : 'schläft'; const p = h ? tuer(h) : { x: heim(S).x + (a.id % 5 - 2) * 2.6, z: heim(S).z + (a.id % 3 - 1) * 3 }; if (abst(a.x, a.z, p.x, p.z) < 3) return [['ruh', 6, h ? h.id : 0]]; return [geh(p), ['ruh', 6, h ? h.id : 0]]; }
+  if (nacht(S) || a.k > 0) { a.tt = a.k > 0 ? 'liegt krank' : 'schläft'; const p = h ? tuer(h) : { x: heim(S).x + (a.id % 5 - 2) * 2.6, z: heim(S).z + (a.id % 3 - 1) * 3 }; if (abst(a.x, a.z, p.x, p.z) < 3) return [['ruh', 6, h ? h.id : heim(S).id]]; return [geh(p), ['ruh', 6, h ? h.id : heim(S).id]]; }
   if (!erw(a)) { a.tt = 'spielt'; const m = h || heim(S); return [geh(punkt(m, (G.z() - .5) * 22, m.t / 2 + 2 + G.z() * 9)), ['ruh', 4 + G.z() * 8]]; }
   if (S.feldruf >= tag(S)) { const p = feldarbeit(G, a, a.x, a.z, 400); if (Array.isArray(p)) { a.tt = 'hilft auf dem Feld'; return p; } }
   const g = a.j && geb(S, a.j);
   if (g) { const B = BAU[g.typ], p = B.rez ? handwerk(G, a, g) : PLAN[g.typ](G, a, g); if (Array.isArray(p)) { g.grund = ''; g.lief = S.t; if (!a.zg) a.zg = g.id; a.tt = B.n; return p; } if (S.t - (g.lief ?? -99) > 12) g.grund = p; }
   const b = bauarbeit(G, a); if (b) { a.tt = 'hilft am Bau'; return b; }
-  a.tt = 'hat nichts zu tun'; const l = heim(S); return [geh({ x: l.x + (G.z() - .5) * 18, z: l.z + (G.z() - .5) * 14 }), ['ruh', 5]];
+  a.tt = 'hat nichts zu tun'; { const w = G.z() * 6.283; if (G.z() < .4 || !h) { const l = heim(S), r = G.z() < .5 ? 2.7 : 9.5; return [geh({ x: l.x + Math.cos(w) * r, z: l.z + Math.sin(w) * r * .9 }), ['ruh', 7]]; } return [geh(punkt(h, (G.z() - .5) * h.b, h.t / 2 + 2 + G.z() * 2)), ['ruh', 9]]; }
 }
 export function tatkraft(G, a, g) { // Arbeitstempo eines Menschen, alle Einflüsse an einer Stelle
   const S = G.S, B = g && BAU[g.typ]; let f = .7 + S.stimmung * .005; if (S.res.werkzeug >= 1) f *= 1.25; if (g) { f *= bannerF(banner(S, g)); if (g.f < 1 && hatAmt(S, 'bau')) f *= 1.3; f *= 1 + .12 * sterne(a, g.f < 1 ? 'bau' : g.typ === 'acker' ? 'hof' : g.typ); if (B.feld && hatAmt(S, 'feld')) f *= 1.25; if (['sammler', 'jaeger', 'fischer'].includes(g.typ) && hatAmt(S, 'wald')) f *= 1.25; if (g.typ === 'muehle') f *= windkraft(G, g) * (S.wetter === 'sturm' ? 2 : 1); }

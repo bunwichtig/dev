@@ -1,3 +1,6 @@
 import fs from 'fs'; import { buildSync } from 'esbuild';
 const baue = (ein, seite, aus) => { const js = buildSync({ entryPoints: [ein], bundle: true, minify: true, format: 'esm', target: 'es2022', write: false }).outputFiles[0].text; fs.writeFileSync(aus, fs.readFileSync(seite, 'utf8').replace('/*JS*/', () => js.replace(/<\/script/g, '<\\/script'))); console.log(aus, fs.statSync(aus).size >> 10, 'KB'); };
-baue('src/mockup/main.js', 'src/mockup/seite.html', '../mockup/index.html');
+if (process.argv[2] === 'probe') { fs.mkdirSync('/tmp/probe', { recursive: true }); fs.writeFileSync('/tmp/probe/seite.html', '<!doctype html><body style="margin:0;background:#000"><canvas id=a style="position:fixed;inset:0;width:100%;height:100%"></canvas><canvas id=b style="position:fixed;inset:0;width:100%;height:100%"></canvas><script type=module>/*JS*/</script>'); baue('src/probe/main.js', '/tmp/probe/seite.html', '../probe.html'); process.exit(); }
+const css = p => fs.readFileSync('src/ui/stil.css', 'utf8').replaceAll('SCHRIFT', p), seite = (p, t) => { const n = '/tmp/gte4-' + t.length + '.html'; fs.writeFileSync(n, fs.readFileSync('src/ui/seite.html', 'utf8').replace('TITEL', t).replace('/*CSS*/', () => css(p))); return n; };
+baue('src/mockup/start.js', seite('../schrift', 'Talgrund · Mockup'), '../mockup/index.html');
+baue('src/spiel.js', seite('schrift', 'Talgrund'), '../index.html');

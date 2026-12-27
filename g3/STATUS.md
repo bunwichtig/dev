@@ -1,7 +1,7 @@
 # G3 – Fester Boden (Übergabe, enthält Lösungen)
 
 Aufbau-Survival im Browser, `g3/index.html`, statisch, eine Datei. Wünsche von D in `AUFBAU.md`.
-Stand 27.12.2026: alle fünf Welten mit je drei Varianten spielbar.
+Stand 25.12.2026: alle fünf Welten mit je drei Varianten spielbar.
 
 - **Bauen:** `cd g3/quelle && npm i && npm run build` schreibt `../index.html`. Die fertige Datei nie von Hand ändern.
 - **Prüfen:** `node test.js [Welt] [Jahre]` lässt einen einfachen Bot viele Dörfer spielen. `node test.js regeln` prüft, dass jede Regel und jedes Geheimnis erreichbar ist. `node stand.js …` legt einen gespielten Stand ab.
@@ -18,11 +18,6 @@ Stand 27.12.2026: alle fünf Welten mit je drei Varianten spielbar.
 | `ton.js` | Musik und Zeichen. **Kein Rauschen** (Wunsch von D, klingt auf dem Handy schlecht) |
 
 Zeit: 1 Tag = 40 s bei einfachem Tempo, 12 Tage = 1 Jahr. Gespeichert wird im Browser unter `festerboden.*`.
-
-## Bedienung am Handy (27.12.2026)
-- Neues Gebäude mit dem Finger ziehen, am Bildrand läuft die Karte mit. Ein Finger daneben schiebt die Karte. Zwei Finger zoomen und schieben, drehen erst ab etwa 10 Grad.
-- **Versetzen** (Wunsch von D: „nicht generell, aber neu gebaute Häuser“): im Bau und 3 Tage danach (`NEUZEIT` in `kern.js`, vorläufig gewählt), kostenlos, über „Verschieben“ oder Gedrückthalten. Einsinken und Zustand bleiben. Ältere Gebäude stehen fest, sonst wäre der Grund egal.
-- Handy: Schatten 1024 und nur jedes dritte Bild, unter etwa 28 Bildern je Sekunde wird schrittweise gröber gezeichnet.
 
 ## Geheimnisse (Spoiler)
 Eine Wahrheit erscheint, wenn die geheime Regel und mindestens drei weitere der Welt erkannt sind, in „Der Grund“ bei allen vier geheimen Regeln.
