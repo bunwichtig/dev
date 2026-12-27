@@ -66,6 +66,17 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
 .menu .colors .sw { flex: none; min-width: 0; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
 .menu .colors .sw.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent2); }
 .menu .colors .sw:disabled { opacity: .2; cursor: not-allowed; }
+/* Startpunkt: Liste und Karte */
+.menu select { display: block; width: 100%; margin-top: 4px; padding: 7px 10px; font: inherit; font-size: .92rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; }
+.menu select:disabled { opacity: .7; }
+.menu .spot { margin-bottom: 10px; }
+.menu .spot label { margin-bottom: 6px; }
+.menu .spot details { margin-top: 0; }
+.menu .spot .map { position: relative; margin-top: 8px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); cursor: crosshair; }
+.menu .spot .map img { display: block; width: 100%; }
+.menu .spot .map i { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; border: 2px solid #14161f; pointer-events: none; }
+.menu .spot .map i.on { width: 20px; height: 20px; margin: -10px 0 0 -10px; background: var(--accent); border-color: #fff; }
+.menu .spot .note { margin: 6px 0 0; min-height: 1.4em; }
 .menu .ver { text-align: center; color: var(--muted); font-size: .72rem; opacity: .7; margin: 18px 0 0; }
 .menu .lobby { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .menu .lobby .panel { width: 100%; max-width: none; margin: 0; padding: 14px 16px; }
@@ -145,6 +156,13 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
     <label>Dein Name <input id="in-name" maxlength="16" autocomplete="nickname" placeholder="z. B. Dave"></label>
     <div class="lbl">Deine Farbe</div>
     <div id="in-colors" class="colors"></div>
+    <div class="spot" id="spot-pre">
+      <label>Startpunkt <select></select></label>
+      <details><summary>🗺️ Auf der Karte wählen</summary>
+        <div class="map"></div>
+        <p class="note"></p>
+      </details>
+    </div>
     <label>Raumname <input id="in-room" maxlength="30" autocomplete="off" placeholder="z. B. dorfrunde"></label>
     <label>Passwort <input id="in-pass" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
     <button id="btn-random" type="button" class="secondary dice-btn" title="Neuen Namen, Raum und Passwort würfeln">🎲 Zufällig</button>
@@ -157,7 +175,8 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
     <details>
       <summary>So funktioniert es</summary>
       <p>Einer erstellt einen Raum mit Name und Passwort. Die anderen geben denselben Raumnamen und dasselbe Passwort ein oder öffnen einfach den Einladungslink und treten bei. Der Browser des Erstellers ist der Gastgeber und muss offen bleiben. Wenn der Gastgeber startet, lädt bei allen das Spiel.</p>
-      <p><b>Punkte:</b> Deine Mitspieler sind vorerst Kugelfiguren in ihrer Farbe. Jeder Treffer gibt 1 Punkt, wer getroffen wird, steigt an einer anderen Stelle im Dorf wieder ein und ist kurz geschützt (blinkt). Ein Rundenende gibt es noch nicht.</p>
+      <p><b>Punkte:</b> Deine Mitspieler sind vorerst Kugelfiguren in ihrer Farbe. Jeder Treffer gibt 1 Punkt, wer getroffen wird, steigt an einer anderen Stelle in der Nähe des Startpunkts wieder ein und ist kurz geschützt (blinkt). Ein Rundenende gibt es noch nicht.</p>
+      <p><b>Startpunkt:</b> Ort aus der Liste, zufällig irgendwo in der Gemeinde oder ein beliebiger Punkt auf der Karte. Im Raum gilt der Startpunkt des Gastgebers.</p>
       <p><b>Steuerung:</b> Ins Bild klicken fängt die Maus, dann mit der Maus umsehen. W A S D gehen, Shift rennen, Leertaste springen, Linksklick wirft Farbbälle, K schaltet den Comic-Look ein, Esc gibt die Maus frei. Allein üben: F fliegen, Leertaste hoch, C runter.</p>
       <p>Das Spiel lädt rund 15 MB, beim Laufen kommt die Umgebung nach. Am besten mit eingeschalteter Grafikkarte (Hardwarebeschleunigung im Browser).</p>
     </details>
@@ -192,13 +211,20 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
       <label class="inv-pw"><input type="checkbox" id="inv-pw" checked> Passwort im Link mitschicken</label>
     </div>
     <div class="panel">
-      <p id="lobby-note" class="msg" style="margin-top:0"></p>
+      <div class="spot" id="spot-lobby">
+      <label>Startpunkt <select></select></label>
+      <details><summary>🗺️ Auf der Karte wählen</summary>
+        <div class="map"></div>
+        <p class="note"></p>
+      </details>
+    </div>
+    <p id="lobby-note" class="msg" style="margin-top:0"></p>
       <div class="row"><button id="btn-go" type="button">Spiel starten</button></div>
-      <p class="note">Jeder Treffer gibt 1 Punkt. Ihr startet nah beieinander auf der Dorfstraße.</p>
+      <p class="note">Jeder Treffer gibt 1 Punkt. Ihr startet nah beieinander am gewählten Startpunkt, den legt der Gastgeber fest.</p>
     </div>
     <div class="row center"><button id="btn-leave" type="button" class="secondary">Verlassen</button></div>
   </section>
-  <p class="ver">Idesa · Babylon.js · <a href="../">Zur Idesa-Seite</a> · <a href="../../">Projektauswahl</a></p>
+  <p class="ver">Idesa · Babylon.js · <a href="../">Zur Idesa-Seite</a> · <a href="../../">Projektauswahl</a><br>Geodaten © GeoBasis-DE/M-V 2026, © OpenStreetMap-Mitwirkende (ODbL)</p>
 </main>
 </div>
 
@@ -213,7 +239,7 @@ function startGame() {
 		s.src = src; s.onload = ok; s.onerror = () => fail(new Error(src));
 		document.body.appendChild(s);
 	});
-	add('lib/babylon.js').then(() => add('main.js?v=20261227')).catch((e) => {
+	add('lib/babylon.js').then(() => add('main.js?v=20261227b')).catch((e) => {
 		document.getElementById('loading').textContent = 'Fehler beim Laden: ' + e.message;
 	});
 }
@@ -353,12 +379,14 @@ function startGame() {
 		role: '', id: 0, name: store.get('idesa-name') || '', color: colorIdx(+store.get('idesa-farbe')),
 		roomName: '', room: '', pw: '', pwHash: '', roster: [], running: false, busy: false,
 		server: null, conn: null, clients: new Map(), nextId: 1, chat: [],
+		spot: { id: 'dorf' }, start: null, // spot = Auswahl {id, x, z}, start = daraus beim Spielstart festgelegter Punkt {x, z}
 	};
 	// Für das Spiel und spätere Schritte (Multiplayer): wer bin ich, wer ist im Raum, Nachrichten an alle.
 	window.IDESA = {
 		get role() { return S.role; }, get id() { return S.id; }, get name() { return S.name; },
 		get color() { return COLORS[S.color].hex; }, get room() { return S.roomName; },
 		get players() { return S.roster.map((p) => ({ id: p.id, name: p.name, color: COLORS[p.color].hex })); },
+		get start() { return S.start; },
 		onMessage: null, // function (fromId, data) – Nachrichten vom Typ 'game'
 		send(data) { // an alle anderen im Raum
 			if (S.role === 'host') { for (const [, c] of S.clients) c.conn.send({ t: 'game', from: 0, d: data }); }
@@ -371,6 +399,85 @@ function startGame() {
 		el.innerHTML = COLORS.map((c, i) => `<button type="button" class="sw${i === S.color ? ' on' : ''}" data-i="${i}" style="background:${c.hex}" title="${c.name}${taken.has(i) ? ' (vergeben)' : ''}" aria-label="${c.name}" ${taken.has(i) ? 'disabled' : ''}></button>`).join('');
 		el.querySelectorAll('.sw').forEach((b) => { b.onclick = () => pick(+b.dataset.i); });
 	}
+
+	// ---------- Startpunkt ----------
+	// id: Ort aus data/startpunkte.json, 'zufall' oder 'karte' (dann mit x, z)
+	let SP = { orte: [{ id: 'dorf', name: 'Dorfstraße (Dorfmitte)', x: 0.5, z: 27.7 }], zufall: [], grenze: [], karte: null };
+	const cleanSpot = (s) => {
+		if (s && s.id === 'karte' && Number.isFinite(s.x) && Number.isFinite(s.z) && Math.abs(s.x) < 5000 && Math.abs(s.z) < 5000) return { id: 'karte', x: Math.round(s.x), z: Math.round(s.z) };
+		return { id: s && typeof s.id === 'string' ? s.id.slice(0, 20) : 'dorf' };
+	};
+	const cleanStart = (p) => (p && Number.isFinite(p.x) && Number.isFinite(p.z) && Math.abs(p.x) < 5000 && Math.abs(p.z) < 5000 ? { x: p.x, z: p.z } : null);
+	const spotOrt = () => SP.orte.find((o) => o.id === S.spot.id);
+	function resolveSpot() { // null = Dorfstraße mit dem gewohnten Blick
+		if (S.spot.id === 'karte') return { x: S.spot.x, z: S.spot.z };
+		if (S.spot.id === 'zufall' && SP.zufall.length) { const p = SP.zufall[rndInt(SP.zufall.length)]; return { x: p[0], z: p[1] }; }
+		const o = spotOrt();
+		return o && o.id !== 'dorf' ? { x: o.x, z: o.z } : null;
+	}
+	function setSpot(s) {
+		S.spot = cleanSpot(s);
+		store.set('idesa-start', JSON.stringify(S.spot));
+		if (S.role === 'host') pushRoster();
+		renderSpots();
+	}
+	function inBorder(x, z) {
+		let c = false;
+		for (let i = 0, j = SP.grenze.length - 1; i < SP.grenze.length; j = i++) {
+			const [xi, zi] = SP.grenze[i], [xj, zj] = SP.grenze[j];
+			if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+		}
+		return c;
+	}
+	function isWater(img, u, v) { // Farbe auf der Karte
+		const c = document.createElement('canvas'); c.width = c.height = 1;
+		const g = c.getContext('2d');
+		g.drawImage(img, u * img.naturalWidth, v * img.naturalHeight, 1, 1, 0, 0, 1, 1);
+		const [r, , b] = g.getImageData(0, 0, 1, 1).data;
+		return b > 150 && b > r + 60;
+	}
+	function renderSpots() {
+		for (const box of [$('spot-pre'), $('spot-lobby')]) {
+			const sel = box.querySelector('select'), map = box.querySelector('.map'), note = box.querySelector('.note');
+			const locked = S.role === 'guest' || S.running;
+			sel.disabled = locked;
+			box.querySelector('summary').textContent = locked ? '🗺️ Karte ansehen' : '🗺️ Auf der Karte wählen';
+			sel.replaceChildren(...SP.orte.map((o) => new Option(o.name, o.id)), new Option('🎲 Zufällig irgendwo in der Gemeinde', 'zufall'));
+			if (S.spot.id === 'karte') sel.append(new Option('📍 Eigener Punkt auf der Karte', 'karte'));
+			sel.value = S.spot.id;
+			if (sel.selectedIndex < 0) sel.value = 'dorf';
+			sel.onchange = () => { note.textContent = ''; setSpot({ id: sel.value }); };
+			const k = SP.karte;
+			if (!k || !box.querySelector('details').open) continue;
+			let img = map.querySelector('img');
+			if (!img) { img = new Image(); img.src = k.datei; img.alt = 'Karte der Gemeinde Pinnow'; img.draggable = false; map.append(img); }
+			map.querySelectorAll('i').forEach((e) => e.remove());
+			const dot = (x, z, on) => {
+				const e = document.createElement('i');
+				e.className = on ? 'on' : ''; e.style.left = (x - k.x) / k.breite * 100 + '%'; e.style.top = (z - k.z) / k.hoehe * 100 + '%';
+				map.append(e);
+			};
+			for (const o of SP.orte) dot(o.x, o.z, false);
+			const at = S.spot.id === 'karte' ? S.spot : spotOrt();
+			if (at) dot(at.x, at.z, true);
+			map.style.cursor = locked ? 'default' : '';
+			map.onclick = locked ? null : (e) => {
+				const r = img.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+				const x = k.x + u * k.breite, z = k.z + v * k.hoehe;
+				// Klick auf einen weißen Punkt wählt den Ort
+				const o = SP.orte.find((q) => Math.hypot(q.x - x, q.z - z) / k.breite * r.width < 9);
+				if (o) { note.textContent = o.name; setSpot({ id: o.id }); return; }
+				if (!inBorder(x, z)) { note.textContent = 'Das liegt außerhalb der Gemeinde.'; return; }
+				if (isWater(img, u, v)) { note.textContent = 'Da ist Wasser. Such dir einen Punkt an Land.'; return; }
+				note.textContent = 'Eigener Punkt gesetzt.';
+				setSpot({ id: 'karte', x, z });
+			};
+		}
+	}
+	try { S.spot = cleanSpot(JSON.parse(store.get('idesa-start'))); } catch { /* noch keine Auswahl */ }
+	for (const id of ['spot-pre', 'spot-lobby']) $(id).querySelector('details').addEventListener('toggle', renderSpots);
+	renderSpots();
+	const spotsReady = fetch('data/startpunkte.json').then((r) => r.json()).then((d) => { SP = d; renderSpots(); }).catch(() => { /* dann nur die Dorfstraße */ });
 
 	// ---------- Startbildschirm ----------
 	$('in-name').value = S.name;
@@ -411,9 +518,12 @@ function startGame() {
 		for (const id of ['btn-host', 'btn-join', 'btn-solo']) $(id).disabled = b;
 	}
 
-	$('btn-solo').onclick = () => {
+	$('btn-solo').onclick = async () => {
 		readForm(false);
+		setBusy(true);
+		await spotsReady;
 		S.role = 'solo';
+		S.start = resolveSpot();
 		enterGame();
 	};
 	$('btn-host').onclick = async () => {
@@ -454,7 +564,7 @@ function startGame() {
 		return want;
 	}
 	function broadcast(o) { for (const [, c] of S.clients) c.conn.send(o); }
-	function pushRoster() { broadcast({ t: 'roster', roster: S.roster, running: S.running }); renderLobby(); }
+	function pushRoster() { broadcast({ t: 'roster', roster: S.roster, running: S.running, spot: S.spot, start: S.start }); renderLobby(); }
 	function onGuest(conn) {
 		let pid = -1;
 		conn.onData = (m) => {
@@ -522,10 +632,12 @@ function startGame() {
 			const me = S.roster.find((p) => p.id === S.id);
 			if (me) { S.color = me.color; S.name = me.name; }
 			S.running = !!m.running;
+			S.spot = cleanSpot(m.spot);
+			if (S.running) S.start = cleanStart(m.start);
 			if (first) { showLobby(); if (S.running) enterGame(); }
 			else renderLobby();
 		} else if (m.t === 'chat') addChat(m, false);
-		else if (m.t === 'start') { S.running = true; enterGame(); }
+		else if (m.t === 'start') { S.running = true; S.start = cleanStart(m.start); enterGame(); }
 		else if (m.t === 'game') window.IDESA.onMessage?.(m.from, m.d);
 	}
 
@@ -594,6 +706,7 @@ function startGame() {
 			? (S.roster.length < 2 ? 'Du kannst schon starten oder auf Mitspieler warten.' : `${S.roster.length} Spieler im Raum. Du bist Gastgeber: Lass diesen Tab offen.`)
 			: 'Der Gastgeber startet das Spiel.';
 		$('inv-link').value = inviteLink();
+		renderSpots();
 		badge();
 	}
 	$('inv-pw').onchange = () => { $('inv-link').value = inviteLink(); };
@@ -605,10 +718,12 @@ function startGame() {
 	};
 	$('lobby-name-ok').onclick = () => { const n = $('lobby-name').value.trim(); if (n) profile({ name: n }); };
 	$('lobby-name').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('lobby-name-ok').click(); } };
-	$('btn-go').onclick = () => {
+	$('btn-go').onclick = async () => {
+		if (S.role === 'host') await spotsReady;
 		if (S.role === 'host' && !S.running) {
 			S.running = true;
-			broadcast({ t: 'start' });
+			S.start = resolveSpot();
+			broadcast({ t: 'start', start: S.start });
 			sysChat('Das Spiel startet.');
 			pushRoster();
 		}
@@ -620,12 +735,12 @@ function startGame() {
 		S.role = '';
 		if (was === 'host') { for (const [, c] of S.clients) c.conn.send({ t: 'reject', reason: 'Der Gastgeber hat den Raum geschlossen.' }); setTimeout(() => S.server?.close(), 300); }
 		else S.conn?.close();
-		S.conn = null; S.clients = new Map(); S.roster = []; S.running = false; S.id = 0;
+		S.conn = null; S.clients = new Map(); S.roster = []; S.running = false; S.id = 0; S.start = null;
 		setBusy(false);
 		if (startGame.done) { location.reload(); return; }
 		$('view-lobby').classList.add('hidden');
 		$('view-pre').classList.remove('hidden');
-		$('in-name').value = S.name; preColors();
+		$('in-name').value = S.name; preColors(); renderSpots();
 		msg('start-msg', reason, !!reason);
 	}
 	window.addEventListener('beforeunload', () => {

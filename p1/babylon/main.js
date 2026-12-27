@@ -4,6 +4,11 @@
 "use strict";
 
 const SPAWN = { x: 0.5, z: 27.7, yaw: 228 };   // Startpunkt, Blick von Nord im Uhrzeigersinn
+// Im Menü gewählter Startpunkt (window.IDESA.start), sonst die Dorfstraße
+const START = (() => {
+  const s = window.IDESA && window.IDESA.start;
+  return s && Number.isFinite(s.x) && Number.isFinite(s.z) ? { x: s.x, z: s.z } : SPAWN;
+})();
 const EYE = 1.65;
 const params = new URLSearchParams(location.search);
 const SHOT = params.get("shot");               // Standbild-Modus für Tests: spawn, blick, baeume, nah
@@ -1122,6 +1127,7 @@ function makePlayer() {
   respawn();
 }
 function respawn() {
+  if (START !== SPAWN) { placeAt([0, 12]); return; }
   player.pos.set(SPAWN.x, ground(SPAWN.x, SPAWN.z), SPAWN.z);
   player.vel.set(0, 0, 0);
   player.yaw = BABYLON.Tools.ToRadians(SPAWN.yaw);
@@ -1299,12 +1305,20 @@ const isVec = (a, max) => Array.isArray(a) && a.length === 3 && a.every((v) => i
 const r2 = (v) => Math.round(v * 100) / 100;
 const personOf = (id) => net.players.find((p) => p.id === id);
 
-// Freie Stelle auf einer Straße der Mitte, nach einem Treffer möglichst weit weg von den anderen
+const dryAt = (x, z) => { const c = classAt(x, z); return c !== WATER && c !== NONE && inside(x, z); };
+const freeAt = (x, z) => dryAt(x, z) && !underHouse(x, z, 0.6) && !hashNear(trunkHash, x, z).some((t) => Math.hypot(t[0] - x, t[1] - z) < t[2] + 0.5);
+// Freie Stelle rund um den Startpunkt, am liebsten auf Straßen und Wegen, nach einem Treffer möglichst weit weg von den anderen
 function randomSpawn([rMin, rMax]) {
-  const free = coreRoadPts.filter(([x, z]) => {
-    const d = Math.hypot(x - SPAWN.x, z - SPAWN.z);
-    return d >= rMin && d <= rMax && !underHouse(x, z, 0.6) && !hashNear(trunkHash, x, z).some((t) => Math.hypot(t[0] - x, t[1] - z) < t[2] + 0.5);
-  });
+  const near = (x, z) => { const d = Math.hypot(x - START.x, z - START.z); return d >= rMin && d <= rMax; };
+  let free = hashNear(roadHash, START.x, START.z, Math.ceil(rMax / CELL)).filter(([x, z]) => near(x, z) && freeAt(x, z));
+  // zu wenig Weg in der Nähe (Wald, Feld, Strand): beliebige freie Stellen, notfalls weiter draußen
+  for (let r = rMax; free.length < 15 && r < 400; r *= 1.5) {
+    for (let i = 0; i < 60; i++) {
+      const a = Math.random() * 6.283, d = rMin + (r - rMin) * Math.sqrt(Math.random());
+      const x = START.x + Math.cos(a) * d, z = START.z + Math.sin(a) * d;
+      if (freeAt(x, z)) free.push([x, z]);
+    }
+  }
   let best = null, bestD = -1;
   for (let i = 0; i < 12 && free.length; i++) {
     const p = free[Math.floor(Math.random() * free.length)];   // nicht rand(): das liefert bei allen dieselbe Folge
@@ -1312,13 +1326,13 @@ function randomSpawn([rMin, rMax]) {
     for (const [, m] of mates) if (m.snaps.length) d = Math.min(d, Math.hypot(m.pos.x - p[0], m.pos.z - p[1]));
     if (d > bestD) { bestD = d; best = p; }
   }
-  return best ? { x: best[0], z: best[1] } : SPAWN;
+  return best ? { x: best[0], z: best[1] } : START;
 }
 function placeAt(range) {
   const s = randomSpawn(range);
   player.pos.set(s.x, ground(s.x, s.z), s.z);
   player.vel.set(0, 0, 0);
-  player.yaw = s === SPAWN ? BABYLON.Tools.ToRadians(SPAWN.yaw) : Math.atan2(SPAWN.x - s.x, -(SPAWN.z - s.z));   // Blick zur Dorfmitte
+  player.yaw = s === SPAWN ? BABYLON.Tools.ToRadians(SPAWN.yaw) : Math.atan2(START.x - s.x, -(START.z - s.z));   // Blick zum Startpunkt
   player.pitch = 0;
   player.body.position.copyFrom(player.pos);
   respawnNo++;
@@ -1574,7 +1588,8 @@ async function main() {
   makeTreeTemplates();
   makeGrassProto();
   loading.textContent = "Gemeinde Pinnow wird geladen …";
-  await preload(SPAWN.x, SPAWN.z, 450);
+  await preload(SPAWN.x, SPAWN.z, START === SPAWN ? 450 : 150);   // die Mitte braucht ihr Gelände immer
+  if (START !== SPAWN) await preload(START.x, START.z, 450);
   if (SHOT && SHOTS[SHOT]) await preload(SHOTS[SHOT][0], SHOTS[SHOT][1], 450);
   let tc = performance.now();
   buildCore(data);

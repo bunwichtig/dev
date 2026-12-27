@@ -16,6 +16,8 @@ Kein Build-Schritt: `index.html` + `main.js` + `lib/babylon.js` (Babylon.js 9.40
 - **Mitspieler** (`main.js`, Abschnitt „Mitspieler“): zwei Kugeln je Spieler in seiner Farbe, Name darüber. Ein Treffer = 1 Punkt,
   der Getroffene steigt woanders in der Mitte neu ein, 2,5 s Schutz, kein Rundenende. Werte stehen oben in `MP`. Der Werfer meldet
   Treffer, der Gastgeber zählt und verteilt den Stand. Bei Änderungen an main.js die Nummer `main.js?v=` in index.html erhöhen.
+- **Startpunkt:** im Menü und in der Lobby wählbar (Ort, zufällig, Punkt auf der Karte); im Raum gilt der des Gastgebers.
+  Orte, Zufallspunkte und Grenze: `data/startpunkte.json` (neuer Ort = neue Zeile in `orte`), Karte: `data/karte.jpg` (aus pinnowwalk).
 - **Aussehen:** standardmäßig ohne Comic-Look (Taste K schaltet ihn ein). Wände, Dächer, Pflaster, Asphalt und Fenster nutzen die
   Texturen aus dem three.js-Prototyp (`tex/`, Kopie aus `idesa/proto/tex/`): Putz, Weiß, Backstein, Holz, Biberschwanz rot/dunkel.
   Wand-/Dachart je Haus aus den Kacheldaten (wallTone/roofTone), in der Mitte gewürfelt.
