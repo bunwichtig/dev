@@ -11,6 +11,7 @@ Projekte in Arbeit, durchnummeriert: https://bunwichtig.github.io/dev/
 | `g2/` | Logikspiele Orte, Übergabe in `g2/STATUS.md` |
 | `g3/` | Aufbauspiel Fester Boden, Übergabe in `g3/STATUS.md` |
 | `gx1/` | Aufbauspiel Zeitschichten, Übergabe in `gx1/STATUS.md` |
+| `gte4/` | Aufbau-Survival Talgrund, allein oder gemeinsam, Übergabe in `gte4/STATUS.md` |
 | `flutsaum/` | Kopie von `dev/flutsaum/` aus bunwichtig.github.io, damit der Link weiter geht |
 
 Neues Projekt: Ordner mit der nächsten Nummer anlegen (`p2/`, `p3/`, …), Bild nach `bilder/`, Eintrag in `projekte.js`.

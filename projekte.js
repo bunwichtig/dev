@@ -35,5 +35,12 @@ window.PROJEKTE = [
     text: "Du formst nicht die Höhe des Landes, sondern seine Zeit. Allein gegen die Flut oder gegen acht Nachbardörfer.",
     bild: "bilder/gx1.jpg",
     alt: "Gezeichnete Karte mit einem Dorf auf Stufen aus Urzeit, Steinzeit, Antike, Mittelalter und Industrie"
+  },
+  {
+    kennung: "GTE4",
+    name: "Aufbau-Survival: Talgrund",
+    text: "Ein mittelalterliches Dorf am Fluss, allein oder gemeinsam. Die Mechaniken sind als Mockup spielbar, die 3D-Welt folgt.",
+    bild: "bilder/gte4.jpg",
+    alt: "Draufsicht auf ein Dorf mit Strohdächern, Windmühle, Äckern und herbstlichem Wald"
   }
 ];

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b211e">
+<title>Talgrund · Mechanik-Mockup</title><meta name="description" content="Spielbares Mockup in Draufsicht: alle Mechaniken von Talgrund, allein oder gemeinsam.">
+<style>
+@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(../schrift/alegreya-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(../schrift/alegreya-sans-latin-700-normal.woff2) format("woff2")}
+:root{--g:#1b211e;--f:#262e2a;--f2:#323c37;--l:#46524c;--t:#efeadd;--m:#aeb7ab;--a:#e0a63f;--r:#e27a63;--ok:#a3c97b;--w:#7fb4c9}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--g);color:var(--t);font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:var(--f2);border:1px solid var(--l);border-radius:5px;padding:7px 12px;min-height:38px;touch-action:manipulation}button:hover{background:#3d4943}button:disabled{opacity:.45;cursor:default}
+button.an,button.los{background:var(--a);border-color:var(--a);color:#231a08;font-weight:700}button.los:hover{background:#efb850}button.leise{background:none;border-color:transparent;color:var(--m)}button.leise:hover{color:var(--t);background:var(--f2)}
+:focus-visible{outline:3px solid var(--w);outline-offset:2px}input,select{background:var(--g);border:1px solid var(--l);border-radius:5px;padding:7px 10px;min-height:38px}
+h1,h2,h3,p{margin:0}h2{font-size:21px;line-height:1.15}h3{font-size:16px;margin-top:14px}b{font-weight:700}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}canvas.bau{cursor:crosshair}
+.k{background:var(--f);border-radius:8px;box-shadow:0 2px 14px #0007}
+#oben{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}#oben>*{pointer-events:auto}
+#zeit{padding:8px 12px;min-width:215px}#zeit .d{font-weight:700;font-size:18px}#zeit small{color:var(--m);font-size:14px;display:block}
+#jahr{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin:6px 0 8px}#jahr i{height:7px;background:var(--c);opacity:.32}#jahr i.v{opacity:.75}#jahr i.h{opacity:1;box-shadow:0 0 0 2px var(--t)}
+.tempo{display:flex;gap:4px}.tempo button{flex:1;padding:4px 0;min-height:34px;font-variant-numeric:tabular-nums}
+#waren{display:flex;flex-wrap:wrap;padding:4px;max-width:830px;text-align:left}#waren button{background:none;border:0;padding:4px 9px;min-height:0;text-align:left;line-height:1.15;border-radius:5px}#waren button:hover{background:var(--f2)}#waren small{display:block;color:var(--m);font-size:13px}#waren b{font-size:18px;font-variant-numeric:tabular-nums}.rot{color:var(--r)!important}.gut{color:var(--ok)!important}
+#menu{margin-left:auto;display:flex;gap:4px;padding:4px}
+#links{position:fixed;left:10px;top:172px;width:272px;display:flex;flex-direction:column;gap:8px;pointer-events:none}#links>*{pointer-events:auto}
+#schritt{padding:12px 14px}#schritt p{margin:4px 0 10px;color:#d5d6c9}#schritt .n{color:var(--m);font-size:14px}#log{padding:8px 12px;max-height:190px;overflow:auto;font-size:15px;line-height:1.3}#log div{padding:3px 0}#log div[data-x]{cursor:pointer}#log .warn{color:#efc36b}#log .schlecht{color:var(--r)}#log .gut{color:var(--ok)}#log .rat{color:var(--w)}#log time{color:var(--m);margin-right:6px;font-size:13px}
+#feld{position:fixed;right:10px;top:76px;width:350px;max-height:calc(100dvh - 196px);overflow:auto;padding:14px 16px 18px;display:none}#feld.auf{display:block}#feld>.zu{float:right;margin:-6px -8px 0 6px;padding:2px 10px}
+#feld p{margin:6px 0}#feld .m{color:var(--m)}.grund{background:#54352d;border-radius:5px;padding:7px 10px;margin:8px 0}.reihe{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.reihe.z{justify-content:space-between}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}td,th{padding:5px 8px 5px 0;text-align:left;vertical-align:top;border-top:1px solid var(--l)}td.z{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr:first-child>*{border-top:0}table input{width:64px;padding:2px 6px;min-height:30px}table select{padding:2px 4px;min-height:30px}
+.balken{height:9px;background:var(--g);border-radius:2px;overflow:hidden;margin:4px 0}.balken i{display:block;height:100%;background:var(--a)}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:8px 0}.kette b{background:var(--f2);border-radius:4px;padding:4px 9px}.kette i{font-style:normal;color:var(--m);font-size:14px}.kette i:after{content:" →"}
+.stern{color:var(--a);letter-spacing:1px}.wahl{display:grid;gap:6px;margin:8px 0}.wahl button{text-align:left;padding:9px 12px}.wahl small{display:block;color:var(--m);font-weight:500}.wahl .an small{color:#4b3710}
+details{border-top:1px solid var(--l)}summary{cursor:pointer;padding:9px 0;font-weight:700}details[open]{padding-bottom:8px}
+#unten{position:fixed;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}#unten>*{pointer-events:auto}
+#kat{display:flex;gap:4px;padding:4px;max-width:100%;overflow-x:auto}#kat button{white-space:nowrap;border-color:transparent;background:none}#kat button:hover{background:var(--f2)}#kat .an{background:var(--a)}
+#liste{display:none;gap:6px;padding:8px;max-width:100%;overflow-x:auto}#liste.auf{display:flex}#liste button{flex:0 0 152px;text-align:left;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-height:86px}#liste small{color:var(--m);line-height:1.2}#liste .ko{margin-top:auto;font-size:14px}#liste .zeig{outline:3px solid var(--a)}
+#bauen{display:none;padding:9px 12px;gap:10px;align-items:center;max-width:720px;flex-wrap:wrap}#bauen.auf{display:flex}#bauen span{flex:1 1 230px}
+#sicht{position:fixed;right:10px;bottom:10px;padding:6px 8px;display:flex;gap:6px;align-items:center;font-size:15px}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#5c332a;padding:10px 16px;border-radius:6px;display:none;max-width:90vw;z-index:6}
+#chat{padding:8px 10px;display:none}#chat.auf{display:block}#chatl{max-height:120px;overflow:auto;font-size:15px}#chat form{display:flex;gap:4px;margin-top:6px}#chat input{flex:1;min-width:0}
+.fenster{position:fixed;inset:0;display:none;place-items:center;background:#0f1412cc;padding:16px;z-index:5;overflow:auto}.fenster.auf{display:grid}.fenster>div{background:var(--f);border-radius:10px;padding:24px 26px;width:min(600px,100%);margin:auto}
+#start{background:var(--g)}#start h1{font-size:44px;line-height:1;letter-spacing:-.01em}#start>div{background:none;width:min(700px,100%)}#start p{max-width:58ch;color:#d5d6c9;margin:10px 0 18px}.zwei{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:22px}.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.drei button{text-align:left;padding:10px 12px}.drei small{display:block;color:var(--m);font-weight:500;line-height:1.25;margin-top:2px}.drei .an small{color:#4b3710}label{display:block;color:var(--m);margin-bottom:4px}
+#rat h2{font-size:26px}.punkt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}#ratuhr{color:var(--m)}
+@media(max-width:1180px){#log{max-height:110px}#waren{max-width:560px}}
+@media(max-width:820px){body{font-size:16px}#oben{flex-wrap:wrap;gap:6px;top:6px;left:6px;right:6px}#zeit{min-width:0;flex:1;padding:6px 10px}#zeit small{display:none}#waren{order:3;max-width:none;width:100%;flex-wrap:nowrap;overflow-x:auto}#waren button{flex:0 0 auto}#menu{flex-direction:column}#menu button{padding:4px 10px;min-height:34px}#links{top:auto;bottom:126px;left:6px;width:min(300px,78vw)}#log{display:none}#schritt{padding:9px 12px}#feld{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58dvh;border-radius:10px 10px 0 0;z-index:4}#unten{left:6px;right:6px;bottom:6px}#sicht{bottom:auto;top:206px;right:6px;padding:4px}#sicht span{display:none}#kat{align-self:stretch}.zwei,.drei{grid-template-columns:1fr}#start h1{font-size:38px}body.baut #links{display:none}}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="spiel" hidden>
+<div id="oben"><div id="zeit" class="k"></div><div id="waren" class="k"></div><div id="menu" class="k"><button data-f="dorf">Dorf</button><button data-f="buch">Handbuch</button><button data-f="mehr">Menü</button></div></div>
+<div id="links"><div id="schritt" class="k"></div><div id="log" class="k" aria-label="Chronik"></div><div id="chat" class="k"><div id="chatl"></div><form><input maxlength="200" placeholder="Nachricht" aria-label="Nachricht"><button>Senden</button></form></div></div>
+<aside id="feld" class="k"></aside>
+<div id="sicht" class="k"><span>Karte zeigt</span><select id="ansicht" aria-label="Karte zeigt"><option value="">Gelände</option><option value="boden">Boden</option><option value="wege">Lauftempo</option><option value="wasser">Brunnen</option><option value="gemein">Kapelle, Schenke</option></select></div>
+<div id="unten"><div id="bauen" class="k"></div><div id="liste" class="k"></div><div id="kat" class="k"></div></div></div>
+<div id="toast" role="status"></div>
+<div id="rat" class="fenster"><div></div></div>
+<div id="start" class="fenster auf"><div></div></div>
+<script type="module">/*JS*/</script></body></html>
