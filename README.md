@@ -15,3 +15,5 @@ Projekte in Arbeit, durchnummeriert: https://bunwichtig.github.io/dev/
 | `flutsaum/` | Kopie von `dev/flutsaum/` aus bunwichtig.github.io, damit der Link weiter geht |
 
 Neues Projekt: Ordner mit der nächsten Nummer anlegen (`p2/`, `p3/`, …), Bild nach `bilder/`, Eintrag in `projekte.js`.
+
+Vor jedem größeren Umbau (Wunsch von D): die laufende Fassung zuerst nach `<projekt>/archiv/vN/` sichern und auf der Startseite des Projekts zwischen „Aktuell“ und „Archiv“ wählen lassen.

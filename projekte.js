@@ -34,7 +34,7 @@ window.PROJEKTE = [
     name: "Aufbauspiel: Zeitschichten",
     text: "Du formst nicht die Höhe des Landes, sondern seine Zeit. Allein gegen die Flut oder gegen acht Nachbardörfer.",
     bild: "bilder/gx1.jpg",
-    alt: "Gezeichnete Karte mit einem Dorf auf Stufen aus Urzeit, Steinzeit, Antike, Mittelalter und Industrie"
+    alt: "Dorf mit Tempel, Burg und Bauernhöfen auf Geländestufen, daneben Urwald mit Mammuts"
   },
   {
     kennung: "GTE4",
