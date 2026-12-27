@@ -16,7 +16,8 @@ function funk(code, lokal) { // gleiche Schnittstelle für WebRTC und (zum Teste
     F.sende = (t, d, an) => post({ t, d, an }); const iv = setInterval(() => { post({ t: '!da' }); for (const [k, z] of da) if (Date.now() - z > 6000) { da.delete(k); F.geht(k); } }, 1000); post({ t: '!da' });
     F.zu = () => { post({ t: '!weg' }); clearInterval(iv); c.close(); }; addEventListener('pagehide', F.zu); return Promise.resolve(F);
   }
-  const room = joinRoom({ appId: 'bunwichtig.dev.gte4', identity: 'none' }, code), A = {};
+  const v = new URLSearchParams(location.search).get('vermittlung'), nurLokal = /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(v || ''); // eigene Vermittlung nur zum Testen auf dem eigenen Rechner
+  const room = joinRoom({ appId: 'bunwichtig.dev.gte4', identity: 'none', relayConfig: nurLokal ? { urls: [v] } : { redundancy: 9 } }, code), A = {};
   for (const t of TYPEN) { A[t] = room.makeAction(t); A[t].onMessage((d, c) => auf[t]?.(d, c.peerId)); }
   F.sende = (t, d, an) => { A[t].send(d, an ? { target: an } : undefined)?.catch?.(() => { }); };
   F.zu = () => room.leave(); room.onError(e => F.fehler(e));
