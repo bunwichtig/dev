@@ -40,7 +40,7 @@ export function mods(S){const m={arbeit:1,essen:[.8,.88][S.c.stufe-1]||1,heiz:[.
  if(S.b.some(b=>b.typ=='werk'&&fertig(b)&&b.arb.length))m.arbeit*=1.1;
  S.mods=m}
 
-export function neu(c){const S={v:1,c,t:.27,rng:(c.seed|0)||1,id:1,res:{holz:50,stein:12,torf:24,essen:66},b:[],l:[],log:[],_neu:[],_karte:[],regeln:{},kipp:{},wahr:{},funde:[],gesetze:[],schwere:[1,1,1],schuld:0,versunken:[],zug:0,brand:0,brandAlt:[],glut:1,wetter:null,temp:5,letzte:0,warn:[],tote:0,hoch:0,statistik:{}};
+export function neu(c){const S={v:1,c,t:.27,rng:(c.seed|0)||1,id:1,res:{holz:50,stein:12,torf:24,essen:66},b:[],l:[],log:[],_neu:[],_karte:[],regeln:{},kipp:{},wahr:{},funde:[],gesetze:[],schwere:[1,1,1],schuld:0,flussAb:.27,versunken:[],zug:0,brand:0,brandAlt:[],glut:1,wetter:null,temp:5,letzte:0,warn:[],tote:0,hoch:0,statistik:{}};
  for(const k of SCHICHTEN)S[k]=new Float32Array(N*N);S.bau=new Int16Array(N*N);S._b=new Map();mods(S);
  gelaende(S);const m=N/2-1;let[fx,fy]=S.start||[m,m];
  const setz=(typ,x,y)=>{const b=roh(S,typ,x,y);b.bau=1;return b};
@@ -54,7 +54,7 @@ export function neu(c){const S={v:1,c,t:.27,rng:(c.seed|0)||1,id:1,res:{holz:50,
  if(c.ruinen)for(const r of c.ruinen){if(BAU[r[0]]&&frei(S,r[1],r[2],BAU[r[0]].g)&&r[0]!='feuer'){const b=roh(S,r[0],r[1],r[2]);b.ruine=1;b.bau=.5;b.sink=zahl(S,.15,.5);b.arb=[]}}
  if(c.altregeln)for(const k of c.altregeln)if(REGELN[k])S.regeln[k]={n:99,ok:1};
  for(const k of mechs(S))MECH[k].start&&MECH[k].start(S);
- wohnen(S);klima(S);mods(S);warnen(S);return S}
+ wohnen(S);klima(S);mods(S);warnen(S);merke(S);return S}
 function eben(S,x,y,g){let s=0,n=0;const a=kacheln({x,y,g});for(const i of a){s+=S.h[i];n++}s/=n;for(const i of a)S.h[i]=mix(S.h[i],s,.8)}
 function gelaende(S){const{welt,variante:va,seed:s}=S.c,W=va;const M=N/2;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=I(x,y),r=rausch(x/8,y/8,s),q=rausch(x/5+40,y/5,s+9),f=rausch(x/4,y/4+70,s+5),d=Math.hypot(x-M,y-M)/M;
@@ -100,6 +100,31 @@ export const repKosten=(S,b)=>({holz:Math.max(1,Math.ceil((1-b.zust)*(BAU[b.typ]
 export function auftrag(S,b,art){const k=art=='heben'?hebKosten(S,b):art=='richten'?preis(S,b.typ,.4):repKosten(S,b);if(b.auf||!kann(S,k))return false;zahle(S,k);if(art=='richten'){b.ruine=0;b.sink*=.3;b.zust=.9;b.bau=.4;S._dreck=1}else{b.auf=art;b.aufN=0}return true}
 export function ofen(S,b){b.heizt=b.heizt?0:1;b.kaltSeit=S.t}
 
+// Buchführung: was ein Gebäude (und das ganze Dorf) am Tag bringt und verbraucht. Nur gemessen, nie vorhergesagt,
+// damit die Anzeige keine Regel verrät. Bauen, Handel, Gaben, Abgaben und die Ernte zählen nicht zum laufenden Betrieb.
+export const SCHNITT=3;
+const leer=()=>({e:{},a:{},q:{}});
+export function buche(S,b,was,n){if(!n)return;for(const o of b?[S,b]:[S]){const h=o.heute||(o.heute=leer()),k=n>0?h.e:h.a;k[was]=(k[was]||0)+Math.abs(n)}
+ const g=was+'|'+(n>0?(b?b.typ:'weg'):!b?'verderb':b.typ=='haus'||b.typ=='feuer'?(was=='essen'?'mahl':'heizen'):b.typ),q=S.heute.q;q[g]=(q[g]||0)+n}
+// Anteil des Arbeitstags, der nach dem Zeitpunkt t noch übrig war
+const rest=t=>kl((19.5-t%1*24)/14);
+function abschluss(S){for(const o of[S,...S.b]){if(o!=S&&!fertig(o))continue;const ab=Math.max(S.flussAb||0,o.neu||0),l=S.t-ab<1.01?rest(ab):1;(o.fluss=o.fluss||[]).unshift({...(o.heute||leer()),l,n:o.arb?o.arb.length:0});o.fluss.length=Math.min(o.fluss.length,SCHNITT);o.heute=leer()}merke(S)}
+// Verlauf für die Statistik, ein Eintrag je Tag: Zeit, Essen, Brennstoff, Holz, Stein, Leute, Stimmung
+export const VERLAUF=['t','essen','torf','holz','stein','leute','laune'];
+function merke(S){const v=S.verlauf=S.verlauf||[];v.push([S.t,S.res.essen,S.res.torf,S.res.holz,S.res.stein,S.l.length,stimmung(S)].map(x=>Math.round(x*10)/10));if(v.length>241)v.shift()}
+// Woher ein Vorrat kommt und wohin er geht, im Tagesschnitt: [[Ursache,±Menge],…], größter Posten zuerst
+export function ursachen(S,was){const f=S.fluss||[],l=f.reduce((a,t)=>a+t.l,0),m={};if(l<.2)return[];for(const t of f)for(const k in t.q){const[w,g]=k.split('|');if(w==was)m[g]=(m[g]||0)+t.q[k]/(t.q[k]>0?l:f.length)}return Object.entries(m).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))}
+// Was in denselben Tagen außerhalb des laufenden Betriebs dazukam oder wegging (Bauen, Ernte, Handel …)
+export function einmalig(S,was){const f=S.fluss||[],v=S.verlauf||[],n=f.length,j=VERLAUF.indexOf(was);if(!n||v.length<=n)return 0;return v[v.length-1][j]-v[v.length-1-n][j]-f.reduce((a,t)=>a+(t.e[was]||0)-(t.a[was]||0),0)}
+export const jeKopf=b=>{const f=b.fluss||[],k=f.reduce((a,t)=>a+t.n*t.l,0),w=BAU[b.typ].gibt;return k?f.reduce((a,t)=>a+(t.e[w]||0),0)/k:0};
+// Tagesschnitt der letzten Tage: {essen:[bringt,verbraucht],…} oder null, solange noch kein Tag vorbei ist
+export function schnitt(o){const f=o.fluss||[],l=f.reduce((a,t)=>a+t.l,0),m={};if(l<.2)return null;for(const t of f)for(const[j,k]of[[0,'e'],[1,'a']])for(const w in t[k])(m[w]=m[w]||[0,0])[j]+=t[k][w]/(j?f.length:l);return m}
+// Was die Umgebung noch hergibt: anteil 0 bis 1 bei Nachwachsendem, sonst die ungefähre Restmenge
+export function umgebung(S,b){const d=BAU[b.typ];if(!d.r)return null;let n=0,m=0;for(const i of umkreis(b.x,b.y,b.g,d.r)){if(S.bau[i])continue;
+  if(b.typ=='holz'){if(S.baum[i]>.3)m+=Math.ceil((S.baum[i]-.3)/.34)*1.15}else if(b.typ=='torf'){if(S.torf[i]>.05&&S.h[i]>-.6&&S.fels[i]<=0)m+=S.torf[i]/.12*1.25}else if(b.typ=='stein'){if(S.fels[i]>0)m+=Math.ceil(S.fels[i]/.5)}
+  else if(b.typ=='steg'?S.h[i]<0:S.h[i]>=0){n++;m+=S.wild[i]}}
+ return b.typ=='sammler'||b.typ=='steg'?{anteil:n?m/n:0}:{menge:m}}
+
 // Arbeit zuteilen. Eigener Kopf entscheidet mit.
 export const ledig=S=>S.l.filter(r=>!r.beruf&&!r.krank);
 const NEIN=['„Heute nicht.“','„Frag jemand anderen.“','„Da gehe ich nicht hin.“','„Erst wenn das Dach dicht ist.“','„Du hast mir gar nichts zu sagen.“'];
@@ -110,7 +135,7 @@ export function zuweisen(S,b,d){const pl=BAU[b.typ].plaetze||0;if(d<0){const id=
  return'Gerade ist niemand frei.'}
 
 export function ankunft(S,x,y){const da=new Set(S.l.map(r=>r.name)),fr=NAMEN.filter(n=>!da.has(n));const w=wuerfel(S);
- const r={id:S.id++,name:fr.length?wahl(S,fr):wahl(S,NAMEN)+' d. J.',x,y,beruf:0,heim:0,satt:1,warm:1,ges:1,laune:zahl(S,52,68),typ:S.c.kopf?(w<.4?'eigen':w<.7?'stur':'frei'):'normal',lieb:wahl(S,['holz','sammler','torf','steg','stein','feld']),krank:0,trag:null,tut:null,weg:null,bis:0,f:wuerfel(S)};S.l.push(r);return r}
+ const r={id:S.id++,name:fr.length?wahl(S,fr):wahl(S,NAMEN)+' d. J.',x,y,beruf:0,heim:0,satt:1,warm:1,ges:1,laune:zahl(S,52,68),typ:S.c.kopf?(w<.4?'eigen':w<.7?'stur':'frei'):'normal',lieb:wahl(S,['holz','sammler','torf','steg','stein','feld']),krank:0,trag:null,tut:null,weg:null,bis:0,f:wuerfel(S)};S.l.push(r);S.da=(S.da||0)+1;return r}
 export function wohnen(S){const h=S.b.filter(b=>b.typ=='haus'&&fertig(b)),n=new Map(h.map(b=>[b.id,0]));for(const r of S.l)if(n.has(r.heim)&&n.get(r.heim)<4)n.set(r.heim,n.get(r.heim)+1);else r.heim=0;for(const r of S.l)if(!r.heim){const f=h.find(b=>n.get(b.id)<4);if(f){r.heim=f.id;n.set(f.id,n.get(f.id)+1)}}}
 export const platz=S=>70+S.b.filter(b=>b.typ=='lager'&&fertig(b)).length*70;
 export const betten=S=>S.b.filter(b=>b.typ=='haus'&&fertig(b)).length*4;
@@ -150,7 +175,7 @@ function ziel(S,r,b){const d=BAU[b.typ],[mx,my]=mitte(b);if(d.gibt&&S.res[d.gibt
  if(best<0){b.leer=1;return null}b.leer=0;return[best%N+.5,(best/N|0)+.5,best]}
 function kraft(S,r,b){let k=S.mods.arbeit*(.5+.5*r.ges)*(r.satt<.3?.7:1)*(r.laune<25?.75:1);if(r.typ=='eigen'&&b)k*=r.lieb==b.typ?1.35:.88;if(b&&b.sink>.35)k*=.8;return k}
 function ausfuehren(S,r){const a=r.tut,b=a.b?finde(S,a.b):null,k=kraft(S,r,b);
- if(a.art=='ab'){if(r.trag){const[w,n]=r.trag;S.res[w]=Math.min(Math.max(S.res[w],platz(S)),S.res[w]+n);S.statistik[w]=(S.statistik[w]||0)+n;for(const m of mechs(S))MECH[m].lieferung&&MECH[m].lieferung(S,r);r.trag=null}r.tut=null}
+ if(a.art=='ab'){if(r.trag){const[w,n,von]=r.trag,vor=S.res[w];S.res[w]=Math.min(Math.max(S.res[w],platz(S)),S.res[w]+n);buche(S,finde(S,von),w,S.res[w]-vor);S.statistik[w]=(S.statistik[w]||0)+n;for(const m of mechs(S))MECH[m].lieferung&&MECH[m].lieferung(S,r);r.trag=null}r.tut=null}
  else if(a.art=='bau'){if(b&&(b.bau<1||b.auf)){const w=.05*k*S.mods.bau;if(b.bau<1){b.bau+=w/BAU[b.typ].auf;if(b.bau>=1)gebaut(S,b)}else{b.aufN+=w/.5;if(b.aufN>=1){if(b.auf=='heben'){b.sink=0;b.hub++;if(b.hub>1)beob(S,'m4')}else b.zust=1;b.auf=null}}}r.tut=null}
  else if(a.art=='tu'&&b){ernten(S,r,b,a.i,k);r.tut=null}
  else r.tut=null}
@@ -163,10 +188,10 @@ function ernten(S,r,b,i,k){let n=k,w=BAU[b.typ].gibt;const ort=i>=0?i:I(b.x,b.y)
  else if(b.typ=='sammler'||b.typ=='steg'){const v=S.wild[i];if(v<.42&&b.typ=='sammler'&&wuerfel(S)<.1)beob(S,'a1');S.wild[i]=Math.max(0,v-.13);n*=(.45+v)*1.35*S.mods.sammeln*(b.typ=='sammler'?[1,1.15,1.15,.6][jz(S)]:S.c.variante=='eis'||S.c.variante=='pfahl'?1.25:1)}
  else if(b.typ=='stein'){if(S.fels[i]<=0)return;S.fels[i]-=.5;if(S.fels[i]<=0)S._baum=1}
  else if(b.typ=='feld'){b.ernte+=.045*k;return}
- else if(b.typ=='grube'){if(S.res.torf>=.12)S.res.torf-=.12;else if(S.res.holz>=.12)S.res.holz-=.12;else{b.leer=1;return}S.brand+=.12;n*=.85}
+ else if(b.typ=='grube'){const br=S.res.torf>=.12?'torf':S.res.holz>=.12?'holz':'';if(!br){b.leer=1;return}S.res[br]-=.12;buche(S,b,br,-.12);S.brand+=.12;n*=.85}
  else return;
  for(const m of mechs(S)){const f=MECH[m].ertrag;if(f)n*=f(S,ort,r)}
- r.trag=[w,n]}
+ r.trag=[w,n,b.id]}
 function person(S,r,dt){
  if(r.tut&&r.weg){if(r.wi>=r.weg.length&&Math.hypot(r.zx-r.x,r.zy-r.y)<.12){r.weg=null;const t=r.tut;let b=t.b&&finde(S,t.b);r.bis=S.t+(t.art=='tu'?(DAUER[b&&b.typ]||.08):t.art=='bau'?.05:t.art=='warte'?.05+r.f*.06:.004);return}
   const i=I(kl(r.x|0,0,N-1),kl(r.y|0,0,N-1));let v=62*(r.trag?.85:1)*(r.ges<.4?.7:1)/(1+(kosten(S,i)-1)*.45);if(S.wetter&&S.wetter.art!='kaelte')v*=.85;for(const m of mechs(S)){const f=MECH[m].tempo;if(f)v*=f(S,i)}
@@ -183,7 +208,7 @@ function takt(S,d){ // zwanzigmal am Tag
  for(const m of mechs(S))MECH[m].takt&&MECH[m].takt(S,d);
  klima(S)}
 export const heizbedarf=(S,b,n)=>{if(S.temp>11||!n)return 0;let v=kl((13-S.temp)/22,0,1.5)*S.mods.heiz;for(const m of mechs(S))if(MECH[m].heizen)v*=MECH[m].heizen(S,b,n);return v};
-export function verbrenne(S,v){if(v<=0)return 1;const a=Math.min(S.res.torf,v);S.res.torf-=a;let r=v-a;const h=Math.min(S.res.holz,r*1.4);S.res.holz-=h;r-=h/1.4;S.brand+=v-r;return 1-r/v}
+export function verbrenne(S,v,b){if(v<=0)return 1;const a=Math.min(S.res.torf,v);S.res.torf-=a;let r=v-a;const h=Math.min(S.res.holz,r*1.4);S.res.holz-=h;buche(S,b,'torf',-a);buche(S,b,'holz',-h);r-=h/1.4;S.brand+=v-r;return 1-r/v}
 function tag(S){const st=S.c.stufe,T=Math.round(S.t),j=jz(S);S.brand=0;
  for(let i=0;i<N*N;i++){S.wild[i]=kl(S.wild[i]+(S.h[i]<0?.02:[.022,.026,.018,.006][j]*(S.c.welt=='winter'?1.2:1)),0,1);if(S.baum[i]>0&&S.baum[i]<1)S.baum[i]=Math.min(1,S.baum[i]+.012*S.mods.wald);S.pfad[i]=Math.max(0,S.pfad[i]*.97-.004)}
  // neue Bäume neben alten
@@ -192,19 +217,19 @@ function tag(S){const st=S.c.stufe,T=Math.round(S.t),j=jz(S);S.brand=0;
  if(S.wetter&&S.wetter.bis<=S.t)S.wetter=null;if(st>=2&&!S.wetter&&wuerfel(S)<.15){const kalt=S.temp<0,art=wahl(S,kalt?['schnee','kaelte','sturm']:['regen','regen','sturm']);S.wetter={art,bis:S.t+1+(wuerfel(S)*2|0)};sag(S,{schnee:'Schneetreiben. Man sieht die Hand nicht.',kaelte:'Klare Nacht. Die Kälte beißt.',sturm:'Sturm zieht auf.',regen:'Es regnet, und es hört nicht auf.'}[art],'info')}klima(S);
  // Verschleiß
  if(st>=3)for(const b of S.b)if(!b.ruine&&b.bau>=1&&b.typ!='feuer'&&b.typ!='feld')b.zust-=.012*S.mods.sink*(S.wetter&&S.wetter.art=='sturm'?3:1);
- for(const w of S.b)if(w.typ=='werk'&&fertig(w))for(let n=0;n<w.arb.length*2;n++){const z=S.b.filter(b=>b.zust<.75&&fertig(b)).sort((a,b)=>a.zust-b.zust)[0];if(z&&S.res.holz>=2){S.res.holz-=2;z.zust=Math.min(1,z.zust+.25)}}
+ for(const w of S.b)if(w.typ=='werk'&&fertig(w))for(let n=0;n<w.arb.length*2;n++){const z=S.b.filter(b=>b.zust<.75&&fertig(b)).sort((a,b)=>a.zust-b.zust)[0];if(z&&S.res.holz>=2){S.res.holz-=2;buche(S,w,'holz',-2);z.zust=Math.min(1,z.zust+.25)}}
  // Wärme
  const bew=new Map();for(const r of S.l)if(r.heim)bew.set(r.heim,(bew.get(r.heim)||0)+1);
  const gross=S.c.variante=='feuer'&&S.c.welt=='winter';let w0=1;
- if(gross)w0=MECH.winter.gross(S);else w0=verbrenne(S,S.temp<8?.6*S.mods.heiz:0);
- for(const b of S.b)if(b.typ=='haus'&&fertig(b)){const n=bew.get(b.id)||0;b.n=n;if(gross)b.warm=MECH.winter.nah(S,b)*w0;else{const v=heizbedarf(S,b,n);b.warm=v>0?(b.heizt?verbrenne(S,v):0):S.temp>11?1:0;b.brennt=v>0&&b.heizt&&b.warm>.2?1:0}}
+ if(gross)w0=MECH.winter.gross(S);else w0=verbrenne(S,S.temp<8?.6*S.mods.heiz:0,S.b[0]);
+ for(const b of S.b)if(b.typ=='haus'&&fertig(b)){const n=bew.get(b.id)||0;b.n=n;if(gross)b.warm=MECH.winter.nah(S,b)*w0;else{const v=heizbedarf(S,b,n);b.warm=v>0?(b.heizt?verbrenne(S,v,b):0):S.temp>11?1:0;b.brennt=v>0&&b.heizt&&b.warm>.2?1:0}}
  S.brandAlt.push(S.brand);if(S.brandAlt.length>8)S.brandAlt.shift();
  // Essen
- let br=S.l.length*S.mods.essen,ist=Math.min(br,S.res.essen),q=br?ist/br:1;S.res.essen-=ist;
- if(st>=5){const rk=S.b.find(b=>b.typ=='rauch'&&fertig(b)&&b.arb.length&&S.res.torf>1);if(rk)S.res.torf-=.5;S.res.essen*=1-(rk?.01:S.temp<0?.02:.05)*S.mods.faul}
- if(S.mods.dieb)S.res.essen=Math.max(0,S.res.essen-S.mods.dieb);
+ let br=S.l.length*S.mods.essen,ist=Math.min(br,S.res.essen),q=br?ist/br:1;S.res.essen-=ist;for(const r of S.l)buche(S,finde(S,r.heim)||S.b[0],'essen',-ist/S.l.length);let vorher=S.res.essen;
+ if(st>=5){const rk=S.b.find(b=>b.typ=='rauch'&&fertig(b)&&b.arb.length&&S.res.torf>1);if(rk){S.res.torf-=.5;buche(S,rk,'torf',-.5)}S.res.essen*=1-(rk?.01:S.temp<0?.02:.05)*S.mods.faul}
+ if(S.mods.dieb)S.res.essen=Math.max(0,S.res.essen-S.mods.dieb);buche(S,null,'essen',S.res.essen-vorher);
  // Ernte
- if(T%JAHR==6)for(const b of S.b)if(b.typ=='feld'&&fertig(b)&&b.ernte>0){let g=Math.round(44*Math.min(1,b.ernte));for(const m of mechs(S))if(MECH[m].ertrag)g*=Math.min(1.2,MECH[m].ertrag(S,I(b.x,b.y),null));S.res.essen=Math.min(Math.max(S.res.essen,platz(S)*1.5),S.res.essen+g);sag(S,`Ernte eingebracht: ${Math.round(g)} Essen.`,'gut',mitte(b));b.ernte=0}
+ if(T%JAHR==6)for(const b of S.b)if(b.typ=='feld'&&fertig(b)&&b.ernte>0){let g=Math.round(44*Math.min(1,b.ernte));for(const m of mechs(S))if(MECH[m].ertrag)g*=Math.min(1.2,MECH[m].ertrag(S,I(b.x,b.y),null));S.res.essen=Math.min(Math.max(S.res.essen,platz(S)*1.5),S.res.essen+g);b.letzte=g;sag(S,`Ernte eingebracht: ${Math.round(g)} Essen.`,'gut',mitte(b));b.ernte=0}
  // Menschen
  const halle=S.b.some(b=>b.typ=='halle'&&fertig(b)),heil=S.b.filter(b=>b.typ=='heiler'&&fertig(b)).reduce((a,b)=>a+b.arb.length,0);
  for(const r of[...S.l]){r.satt=kl(r.satt+(q>.95?.5:-.45*(1-q)));const h=finde(S,r.heim),wa=S.temp>8?1:h?Math.max(h.warm,.12):.35*w0;r.warm=kl(r.warm+(wa>.7?.45:-(1-wa)*kl((8-S.temp)/22,.12,1)*.42));
@@ -223,7 +248,7 @@ function tag(S){const st=S.c.stufe,T=Math.round(S.t),j=jz(S);S.brand=0;
  for(const m of mechs(S))MECH[m].tag&&MECH[m].tag(S);
  if(st>=6)fremd(S);
  if(st>=7&&T%JAHR==0)kippen(S);
- S.hoch=Math.max(S.hoch,S.l.length);wohnen(S);mods(S);warnen(S);S._tag=1;
+ S.hoch=Math.max(S.hoch,S.l.length);wohnen(S);mods(S);warnen(S);abschluss(S);S._tag=1;
  if(!S.l.length&&!S.ende){S.ende=1}}
 export const stimmung=S=>S.l.length?S.l.reduce((a,r)=>a+r.laune,0)/S.l.length:0;
 function kippen(S){const a=Object.keys(REGELN).filter(k=>REGELN[k].kipp&&mech(S,REGELN[k].m));if(!a.length)return;const k=wahl(S,a);S.kipp[k]=S.kipp[k]?0:1;if(S.regeln[k]&&S.regeln[k].ok){S.regeln[k].alt=1;S.regeln[k].ok=0;S.regeln[k].n=0}sag(S,'Heute Morgen ist etwas anders. Niemand kann sagen, was.','fremd')}
@@ -239,4 +264,4 @@ export function schritt(S){if(S.ende)return;const a=S.t;S.t+=DT;for(let i=S.l.le
  if(Math.floor(a*20)!=Math.floor(S.t*20))takt(S,.05);if(Math.floor(a)!=Math.floor(S.t))tag(S);else if(Math.floor(a*4)!=Math.floor(S.t*4))warnen(S)}
 
 export function packen(S){const o={};for(const k in S)if(k[0]!='_'&&!SCHICHTEN.includes(k)&&k!='bau')o[k]=S[k];o.l=S.l.map(r=>({...r,weg:null,tut:null}));o.sch=SCHICHTEN.map(k=>Array.from(S[k],v=>Math.round(v*100)));return JSON.stringify(o)}
-export function auspacken(s){const S=JSON.parse(s);SCHICHTEN.forEach((k,j)=>{S[k]=Float32Array.from(S.sch[j],v=>v/100)});delete S.sch;S.bau=new Int16Array(N*N);S._b=new Map();S._neu=[];S._karte=[];S._dreck=S._baum=1;for(const b of S.b){S._b.set(b.id,b);for(const i of kacheln(b))S.bau[i]=b.id}mods(S);return S}
+export function auspacken(s){const S=JSON.parse(s);SCHICHTEN.forEach((k,j)=>{S[k]=Float32Array.from(S.sch[j],v=>v/100)});delete S.sch;S.bau=new Int16Array(N*N);S._b=new Map();S._neu=[];S._karte=[];S._dreck=S._baum=1;for(const b of S.b){S._b.set(b.id,b);for(const i of kacheln(b))S.bau[i]=b.id}if(S.flussAb===undefined){S.flussAb=S.t;S.da=S.l.length+S.tote;merke(S)}mods(S);return S}

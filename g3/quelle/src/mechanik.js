@@ -43,7 +43,7 @@ const winter={
  heizen(S,b,n){const s=K(S,'winter',I(b.x,b.y));if(!s)return 1;let v=S.kipp.w2?.7+n*.14:1.3-n*.13;if(n>=4)beob(S,'w2',.2);let w=0;for(const i of kacheln(b,2))if(S.baum[i]>.3)w++;const kahl=w<3;
   v*=S.kipp.w4?(w>3?1.3:.9):kahl?1.22:.9;if(S.kipp.w4?w>3:kahl)beob(S,'w4',.08);return mix(1,v,s)},
  radius:S=>[0,5.5,8.5,12][S.glut||0],
- gross(S){const f=S.b[0],w=S.glut?verbrenne(S,[0,2.2,4.6,8][S.glut]*kl((14-S.temp)/24,.5,1.6)*S.mods.heiz):0;f.warm=w;return w},
+ gross(S){const f=S.b[0],w=S.glut?verbrenne(S,[0,2.2,4.6,8][S.glut]*kl((14-S.temp)/24,.5,1.6)*S.mods.heiz,f):0;f.warm=w;return w},
  nah(S,b){const e=nahe(b,S.b[0]);let r=winter.radius(S),w=0;for(const i of kacheln(b,2))if(S.baum[i]>.3)w++;const kahl=w<3;r+=S.kipp.w4?(w>3?-1.2:.4):kahl?-.7:.8;if(S.kipp.w4?w>3:kahl)beob(S,'w4',.08);const voll=(b.n||0)>=4;if(voll){r+=S.kipp.w2?-1:1;beob(S,'w2',.15)}return kl((r+1.5-e)/2.5)},
  tag(S){const a=S.brandAlt,n=a.length;S.zug=S.zug*.6+S.brand*.4;if(K(S,'winter')<.5)return;
   if(n>=4){const jetzt=(a[n-1]+a[n-2])/2,vor=(a[n-3]+a[n-4])/2;if(vor>1.5&&jetzt<vor*.75)beob(S,'w5')}
