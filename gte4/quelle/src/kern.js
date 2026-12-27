@@ -198,9 +198,10 @@ export function spielerDa(G, pid, name, farbe) { const p = G.S.spieler[pid] ||= 
 export function spielerWeg(G, pid) { const p = G.S.spieler[pid]; if (p) { p.da = false; p.banner = 0; if (G.S.rat) { delete G.S.rat.st[pid]; ratZaehlen(G); } } }
 
 /* ---------- Wege: A* über das 2-m-Raster, Trampelpfade sind schneller und ziehen Läufer an ---------- */
+export const FEST = 200;
 export function gang(G, c) { // Tempo-Faktor einer Zelle
-  if (G.fest[c]) return 2; const S = G.S, p = S.pfad[c]; let f = 1 + .7 * Math.min(1, p / 140);
-  if (S.wetter === 'regen' && p > 60) f *= .65; if (S.wetter === 'schnee') f *= .75;
+  if (G.fest[c]) return 2; const S = G.S, p = S.pfad[c]; let f = 1 + .7 * Math.min(1, p / 140) + .3 * klemm((p - 140) / (FEST - 140), 0, 1); // Trampelpfad, ab FEST fester Weg
+  if (p < FEST) { if (S.wetter === 'regen' && p > 60) f *= .65; if (S.wetter === 'schnee') f *= .75; }
   const b = G.baumz[c]; if (b >= 0 && S.bz[b] > 40) f *= .7; return f;
 }
 const gK = new Float32Array(N * N), gV = new Int32Array(N * N), gS = new Uint32Array(N * N), gF = new Float32Array(N * N); let gLauf = 0; const heap = [];
@@ -323,7 +324,7 @@ function person1(G, a, dt) {
     while (v > 0) {
       let zx, zz; const letzt = a.pi >= a.p.length; if (letzt || a.pi === a.p.length - 1) { zx = s[1]; zz = s[2]; } else { const c = a.p[a.pi]; zx = (c % N + .5) * ZELLE; zz = ((c / N | 0) + .5) * ZELLE; }
       const c = zelle(a.x, a.z), f = gang(G, c), d = abst(a.x, a.z, zx, zz), w = v * f;
-      if (d <= w || d < .05) { a.x = zx; a.z = zz; v -= d / f; const e = zelle(zx, zz); if (!G.belegt[e]) S.pfad[e] = Math.min(255, S.pfad[e] + 4); a.pi++; if (a.pi >= a.p.length) { a.q.shift(); a.p = null; break; } } else { a.r = Math.atan2(zx - a.x, zz - a.z); a.x += (zx - a.x) / d * w; a.z += (zz - a.z) / d * w; v = 0; }
+      if (d <= w || d < .05) { a.x = zx; a.z = zz; v -= d / f; const e = zelle(zx, zz); if (!G.belegt[e]) S.pfad[e] = Math.min(255, S.pfad[e] + 9); a.pi++; if (a.pi >= a.p.length) { a.q.shift(); a.p = null; break; } } else { a.r = Math.atan2(zx - a.x, zz - a.z); a.x += (zx - a.x) / d * w; a.z += (zz - a.z) / d * w; v = 0; }
     }
   } else if (s[0] === 'arb') {
     a.tu = s[2]; const ist = a.zg ? geb(S, a.zg) : 0, f = s[2] === 'heil' || s[2] === 'da' ? 1 : tatkraft(G, a, ist); s[1] -= dt * f; if (s[4] !== undefined && s[2] === 'fisch') a.r = Math.atan2(s[4] - a.x, s[5] - a.z);
@@ -386,7 +387,7 @@ function neuerTag(G) {
   const v = hatAmt(S, 'wald') ? 6.5 : 4.4; let alt = 0; if (imJahr(S) < 9) for (let i = 0; i < S.bz.length; i++) if (S.bz[i] && S.bz[i] < 100) S.bz[i] = Math.min(100, S.bz[i] + v); for (let i = 0; i < S.bz.length; i++) if (S.bz[i] > 60) alt++; G.neuBaum++;
   const wk = S.wildK = 60 * alt / (S.bz.length * .92 || 1); S.wild = Math.max(1, S.wild + .17 * S.wild * (1 - S.wild / wk)); S.fisch = Math.min(100, S.fisch + .28 * (S.fisch + 3) * (1 - S.fisch / 100));
   if (imJahr(S) > 0 && imJahr(S) < 9) G.W.buesche.forEach((b, i) => { let k = 0; const c = zelle(b.x, b.z); for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const e = c + x + y * N, t = e >= 0 && e < N * N ? G.baumz[e] : -1; if (t >= 0 && S.bz[t] > 40) k++; } S.bb[i] = G.belegt[c] ? 0 : Math.min(12, S.bb[i] + Math.min(3, k * .9)); });
-  for (let i = 0; i < S.pfad.length; i++) if (S.pfad[i]) S.pfad[i] = Math.max(0, S.pfad[i] * .94 - 1);
+  for (let i = 0; i < S.pfad.length; i++) if (S.pfad[i]) S.pfad[i] = Math.max(0, S.pfad[i] * .955 - 1);
   tagesWetter(G);
   // Felder
   const j = imJahr(S);
