@@ -2,7 +2,7 @@
 import{T,U,stoff,holzstoff,gebaeude,ruine,geruest,tanne,birke,kahl,fels,halme,heide,mensch}from'./modelle.js';
 import{N,I,kl,mix,drin,rausch,stunde,jz,wasser,mitte,nacht,mech,K,fertig}from'./kern.js';
 import{zone}from'./mechanik.js';
-const PI=Math.PI,R=3,V=N*R+1,AUS=34;const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const grob=matchMedia('(pointer:coarse)').matches,PI=Math.PI,R=3,V=N*R+1,AUS=34;const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const C=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
 const PAL={
  moor:{nass:C('#241d15'),weich:C('#3d3121'),fest:C('#5a5a34'),hell:C('#6e5a3c'),weg:C('#6b543a'),rand:C('#1c1813'),wasser:'#0d1311',nebel:['#8d8f86','#b39a7c'],dichte:.021,schnee:.18},
@@ -12,9 +12,9 @@ const PAL={
 PAL.grund={...PAL.moor,nebel:['#8b8796','#a88f90'],dichte:.017};
 const TYP=['alle'];
 export function szene(){
- const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.75:2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;document.getElementById('bild').append(ren.domElement);
+ const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});let px=Math.min(devicePixelRatio,grob?1.75:2),bz=0;ren.setPixelRatio(px);ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=!grob;ren.toneMapping=T.ACESFilmicToneMapping;document.getElementById('bild').append(ren.domElement);
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.5,220);sc.fog=new T.FogExp2('#888',.02);sc.background=new T.Color('#888');
- const hemi=new T.HemisphereLight('#cfd8dd','#5a4a38',1),son=new T.DirectionalLight('#fff',2);son.castShadow=true;son.shadow.mapSize.set(2048,2048);son.shadow.bias=-.0006;son.shadow.normalBias=.035;sc.add(hemi,son,son.target);
+ const hemi=new T.HemisphereLight('#cfd8dd','#5a4a38',1),son=new T.DirectionalLight('#fff',2);son.castShadow=true;son.shadow.mapSize.setScalar(grob?1024:2048);son.shadow.bias=-.0006;son.shadow.normalBias=.035;sc.add(hemi,son,son.target);
  const glut=new T.PointLight('#ff8a3c',0,15,1.6);glut.position.set(0,1,0);sc.add(glut);
  const dyn=new T.Group();sc.add(dyn);const mat=holzstoff(),fmat=new T.MeshStandardMaterial({color:'#17130f',emissive:'#ff9d45',emissiveIntensity:0,roughness:.4});
  const mk=(z)=>{const c=document.createElement('canvas');c.width=c.height=128;z(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
@@ -50,9 +50,12 @@ export function szene(){
  const ho=(x,y)=>{const h=hv(x,y);return h+(rausch(x*1.1+3,y*1.1,S.c.seed+31,2)-.5)*(eisig(x,y)||eisig(x-.5,y-.5)||eisig(x+.5,y+.5)?.03:.3)};
  const welt5=()=>S.c.welt=='grund';
  const palette=i=>welt5()&&S.c.variante=='viertel'?(K(S,'winter',i)?PAL.winter:K(S,'berg',i)?PAL.berg:K(S,'moor',i)?PAL.moor:PAL.lehen):welt5()&&S.h[i]>2.2?PAL.berg:P;
+ const r1=new Float32Array(V*V),r2=new Float32Array(V*V);
+ // Rauschen hängt nur am Seed: einmal rechnen, sonst ruckelt das Handy bei jedem Neuzeichnen des Bodens
+ function rauschen(){for(let v=0;v<V;v++)for(let u=0;u<V;u++){const k=v*V+u,x=u/R,y=v/R;r1[k]=rausch(x*1.1+3,y*1.1,S.c.seed+31,2)-.5;r2[k]=rausch(x*.9,y*.9,S.c.seed+77,2)}}
  function boden(){const p=geo.attributes.position,c=geo.attributes.color.array;for(let v=0;v<V;v++)for(let u=0;u<V;u++){const k=v*V+u,x=u/R,y=v/R,tx=kl(x|0,0,N-1),ty=kl(y|0,0,N-1);
-   const fx=x-.5,fy=y-.5,a=kl(Math.floor(fx),0,N-1),b=kl(Math.floor(fy),0,N-1),a1=kl(a+1,0,N-1),b1=kl(b+1,0,N-1),f=kl(fx-a),g=kl(fy-b),l=s=>mix(mix(s[I(a,b)],s[I(a1,b)],f),mix(s[I(a,b1)],s[I(a1,b1)],f),g);
-   const h=ho(x,y),fe=l(S.fest),pf=l(S.pfad),ta=l(S.tau),lo=l(S.locker),i=I(tx,ty),q=palette(i),n=rausch(x*.9,y*.9,S.c.seed+77,2),ei=l(S.eis);p.setY(k,h);
+   const fx=x-.5,fy=y-.5,a=kl(Math.floor(fx),0,N-1),b=kl(Math.floor(fy),0,N-1),a1=kl(a+1,0,N-1),b1=kl(b+1,0,N-1),f=kl(fx-a),g=kl(fy-b),i0=I(a,b),i1=I(a1,b),i2=I(a,b1),i3=I(a1,b1),l=s=>mix(mix(s[i0],s[i1],f),mix(s[i2],s[i3],f),g);
+   const h=hv(x,y)+r1[k]*(eisig(x,y)||eisig(x-.5,y-.5)||eisig(x+.5,y+.5)?.03:.3),fe=l(S.fest),pf=l(S.pfad),ta=l(S.tau),lo=l(S.locker),i=I(tx,ty),q=palette(i),n=r2[k],ei=l(S.eis);p.setY(k,h);
    let r,gg,bb;const mi=(A,B,t)=>{r=mix(A[0],B[0],t);gg=mix(A[1],B[1],t);bb=mix(A[2],B[2],t)},zu=(B,t)=>{r=mix(r,B[0],t);gg=mix(gg,B[1],t);bb=mix(bb,B[2],t)};
    const we=q===PAL.moor||q===PAL.grund?kl((fe-.08)/.75):kl(fe-.1);mi(we<.45?q.nass:q.weich,we<.45?q.weich:q.fest,we<.45?we/.45:(we-.45)/.55);zu(q.hell,kl((n-.45)*2.4)*.75*we);
    if(q===PAL.moor||q===PAL.grund)zu([.12,.045,.07],kl((.42-n)*3)*.35*we);
@@ -62,7 +65,7 @@ export function szene(){
    if(hebt==1&&h>-.05){const z=zone(S,i);zu([[.1,.25,.4],[.35,.3,.12],[.45,.16,.1]][z],.35)}
    c[k*4]=r;c[k*4+1]=gg;c[k*4+2]=bb;c[k*4+3]=kl(schn)}
   p.needsUpdate=geo.attributes.color.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere()}
- let hebt=0;
+ let hebt=0,fort=0;
  const aussen=(x,y)=>{const cx=kl(x,0,N),cy=kl(y,0,N),d=Math.hypot(x-cx,y-cy),n=rausch(x/7+9,y/7,S.c.seed+3)-.45;let h=ho(cx,cy);const berg=S.c.welt=='berg';
   if(berg){if(y<N*.4)h+=d*(S.c.variante=='gipfel'?-.45:.42)+n*d*.5;else if(S.c.variante=='gipfel')h-=d*.5;else h+=n*d*.18+(x<0||x>N?d*.1:0)}else h=mix(h,(n+.12)*2.6,kl(d/5))+kl((d-14)/20)*3.4*(n+.42);return h};
  function rand(){const p=g2.attributes.position,c=g2.attributes.color.array;for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getZ(k),in_=x>1.5&&y>1.5&&x<N-1.5&&y<N-1.5,h=aussen(x,y);p.setY(k,in_?-8:h-.06);const n=rausch(x*.5,y*.5,S.c.seed+77,2),i=I(kl(x|0,0,N-1),kl(y|0,0,N-1)),q=palette(i),t=kl(h*1.4+n*.4);const A=q.weich,B=q.fest;for(let j=0;j<3;j++){let v=mix(A[j],mix(B[j],q.hell[j],kl(n*1.6-.5)),t);if(h<.1)v=mix(q.rand[j],v,kl(h*6+.4));c[k*4+j]=v}c[k*4+3]=1}p.needsUpdate=g2.attributes.color.needsUpdate=true;g2.computeVertexNormals()}
@@ -75,7 +78,7 @@ export function szene(){
   for(let k=0;k<1500;k++){const x=-AUS+h2(k,1)*(N+AUS*2),y=-AUS+h2(k,2)*(N+AUS*2);if(x>-.5&&y>-.5&&x<N+.5&&y<N+.5)continue;const f=rausch(x/5+40,y/5,S.c.seed+9);if(f<.46)continue;const h=aussen(x,y);if(h<.12||h>13)continue;baum(k*7+5000,x,y,h,.7+h2(k,4)*.6,palette(I(kl(x|0,0,N-1),kl(y|0,0,N-1))))}
   for(const a in baeume)baeume[a].forEach((o,z)=>{o.count=n[a+z]||0;o.instanceMatrix.needsUpdate=true});steine.forEach((o,z)=>{o.count=n['s'+z]||0;o.instanceMatrix.needsUpdate=true});gras.forEach((o,z)=>{o.count=n['g'+z]||0;o.instanceMatrix.needsUpdate=true});kraut.count=n.k||0;kraut.instanceMatrix.needsUpdate=true}
  const modell=(typ,s,ru)=>{const k=typ+(ru?'r':'')+(typ=='haus'?s%4:s%2);return cache[k]||(cache[k]=ru?ruine(typ,s%2):gebaeude(typ,typ=='haus'?s%4:s%2))};const geru={};
- function haeuser(){const da=new Set();for(const b of S.b){da.add(b.id);let o=bm.get(b.id);const art=(b.ruine?'r':'')+b.typ;if(o&&o.art!=art){dyn.remove(o);o=null}if(!o){o=new T.Group();o.art=art;const m=modell(b.typ,b.id,b.ruine),k=new T.Mesh(m.a,mat);k.castShadow=k.receiveShadow=true;o.k=new T.Group();o.k.add(k);if(m.f){o.f=new T.Mesh(m.f,fmat.clone());o.k.add(o.f)}o.add(o.k);const[x,y]=mitte(b);let dreh=0;if(b.typ!='feuer'&&b.typ!='pfahl'){const[fx,fy]=mitte(S.b[0]),w=Math.atan2(fx-x,fy-y);dreh=b.typ=='halle'||b.typ=='feld'?Math.round(w/PI*2)*PI/2:Math.round(w/PI*4)*PI/4+(h2(b.id,2)-.5)*.16}o.k.rotation.y=dreh;o.rauch=m.rauch;o.kx=(h2(b.id,5)-.5);o.kz=(h2(b.id,6)-.5);bm.set(b.id,o);dyn.add(o)}
+ function haeuser(){const da=new Set();for(const b of S.b){da.add(b.id);let o=bm.get(b.id);const art=(b.ruine?'r':'')+b.typ+b.x+','+b.y;if(o&&o.art!=art){dyn.remove(o);o=null}if(!o){o=new T.Group();o.art=art;const m=modell(b.typ,b.id,b.ruine),k=new T.Mesh(m.a,mat);k.castShadow=k.receiveShadow=true;o.k=new T.Group();o.k.add(k);if(m.f){o.f=new T.Mesh(m.f,fmat.clone());o.k.add(o.f)}o.add(o.k);const[x,y]=mitte(b);let dreh=0;if(b.typ!='feuer'&&b.typ!='pfahl'){const[fx,fy]=mitte(S.b[0]),w=Math.atan2(fx-x,fy-y);dreh=b.typ=='halle'||b.typ=='feld'?Math.round(w/PI*2)*PI/2:Math.round(w/PI*4)*PI/4+(h2(b.id,2)-.5)*.16}o.k.rotation.y=dreh;o.rauch=m.rauch;o.kx=(h2(b.id,5)-.5);o.kz=(h2(b.id,6)-.5);bm.set(b.id,o);dyn.add(o)}
    if(b.bau<1&&!b.ruine&&!o.g){const g=b.g;geru[g]=geru[g]||geruest(g);o.g=new T.Mesh(geru[g],mat);o.g.castShadow=true;o.add(o.g)}if(b.bau>=1&&o.g){o.remove(o.g);o.g=null}}
   for(const[id,o]of bm)if(!da.has(id)){dyn.remove(o);bm.delete(id)}}
  const KLEID=['#7a4a35','#4f5a64','#6b6340','#5b3f4d','#8a6a3c','#3f5548','#71584a','#8c7a5e'].map(c=>new T.Color(c)),TRAG={holz:'#8a6846',torf:'#2f231a',essen:'#8d4a3a',stein:'#918c85'};
@@ -95,13 +98,16 @@ export function szene(){
   const ziel=S.c.welt=='winter'?.95:S.temp<3?.16+kl((1-S.temp)/9)*.72:P.schnee*(S.temp<8?.6:0);U.schnee.value+=(ziel-U.schnee.value)*Math.min(1,dt*.35);U.nass.value+=((S.wetter&&S.wetter.art=='regen'?1:P===PAL.moor?.45:.1)-U.nass.value)*Math.min(1,dt*.5);return{tag,daem}}
  const lampen=[];
  return{ren,cam,sc,blick,anzeige,hv,
-  neu(s){S=s;P=PAL[S.c.welt];for(const[,o]of bm)dyn.remove(o);bm.clear();sc.fog.density=P.dichte;U.schnee.value=S.c.welt=='winter'?.95:S.temp<3?.16+kl((1-S.temp)/9)*.72:P.schnee;boden();rand();wald();haeuser();const[x,y]=mitte(S.b[0]);Object.assign(blick,{x,y,zx:x,zy:y});neuB=0;S._boden=S._dreck=S._baum=0},
+  neu(s){S=s;P=PAL[S.c.welt];for(const[,o]of bm)dyn.remove(o);bm.clear();sc.fog.density=P.dichte;U.schnee.value=S.c.welt=='winter'?.95:S.temp<3?.16+kl((1-S.temp)/9)*.72:P.schnee;rauschen();boden();rand();wald();haeuser();const[x,y]=mitte(S.b[0]);Object.assign(blick,{x,y,zx:x,zy:y});neuB=0;S._boden=S._dreck=S._baum=0},
   zonen(an){if(hebt!=an){hebt=an;boden()}},
-  geist(typ,x,y,ok,r){if(!typ){geist.visible=false;return}if(gtyp!=typ){if(gmod)geist.remove(gmod);gmod=new T.Mesh(modell(typ,0).a,gmat);geist.add(gmod);gtyp=typ}const g=typ=='feld'||typ=='halle'?3:2;geist.visible=true;geist.position.set(x+g/2,Math.max(hv(x+g/2,y+g/2),0)+.04,y+g/2);gfl.scale.set(g,1,g);gfl.material.color.set(ok?'#8fd08a':'#e0553d');gmat.color.set(ok?'#fff':'#ff9b86');gr.visible=!!r;if(r)gr.scale.set(r,1,r)},
+  geist(typ,x,y,ok,r,id=0){fort=id;if(!typ){geist.visible=false;return}if(gtyp!=typ){if(gmod)geist.remove(gmod);gmod=new T.Mesh(modell(typ,0).a,gmat);geist.add(gmod);gtyp=typ}const g=typ=='feld'||typ=='halle'?3:2;geist.visible=true;geist.position.set(x+g/2,Math.max(hv(x+g/2,y+g/2),0)+.04,y+g/2);gfl.scale.set(g,1,g);gfl.material.color.set(ok?'#8fd08a':'#e0553d');gmat.color.set(ok?'#fff':'#ff9b86');gr.visible=!!r;if(r)gr.scale.set(r,1,r)},
   ring(o){if(!o){ring.visible=false;return}ring.visible=true;if(o.g){const[x,y]=mitte(o);ring.position.set(x,hv(x,y)+.08,y);ring.scale.setScalar(o.g*.72)}else{const v=o._v||o;ring.position.set(v.x,ho(v.x,v.y)+.05,v.y);ring.scale.setScalar(.34)}},
   groesse(){const w=innerWidth,h=innerHeight;ren.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?42:34;cam.updateProjectionMatrix()},
   strahl(px,py){const r=new T.Raycaster();r.setFromCamera(new T.Vector2(px/innerWidth*2-1,1-py/innerHeight*2),cam);const o=r.ray.origin,d=r.ray.direction;let haus=null;for(let t=2;t<130;t+=.14){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(x<0||z<0||x>=N||z>=N)continue;const h=Math.max(hv(x,z),-.07);const b=S.bau[I(x|0,z|0)]&&S._b.get(S.bau[I(x|0,z|0)]);if(!haus&&b&&y<h+(b.typ=='halle'?1.6:b.typ=='feld'?.15:.95)*Math.max(.2,b.bau)*(1-b.sink*.7))haus=b;if(y<=h)return{x,y:z,haus}}return null},
-  person(px,py){let best=null,m=24;const v=new T.Vector3();for(const r of S.l){if(r.tut&&r.tut.art=='schlaf'&&r.heim)continue;const o=r._v||r;v.set(o.x,ho(o.x,o.y)+.35,o.y).project(cam);const d=Math.hypot((v.x+1)/2*innerWidth-px,(1-v.y)/2*innerHeight-py);if(d<m){m=d;best=r}}return best},
+  schirm(x,y){const v=new T.Vector3(x,Math.max(hv(x,y),0),y).project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},
+  // Schafft das Gerät die Bildrate nicht, etwas gröber zeichnen
+  groeber(){if(px<=1)return false;px=Math.max(1,px-.25);ren.setPixelRatio(px);return true},
+  person(px,py,m=24){let best=null;const v=new T.Vector3();for(const r of S.l){if(r.tut&&r.tut.art=='schlaf'&&r.heim)continue;const o=r._v||r;v.set(o.x,ho(o.x,o.y)+.35,o.y).project(cam);const d=Math.hypot((v.x+1)/2*innerWidth-px,(1-v.y)/2*innerHeight-py);if(d<m){m=d;best=r}}return best},
   rutsch(weg){for(const w of weg)for(let k=0;k<3;k++){const x=w%N+Math.random(),y=(w/N|0)+Math.random();puff(x,hv(x,y)+.3,y,2.2,'#8d8373',.7,3)}},
   bild(dt){zeit+=dt;U.zeit.value=zeit;neuB-=dt;if(neuB<=0&&(S._boden||S._dreck||S._tag)){boden();S._boden=0;S._tag=0;neuB=.9}if(S._dreck||S._baum){wald();S._baum=0}haeuser();S._dreck=0;
    const f=Math.min(1,dt*9);blick.x+=(blick.zx-blick.x)*f;blick.y+=(blick.zy-blick.y)*f;blick.d+=(blick.zd-blick.d)*f;blick.w+=(blick.zw-blick.w)*f;const nei=mix(.62,1.02,kl((blick.d-8)/34)),bh=Math.max(0,hv(kl(blick.x,0,N),kl(blick.y,0,N)));blick.h=blick.h===undefined?bh:blick.h+(bh-blick.h)*f;
@@ -109,7 +115,7 @@ export function szene(){
    const{tag}=licht(dt),q=kl(blick.d*.95,14,38),sk=son.shadow.camera;if(Math.abs(sk.right-q)>1){sk.left=-q;sk.right=q;sk.top=q;sk.bottom=-q;sk.near=1;sk.far=80;sk.updateProjectionMatrix()}
    wt.offset.set(zeit*.006,zeit*.004);personen(dt);
    let ns=0;schein.p.fill(-99);lichter.p.fill(-99);const dunkel=1-tag;let nl=0;
-   for(const b of S.b){const o=bm.get(b.id);if(!o)continue;const[x,y]=mitte(b),h=Math.max(hv(x,y),-.02);o.position.set(x,h+.05-b.sink*1.15,y);o.rotation.set(o.kx*b.sink*.5,0,o.kz*b.sink*.5);if(!b.ruine)o.k.scale.y=b.bau<1?Math.max(.1,b.bau):1;if(o.g){o.g.position.y=0}
+   for(const b of S.b){const o=bm.get(b.id);if(!o)continue;const[x,y]=mitte(b),h=Math.max(hv(x,y),-.02);o.visible=b.id!=fort;o.position.set(x,h+.05-b.sink*1.15,y);o.rotation.set(o.kx*b.sink*.5,0,o.kz*b.sink*.5);if(!b.ruine)o.k.scale.y=b.bau<1?Math.max(.1,b.bau):1;if(o.g){o.g.position.y=0}
     const an=fertig(b)&&(b.typ=='haus'?(b.n||S.l.some(r=>r.heim==b.id)):b.typ=='halle'||b.arb.length),nachts=b.typ=='haus'||b.typ=='halle';if(o.f){const z=an&&(nachts?dunkel>.35:dunkel>.2&&!nacht(S)||b.typ=='grube')?(2.6+Math.sin(zeit*7+b.id)*.25)*Math.max(.5,dunkel):0;o.f.material.emissiveIntensity+=(z-o.f.material.emissiveIntensity)*Math.min(1,dt*3);if(z>.4&&ns<80){schein.p.set([x,h+.35,y],ns*3);ns++;if(S.c.stufe&&mech(S,'moor')&&nl<60){const s=S.b[0],mx=mitte(s)[0];/* Lichter unter Wasser */const wx=x+Math.sin(b.id)*7,wy=y+Math.cos(b.id*1.7)*7;if(drin(wx|0,wy|0)&&wasser(S,I(wx|0,wy|0))){lichter.p.set([wx,-.05,wy],nl*3);nl++}}}}
     const br=b.typ=='haus'?b.brennt||(S.temp<11&&an&&b.heizt):b.typ=='feuer'?1:b.typ=='grube'||b.typ=='rauch'||b.typ=='werk'||b.typ=='heiler'?b.arb.length&&!nacht(S):b.typ=='halle'&&S.temp<11;if(br&&o.rauch&&fertig(b)&&Math.random()<dt*(b.typ=='feuer'?2.2:1.1)){const c=Math.cos(o.k.rotation.y),s=Math.sin(o.k.rotation.y),[rx,ry,rz]=o.rauch;puff(x+rx*c+rz*s,o.position.y+ry,y-rx*s+rz*c,b.typ=='feuer'?.9:.6,'#c8c2ba',.42)}}
    if(S.c.variante=='wander'&&Math.random()<dt*14){const x=S.front+(Math.random()-.5)*6,y=Math.random()*N;if(x>0&&x<N)puff(x,hv(x,y)+.2,y,2.4,'#e4e6e6',.5,4)}
@@ -120,4 +126,4 @@ export function szene(){
    const art=S.wetter&&S.wetter.art,sch=S.temp<1&&(S.c.welt=='winter'||art),an=art=='schnee'?1500:sch?420:0;schnee.o.visible=an>0;if(an){const p=schnee.p,wi=art=='schnee'||art=='sturm'?4.5:.6;for(let i=0;i<an;i++){const k=i*3;p[k]+=dt*(wi+Math.sin(zeit+i)*.4);p[k+1]-=dt*(1.1+(i%7)*.12);p[k+2]+=dt*wi*.3;const L=24;p[k]=((p[k]-blick.x+L*50)%L+L)%L-L/2+blick.x;p[k+2]=((p[k+2]-blick.y+L*50)%L+L)%L-L/2+blick.y;const u=blick.h||0;if(p[k+1]<u-.5||p[k+1]>u+14)p[k+1]=u+Math.random()*13}schnee.g.setDrawRange(0,an);schnee.g.attributes.position.needsUpdate=true}
    const rn=(art=='regen'||art=='sturm')&&S.temp>=1;regen.visible=rn;if(rn){for(let i=0;i<900;i++){const k=i*6;const u=(h2(i,1)*24+zeit*(art=='sturm'?7:2))%24-12+blick.x,v=h2(i,2)*24-12+blick.y,h=(blick.h||0)+13-((h2(i,3)*13+zeit*15)%13);rp[k]=u;rp[k+1]=h;rp[k+2]=v;rp[k+3]=u-(art=='sturm'?.24:.07);rp[k+4]=h+.5;rp[k+5]=v}rg.attributes.position.needsUpdate=true}
    if(mech(S,'berg')){let n=0;for(let i=0;i<N*N&&n<140;i+=3){if(S.locker[i]<.35||S.h[i]<0)continue;const g=S.schwere[zone(S,i)];if(g>.95)continue;const x=i%N+h2(i,4),y=(i/N|0)+h2(i,5);D.position.set(x,ho(x,y)+.15+(1-g)*(1+h2(i,6))*(1+.25*Math.sin(zeit*.8+i)),y);D.rotation.set(zeit*.2+i,zeit*.13,0);D.scale.setScalar(.12+h2(i,7)*.2);D.updateMatrix();schweb.setMatrixAt(n++,D.matrix)}schweb.count=n;schweb.instanceMatrix.needsUpdate=true}else schweb.count=0;
-   ren.render(sc,cam)},ruhig}}
+   if(grob&&bz++%3==0)ren.shadowMap.needsUpdate=true;ren.render(sc,cam)},ruhig}}

@@ -85,8 +85,15 @@ export function pruef(S,typ,x,y){const d=BAU[typ],g=d.g;if(!frei(S,x,y,g))return
  return''}
 const umkreis=(x,y,g,r)=>{const a=[],cx=x+g/2,cy=y+g/2;for(let b=Math.floor(cy-r);b<=cy+r;b++)for(let c=Math.floor(cx-r);c<=cx+r;c++)if(drin(c,b)&&Math.hypot(c+.5-cx,b+.5-cy)<=r)a.push(I(c,b));return a};
 export function bauen(S,typ,x,y,gratis){const f=pruef(S,typ,x,y);if(f)return f;const k=preis(S,typ);if(!gratis){if(!kann(S,k))return'Dafür reicht das Material nicht.';zahle(S,k)}
- {let lo=9e9,hi=-9e9;for(const i of kacheln({x,y,g:BAU[typ].g})){lo=Math.min(lo,S.h[i]);hi=Math.max(hi,S.h[i])}if(hi-lo>.2&&lo>=0){eben(S,x,y,BAU[typ].g);S._boden=1}}
- const b=roh(S,typ,x,y);let hz=0;for(const i of kacheln(b)){if(S.baum[i]>.2)hz+=S.baum[i];S.baum[i]=0}S.res.holz+=Math.round(hz);b.bau=.001;return''}
+ const b=roh(S,typ,x,y);platzmachen(S,b);b.bau=.001;return''}
+function platzmachen(S,b){let lo=9e9,hi=-9e9,hz=0;const a=kacheln(b);for(const i of a){lo=Math.min(lo,S.h[i]);hi=Math.max(hi,S.h[i])}if(hi-lo>.2&&lo>=0){eben(S,b.x,b.y,b.g);S._boden=1}
+ for(const i of a){if(S.baum[i]>.2)hz+=S.baum[i];S.baum[i]=0}S.res.holz+=Math.round(hz)}
+// Versetzen: nur im Bau und in den ersten Tagen danach. Ginge es immer, wäre der Grund unter dem Dorf egal.
+export const NEUZEIT=3;
+export const nochNeu=(S,b)=>b.typ=='feuer'||b.ruine?0:b.bau<1?NEUZEIT:b.neu===undefined?0:Math.max(0,NEUZEIT-(S.t-b.neu));
+export function pruefVersetzen(S,b,x,y){if(x==b.x&&y==b.y)return'';const a=kacheln(b);for(const i of a)S.bau[i]=0;const f=pruef(S,b.typ,x,y);for(const i of a)S.bau[i]=b.id;return f}
+export function versetzen(S,b,x,y){if(!nochNeu(S,b))return'Das steht schon zu lange.';if(x==b.x&&y==b.y)return'';const f=pruefVersetzen(S,b,x,y);if(f)return f;
+ for(const i of kacheln(b))S.bau[i]=0;b.x=x;b.y=y;for(const i of kacheln(b))S.bau[i]=b.id;platzmachen(S,b);b.leer=0;for(const r of S.l)if(r.tut&&r.tut.b==b.id){r.tut=null;r.weg=null}S._dreck=S._boden=1;return''}
 export function abreissen(S,b){const a=b.ruine?.45:b.bau<1?1:S.c.variante=='wander'?.9:.5,k=preis(S,b.typ);for(const r in k)S.res[r]+=Math.round(k[r]*a);entfernen(S,b)}
 export const hebKosten=(S,b)=>({holz:Math.round((4+b.g*1.5)*(1+b.hub*.4)),stein:b.hub?2:0});
 export const repKosten=(S,b)=>({holz:Math.max(1,Math.ceil((1-b.zust)*(BAU[b.typ].k.holz||10)*.5))});
@@ -148,7 +155,7 @@ function ausfuehren(S,r){const a=r.tut,b=a.b?finde(S,a.b):null,k=kraft(S,r,b);
  else if(a.art=='tu'&&b){ernten(S,r,b,a.i,k);r.tut=null}
  else r.tut=null}
 const DAUER={bau:.05,holz:.075,torf:.07,sammler:.085,steg:.09,feld:.08,grube:.12,stein:.1};
-function gebaut(S,b){b.bau=1;S._dreck=1;if(b.typ=='pfahl'){for(const i of kacheln(b)){if(S.h[i]<.12)S.h[i]=.12;S.fest[i]=Math.max(S.fest[i],.9)}for(const m of mechs(S))MECH[m].pfahl&&MECH[m].pfahl(S,b);entfernen(S,b);S._boden=1;return}
+function gebaut(S,b){b.bau=1;b.neu=S.t;S._dreck=1;if(b.typ=='pfahl'){for(const i of kacheln(b)){if(S.h[i]<.12)S.h[i]=.12;S.fest[i]=Math.max(S.fest[i],.9)}for(const m of mechs(S))MECH[m].pfahl&&MECH[m].pfahl(S,b);entfernen(S,b);S._boden=1;return}
  sag(S,`${BAU[b.typ].name} fertig.`,'gut',mitte(b));wohnen(S);mods(S);const pl=BAU[b.typ].plaetze;if(pl)for(let i=0;i<Math.min(2,pl);i++)if(ledig(S).length>1)zuweisen(S,b,1)}
 function ernten(S,r,b,i,k){let n=k,w=BAU[b.typ].gibt;const ort=i>=0?i:I(b.x,b.y);
  if(b.typ=='holz'){if(S.baum[i]<=.3)return;S.baum[i]-=.34;if(S.baum[i]<.3){S.baum[i]=0;for(const m of mechs(S))MECH[m].gefaellt&&MECH[m].gefaellt(S,i)}n*=1.15*S.mods.holz;S._baum=1}
