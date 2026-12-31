@@ -1,0 +1,4 @@
+import http from'http';import fs from'fs';import path from'path';import{chromium}from'playwright';export const W=path.resolve(import.meta.dirname,'../..');const A={js:'text/javascript',json:'application/json',html:'text/html',webp:'image/webp'};
+export const start=()=>new Promise(r=>{const s=http.createServer((q,a)=>{const f=W+decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html');if(!fs.existsSync(f)){a.writeHead(404);return a.end()}a.writeHead(200,{'content-type':A[f.split('.').pop()]||'text/plain'});a.end(fs.readFileSync(f))}).listen(0,()=>r({url:`http://localhost:${s.address().port}/`,zu:()=>s.close()}))});
+export const browser=()=>chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+export const stand={v:1,erg:{},vers:{},tage:[],ehren:{},reihe:0,alles:1};

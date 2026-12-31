@@ -108,8 +108,8 @@
      "titel": "Nie sie selbst",
      "fakt": "Die Chiffriermaschine Enigma konnte einen Buchstaben nie als sich selbst verschlüsseln. Genau das half beim Knacken.",
      "quelle": {
-      "name": "Krybombe: Enigma",
-      "url": "https://deepfakes.fit.vut.cz/krybombe/guide/enigma"
+      "name": "Humboldt-Universität Berlin: The Enigma machine",
+      "url": "https://people.physik.hu-berlin.de/~palloks/js/enigma/index_en.html"
      }
     },
     {
@@ -126,8 +126,8 @@
     "titel": "Hin und zurück",
     "fakt": "Bei der Enigma war Entschlüsseln dasselbe wie Verschlüsseln: gleiche Einstellung, gleiche Tasten.",
     "quelle": {
-     "name": "Krybombe: Enigma",
-     "url": "https://deepfakes.fit.vut.cz/krybombe/guide/enigma"
+     "name": "Humboldt-Universität Berlin: The Enigma machine",
+     "url": "https://people.physik.hu-berlin.de/~palloks/js/enigma/index_en.html"
     }
    }
   },
@@ -159,7 +159,7 @@
     {
      "bereich": "himmel",
      "titel": "Post vom Mond",
-     "fakt": "Auf dem Mond liegen fünf Spiegelfelder. Laserpulse von der Erde messen damit seinen Abstand auf etwa einen Millimeter.",
+     "fakt": "Seit 1969 liegen Spiegelfelder auf dem Mond. Laserpulse von der Erde messen damit seinen Abstand auf etwa einen Millimeter.",
      "quelle": {
       "name": "Eos: Seeing the light",
       "url": "https://eos.org/features/seeing-the-light"
@@ -285,7 +285,7 @@
      "fakt": "Der Pont du Gard wurde ganz ohne Mörtel gebaut.",
      "quelle": {
       "name": "World History Encyclopedia: Pont du Gard",
-      "url": "https://www.worldhistory.org/image/125/the-odyssey/"
+      "url": "https://www.worldhistory.org/image/125/the-roman-aqueduct-of-pont-du-gard/"
      }
     },
     {
@@ -308,11 +308,11 @@
     }
    ],
    "meister": {
-    "titel": "Ein Drittel Promille",
-    "fakt": "Der Aquädukt von Nîmes fiel im Mittel nur etwa 34 Zentimeter pro Kilometer.",
+    "titel": "Ein Viertel Promille",
+    "fakt": "Der Aquädukt von Nîmes fällt im Mittel nur etwa 25 Zentimeter pro Kilometer. Das reichte fürs Wasser.",
     "quelle": {
-     "name": "World History Encyclopedia: Pont du Gard",
-     "url": "https://www.worldhistory.org/image/125/the-odyssey/"
+     "name": "Pont du Gard: The monument",
+     "url": "https://pontdugard.fr/en/discover/monument"
     }
    }
   },
@@ -425,8 +425,8 @@
      "titel": "Achtundachtzig",
      "fakt": "In 88 Sternbilder teilt die Astronomie den ganzen Himmel. Die Liste gilt seit 1922.",
      "quelle": {
-      "name": "IAU-Sternbilder",
-      "url": "https://www.wikipedia.org/wiki/Constellation"
+      "name": "IAU: The Constellations",
+      "url": "https://iau.org/Iau/Science/What-we-do/The-Constellations.aspx"
      }
     },
     {
@@ -549,8 +549,8 @@
     "titel": "Nur die Reihenfolge zählt",
     "fakt": "Die Mohs-Skala sagt, welches Mineral härter ist, aber nicht um wie viel. Korund (9) ist doppelt so hart wie Topas (8).",
     "quelle": {
-     "name": "Wikibooks: Hardness",
-     "url": "https://en.wikibooks.org/wiki/Identifying_Rocks_and_Minerals/Hardness"
+     "name": "Wikipedia: Mohs scale",
+     "url": "https://en.wikipedia.org/wiki/Mohs_scale"
     }
    }
   },
@@ -690,8 +690,8 @@
     "titel": "Kratzen seit 300 v. Chr.",
     "fakt": "Minerale nach ihrer Ritzhärte zu vergleichen beschrieb schon Theophrast um 300 v. Chr.",
     "quelle": {
-     "name": "National Park Service: Mohs",
-     "url": "https://www.nps.gov/articles/mohs-hardness-scale.htm"
+     "name": "Wikipedia: Mohs scale",
+     "url": "https://en.wikipedia.org/wiki/Mohs_scale"
     }
    }
   },
@@ -725,8 +725,8 @@
      "titel": "Hundertfünfzig",
      "fakt": "So viele stabile Beziehungen soll ein Mensch laut Robin Dunbar pflegen können. Die Zahl ist umstritten.",
      "quelle": {
-      "name": "Wikipedia: Dunbar’s number",
-      "url": "https://en.wikipedia.com/wiki/Monkeysphere"
+      "name": "Universität Stockholm: Dunbar’s number",
+      "url": "https://www.su.se/english/news/articles/2021-05-05-new-study-deconstructs-dunbars-number---yes-you-can-have-more-than-150-friends"
      }
     }
    ],
@@ -776,10 +776,10 @@
    ],
    "meister": {
     "titel": "Der große Mond",
-    "fakt": "Tief am Horizont wirkt der Mond riesig. Sein Bild auf der Netzhaut ist dabei kaum anders.",
+    "fakt": "Tief am Horizont wirkt der Mond riesig. Gemessen ist er dort genauso groß wie hoch oben.",
     "quelle": {
-     "name": "Wikipedia: Geometrical-optical illusions",
-     "url": "https://wikipedia.com/wiki/Geometrical-optical_illusion"
+     "name": "Kaufman und Kaufman 2000, PNAS",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC26692"
     }
    }
   }
@@ -851,8 +851,8 @@
    "bedingung": "Hole fünfundzwanzigmal Gold.",
    "fakt": "Korund ist in der Mohs-Skala die 9. Rubin und Saphir sind Korund.",
    "quelle": {
-    "name": "Wikibooks: Hardness",
-    "url": "https://en.wikibooks.org/wiki/Identifying_Rocks_and_Minerals/Hardness"
+    "name": "Wikipedia: Mohs scale",
+    "url": "https://en.wikipedia.org/wiki/Mohs_scale"
    }
   },
   {
