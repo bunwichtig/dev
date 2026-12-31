@@ -1,7 +1,7 @@
 // Rechenkern ohne Grafik: Welt, Leute, Wege, Wirtschaft, Jahr, Dorfrat. Läuft im Browser und in Node.
-import { TAG, JAHR, KARTE, ZELLE, N, WARE, ESSEN, RANG, BAU, HINTERHOF, FRUCHT, AMT, AMT_PAUSE, RATION, STUFE, WETTER, RAT, VOR, NACH } from './daten.js';
+import { TAG, JAHR, KARTE, ZELLE, N, WARE, ESSEN, RANG, BAU, HINTERHOF, FRUCHT, AMT, AMT_PAUSE, RATION, STUFE, OMEN, WETTER, RAT, VOR, NACH } from './daten.js';
 
-export const VERSION = 1, SCHRITT = .25;
+export const VERSION = 2, SCHRITT = .25;
 const klemm = (v, a, b) => v < a ? a : v > b ? b : v, abst = (a, b, c, d) => Math.hypot(a - c, b - d);
 export const zelle = (x, z) => klemm(x / ZELLE | 0, 0, N - 1) + N * klemm(z / ZELLE | 0, 0, N - 1);
 
@@ -47,13 +47,14 @@ export function welt(seed) {
 }
 
 /* ---------- Neues Spiel ---------- */
-export function neu(seed = 1, stufe = 'normal') {
+export function neu(seed = 1, stufe = 'einfach') {
+  if (!Object.hasOwn(STUFE, stufe)) stufe = 'einfach';
   const W = welt(seed), f = STUFE[stufe].start, S = {
     v: VERSION, seed, stufe, t: 0, tempo: 1, rs: seed * 7919 + 13, id: 1, silber: Math.round(30 * f), rang: 0, stimmung: 60, fakt: [], ration: 'normal', trauer: 0, freude: 0,
     res: Object.fromEntries(Object.keys(WARE).map(k => [k, 0])), geb: [], leute: [], fam: [],
     bz: new Uint8Array(W.baeume.length), bb: new Uint8Array(W.buesche.length).fill(8), pfad: new Uint8Array(N * N), boden: W.fert.slice(), vm: W.vork.map(v => v.menge),
     wild: 45, fisch: 90, wetter: 'klar', temp: 8, vor: [], hunger: 0, frost: 0, vielfalt: 0,
-    spieler: {}, rat: null, letztRat: '', log: [], handel: {}, grenze: { holz: 80, scheite: 200, bretter: 50, stein: 60, erz: 20, werkzeug: 20, felle: 30, kleidung: 40, kraeuter: 25, mehl: 50 }, bilanz: {}, stat: { tote: 0, geb: 0, zu: 0 }, feldruf: -1, damm: -1
+    spieler: {}, rat: null, letztRat: '', log: [], handel: {}, grenze: { holz: 80, scheite: 200, bretter: 50, stein: 60, erz: 20, werkzeug: 20, felle: 30, kleidung: 40, kraeuter: 25, mehl: 50 }, bilanz: {}, stat: { tote: 0, geb: 0, zu: 0 }, feldruf: -1, damm: -1, omen: { winter: 0, ernte: '' }
   };
   W.baeume.forEach((b, i) => S.bz[i] = 60 + 40 * hash(i, 3, seed));
   const G = fertigG(S, W);
@@ -98,6 +99,7 @@ const hat = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
 
 /* ---------- Helfer ---------- */
 export const tag = S => S.t / TAG | 0, imJahr = S => tag(S) % JAHR, jahr = S => tag(S) / JAHR | 0, jz = S => imJahr(S) / 3 | 0;
+export const regel = S => STUFE[S.stufe] || STUFE.einfach; // alle Werte der Schwierigkeit
 export const uhr = S => { const u = S.t % TAG / TAG; return u < .75 ? 5 + u / .75 * 16 : (21 + (u - .75) / .25 * 8) % 24; };
 export const nacht = S => S.t % TAG / TAG >= .75;
 export const erw = a => a.a >= 14, geb = (S, id) => S.geb.find(g => g.id === id);
@@ -295,17 +297,18 @@ export function tatkraft(G, a, g) { // Arbeitstempo eines Menschen, alle Einflü
   return a.g < 40 ? f * .6 : f;
 }
 const lade = (a, r, n) => { if (n > 0) a.tr = { r, n }; };
+const fang = (G, n) => { const v = n * regel(G.S).fang, g = Math.floor(v); return g + (G.z() < v - g ? 1 : 0); }; // Beeren, Fisch und Fleisch je Gang
 const TUN = {
   faell(G, a, i) { G.S.bz[i] = 0; G.neuBaum++; lade(a, 'holz', 4); }, pflanz(G, a, i) { G.S.bz[i] = 1; G.neuBaum++; }, kraut(G, a) { lade(a, 'kraeuter', 2); },
-  beere(G, a, i) { const n = Math.min(6, G.S.bb[i]); G.S.bb[i] -= n; lade(a, 'beeren', n); },
-  jagd(G, a) { const S = G.S; if (S.wild < 2) return; S.wild--; lade(a, 'fleisch', 8); einlagern(S, 'felle', 1); },
-  fisch(G, a) { const S = G.S, n = Math.round(2 + 4 * S.fisch / 100); S.fisch = Math.max(0, S.fisch - 1); lade(a, 'fisch', n); },
+  beere(G, a, i) { const n = Math.min(6, G.S.bb[i]); G.S.bb[i] -= n; lade(a, 'beeren', fang(G, n)); },
+  jagd(G, a) { const S = G.S; if (S.wild < 2) return; S.wild--; lade(a, 'fleisch', fang(G, 8)); einlagern(S, 'felle', 1); },
+  fisch(G, a) { const S = G.S, n = fang(G, 2 + 4 * S.fisch / 100); S.fisch = Math.max(0, S.fisch - 1); lade(a, 'fisch', n); },
   stein(G, a, i) { const S = G.S; S.vm[i] -= 4; lade(a, 'stein', 4); }, erz(G, a, i) { G.S.vm[i] -= 2; lade(a, 'erz', 2); },
   heil(G, a, id) { const p = G.S.leute.find(p => p.id === id); a.tr = null; if (p) { p.k = 0; p.g = Math.min(100, p.g + 15); p.q = []; } }, da() { },
   rez(G, a, id, m) { const g = geb(G.S, id); if (!g) return; const R = BAU[g.typ].rez; for (const r in R.ein) m = Math.min(m, Math.floor((g.ein[r] || 0) / R.ein[r])); if (m < 1) return; for (const r in R.ein) g.ein[r] -= R.ein[r] * m; const r = Object.keys(R.aus)[0]; lade(a, r, R.aus[r] * m); },
   bau(G, a, id, _, s) { const g = geb(G.S, id); if (!g || g.f >= 1) return; g.f = Math.min(matGrad(g), g.f + s / bedarf(g).w); if (g.f >= .999) fertigBau(G, g); },
   saat(G, a, id, n) { const g = geb(G.S, id); if (!g || g.ph !== 0) return; g.arb = Math.min(einh(g), g.arb + n); if (g.arb >= einh(g)) gesaet(G, g); },
-  ernte(G, a, id, n) { const g = geb(G.S, id); if (!g || g.ph !== 2) return; const ziel = einh(g) * g.saat, m = Math.min(n, ziel - g.arb); g.arb += m; const je = (g.fr === 'korn' ? 2.6 : 2.9) * (g.bo / 70) * klemm(g.wu / 100, .1, 1.15); g.rest = (g.rest || 0) + m * je; const k = Math.floor(g.rest); g.rest -= k; g.ertrag = (g.ertrag || 0) + k; lade(a, g.fr === 'korn' ? 'korn' : 'gemuese', k); if (g.arb >= ziel - .01) { g.ph = 3; melde(G, 'Acker abgeerntet: ' + g.ertrag + ' ' + (g.fr === 'korn' ? 'Korn' : 'Gemüse') + '.', 'gut', g.x, g.z); } }
+  ernte(G, a, id, n) { const g = geb(G.S, id); if (!g || g.ph !== 2) return; const ziel = einh(g) * g.saat, m = Math.min(n, ziel - g.arb); g.arb += m; const je = ertrag(G.S, g) * (g.bo / 70) * klemm(g.wu / 100, .1, 1.15); g.rest = (g.rest || 0) + m * je; const k = Math.floor(g.rest); g.rest -= k; g.ertrag = (g.ertrag || 0) + k; lade(a, g.fr === 'korn' ? 'korn' : 'gemuese', k); if (g.arb >= ziel - .01) { g.ph = 3; melde(G, 'Acker abgeerntet: ' + g.ertrag + ' ' + (g.fr === 'korn' ? 'Korn' : 'Gemüse') + '.', 'gut', g.x, g.z); } }
 };
 function gesaet(G, g) { const S = G.S, v = (g.fr === 'korn' ? 20 : 8) * (hatAmt(S, 'feld') ? .75 : 1); g.saat = g.arb / einh(g); g.ph = 1; g.arb = 0; g.ertrag = 0; g.wu = 0; g.bo = bodenVon(S, g); jedeZelle(g.x, g.z, g.w, g.b, g.t, c => S.boden[c] = Math.max(5, S.boden[c] - v * g.saat)); }
 function fertigBau(G, g) {
@@ -336,10 +339,12 @@ function person1(G, a, dt) {
 }
 
 /* ---------- Der Tag ---------- */
-function wuerfelWetter(G, d) { const S = G.S, m = d % JAHR, r = G.z(), T = [7, 11, 14, 18, 22, 20, 14, 9, 5, -2, -6, -2][m], t = Math.round(T + (G.z() - .5) * 6 + STUFE[S.stufe].temp * (m > 8 || m < 2 ? 1 : .3)); let w = r < .42 ? 'klar' : r < .72 ? 'regen' : r < .82 ? 'sturm' : r < .92 ? 'nebel' : 'klar'; if (m > 2 && m < 7 && r > .9) w = 'duerre'; if (w === 'regen' && t < 1) w = 'schnee'; return [w, t]; }
+function wuerfelWetter(G, d) { const S = G.S, m = d % JAHR, R = regel(S), kalt = m > (R.lang ? 7 : 8) || m < (R.lang ? 3 : 2), r = G.z(), T = [7, 11, 14, 18, 22, 20, 14, 9, 5, -2, -6, -2][m], t = Math.round(T + (G.z() - .5) * 6 + R.temp * (kalt ? 1 : .3) - (kalt && S.omen.winter ? 5 : 0)); let w = r < .42 ? 'klar' : r < .72 ? 'regen' : r < .82 ? 'sturm' : r < .92 ? 'nebel' : 'klar'; if (m > 2 && m < 7 && r > .9) w = 'duerre'; if (w === 'regen' && t < 1) w = 'schnee'; return [w, t]; }
 function tagesWetter(G) { const S = G.S;[S.wetter, S.temp] = S.vor.shift(); S.vor.push(wuerfelWetter(G, tag(S) + 4)); }
 const wasser = (S, h) => S.geb.some(b => b.typ === 'brunnen' && b.fe && abst(b.x, b.z, h.x, h.z) < BAU.brunnen.r);
-export const heizen = (S, g) => Math.max(.25, (13 - S.temp) / 7) * (g.st === 2 ? .65 : 1);
+export const heizen = (S, g) => Math.max(.25, (13 - S.temp) / 7) * (g.st === 2 ? .65 : 1) * regel(S).heiz;
+export const lagerfeuer = (S, n) => Math.ceil(n / 5) * Math.max(.4, (13 - S.temp) / 5) * regel(S).heiz; // n Leute ohne Haus
+export const ertrag = (S, g, fr = g.fr) => (fr === 'korn' ? 2.6 : 2.9) * regel(S).ernte * (S.omen.ernte === fr ? .45 : 1); // je Einheit bei Boden 70
 function wohnen(G) {
   const S = G.S, frei = new Map(S.geb.filter(g => g.typ === 'haus' && g.fe).map(g => [g.id, platz(g)])); for (const a of S.leute) { if (a.h && !frei.has(a.h)) a.h = 0; if (a.h) frei.set(a.h, frei.get(a.h) - 1); }
   const fam = {}; for (const a of S.leute) if (!a.h) (fam[a.f] ||= []).push(a);
@@ -359,24 +364,31 @@ export function faktoren(G) {
   if (S.trauer > .5) F.push(['Trauer', -Math.round(S.trauer), 'Klingt langsam ab, mit Kapelle doppelt so schnell.']); if (S.freude > .5) F.push(['Gute Erinnerung', Math.round(S.freude), 'Feste und große Taten. Klingt langsam ab.']);
   return F;
 }
+function vorboten(G) { // wird vor der Aussaat und im Frühsommer gewürfelt und gleich angesagt
+  const S = G.S, R = regel(S), j = imJahr(S), O = S.omen; if (tag(S) < JAHR) return;
+  if (j === 0) { O.ernte = G.z() < R.miss ? (G.z() < .6 ? 'korn' : 'gemuese') : ''; if (O.ernte) melde(G, OMEN[O.ernte].t, 'schlecht'); }
+  if (j === 3) { O.winter = G.z() < (R.kette && O.ernte ? .8 : R.winter) ? 1 : 0; if (O.winter) melde(G, OMEN.winter.t, 'schlecht'); }
+}
+export const omen = S => [imJahr(S) < 9 && S.omen.ernte, imJahr(S) > 2 && S.omen.winter && 'winter'].filter(Boolean); // was gerade angesagt ist
 function neuerTag(G) {
-  const S = G.S, U = STUFE[S.stufe].un, n = S.leute.length, winterkalt = S.temp < 6; G.vollTag = 0;
+  const S = G.S, R = regel(S), U = R.un, n = S.leute.length, winterkalt = S.temp < 6; G.vollTag = 0;
   for (const k in S.bilanz) { const b = S.bilanz[k]; b.vp = b.p; b.vm = b.m; b.p = b.m = 0; }
   // Essen
-  const soll = S.leute.reduce((s, a) => s + (erw(a) ? 1 : .6), 0) * RATION[S.ration].f, art = {}, hat = nimmEssen(S, soll, art); S.hunger = soll ? 1 - hat / soll : 0; S.vielfalt = Object.values(art).filter(v => v > soll * .08).length;
+  const soll = S.leute.reduce((s, a) => s + (erw(a) ? 1 : .6), 0) * RATION[S.ration].f * R.isst, art = {}, hat = nimmEssen(S, soll, art); S.hunger = soll ? 1 - hat / soll : 0; S.vielfalt = Object.values(art).filter(v => v > soll * .08).length;
   // Heizen: erst die Häuser, dann das Lagerfeuer
   const H = S.geb.filter(g => g.typ === 'haus' && g.fe && S.leute.some(a => a.h === g.id)); let kalt = new Set(), will = 0, gab = 0;
-  const wol = S.leute.filter(a => !a.h), stellen = H.map(h => [h.id, heizen(S, h)]); if (wol.length) stellen.push([0, Math.ceil(wol.length / 5) * Math.max(.4, (13 - S.temp) / 5)]);
+  const wol = S.leute.filter(a => !a.h), stellen = H.map(h => [h.id, heizen(S, h)]); if (wol.length) stellen.push([0, lagerfeuer(S, wol.length)]);
   for (const [id, b] of stellen) { will += b; const m = Math.min(b, S.res.scheite); S.res.scheite -= m; buche(S, 'scheite', -m); gab += m; if (m < b * .7) kalt.add(id); } S.frost = will ? 1 - gab / will : 0;
   // Kleidung und Gesundheit
   const kl = Math.min(1, S.res.kleidung / (n || 1)); if (imJahr(S) > 8) { const m = Math.min(S.res.kleidung, n * kl / 6); S.res.kleidung -= m; buche(S, 'kleidung', -m); }
+  const krank = S.leute.filter(a => a.k > 0).length; if (R.seuche && krank > 3 && krank > n * .12) { if (!S.seucht) { S.seucht = 1; melde(G, 'Eine Krankheit geht um. Kräuter und ein Heiler halten sie klein.', 'schlecht'); } } else if (!krank) S.seucht = 0;
   for (const a of [...S.leute]) {
-    a.a += 4 / JAHR; let d = 7; if (S.hunger > .03) d = -(9 + 9 * G.z()) * S.hunger; if (winterkalt && kalt.has(a.h)) d -= Math.max(0, 6 - S.temp) * 2.1 * (1 - .5 * kl) * (a.h ? 1 : 1.25); if (S.ration === 'knapp') d -= 2;
-    if (a.k > 0) { a.k--; d -= 11; if (a.k <= 0) a.k = 0; } else { const h = geb(S, a.h); let p = .003 * U + (h && !wasser(S, h) ? .009 : 0) + (!a.h && winterkalt ? .015 : 0) + (a.g < 50 ? .02 : 0); if (S.leute.some(b => b !== a && b.k > 0 && a.h && b.h === a.h)) p += .12; if (G.z() < p) { a.k = 5; a.q = []; if (!S.leute.some(b => b !== a && b.k > 0)) melde(G, a.n + ' ist krank geworden.', 'warn', a.x, a.z); } }
+    a.a += 4 / JAHR; let d = 7; if (S.hunger > .03) d = -(9 + 9 * G.z()) * S.hunger * R.zehr; if (winterkalt && kalt.has(a.h)) d -= Math.max(0, 6 - S.temp) * 2.1 * (1 - .5 * kl) * (a.h ? 1 : 1.25); if (S.ration === 'knapp') d -= 2;
+    if (a.k > 0) { a.k--; d -= 11 * R.leid; if (a.k <= 0) a.k = 0; } else { const h = geb(S, a.h); let p = .003 * U + (h && !wasser(S, h) ? .009 : 0) + (!a.h && winterkalt ? .015 : 0) + (a.g < 50 ? .02 : 0); if (S.leute.some(b => b !== a && b.k > 0 && a.h && b.h === a.h)) p += .12; if (R.seuche) { if ((a.im || 0) > tag(S)) p = 0; else p += R.seuche * krank / n; } if (R.kette && S.hunger > .1) p += .03 * S.hunger; if (G.z() < p) { a.k = 5; if (R.seuche) a.im = tag(S) + 14; a.q = []; if (!S.leute.some(b => b !== a && b.k > 0)) melde(G, a.n + ' ist krank geworden.', 'warn', a.x, a.z); } }
     a.g = klemm(a.g + d, 0, 100); if (a.g <= 0) stirb(G, a, S.hunger > .03 ? 'Hunger' : winterkalt && kalt.has(a.h) ? 'Kälte' : 'Krankheit'); else if (a.a > 58 && G.z() < .006 * (a.a - 57)) stirb(G, a, 'Alter');
   }
   // Verderb, Werkzeug, Hinterhöfe, Schenke
-  for (const k in S.res) if (WARE[k].faul) { const m = S.res[k] * WARE[k].faul * (S.temp < 3 ? .35 : 1); S.res[k] -= m; buche(S, k, -m); }
+  for (const k in S.res) if (WARE[k].faul) { const m = S.res[k] * WARE[k].faul * R.faul * (S.temp < 3 ? .35 : 1); S.res[k] -= m; buche(S, k, -m); }
   const w = S.leute.filter(a => a.j).length * .08, m = Math.min(S.res.werkzeug, w); S.res.werkzeug -= m; buche(S, 'werkzeug', -m);
   const d = tag(S);
   for (const g of S.geb) {
@@ -385,9 +397,10 @@ function neuerTag(G) {
   }
   // Natur
   const v = hatAmt(S, 'wald') ? 6.5 : 4.4; let alt = 0; if (imJahr(S) < 9) for (let i = 0; i < S.bz.length; i++) if (S.bz[i] && S.bz[i] < 100) S.bz[i] = Math.min(100, S.bz[i] + v); for (let i = 0; i < S.bz.length; i++) if (S.bz[i] > 60) alt++; G.neuBaum++;
-  const wk = S.wildK = 60 * alt / (S.bz.length * .92 || 1); S.wild = Math.max(1, S.wild + .17 * S.wild * (1 - S.wild / wk)); S.fisch = Math.min(100, S.fisch + .28 * (S.fisch + 3) * (1 - S.fisch / 100));
-  if (imJahr(S) > 0 && imJahr(S) < 9) G.W.buesche.forEach((b, i) => { let k = 0; const c = zelle(b.x, b.z); for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const e = c + x + y * N, t = e >= 0 && e < N * N ? G.baumz[e] : -1; if (t >= 0 && S.bz[t] > 40) k++; } S.bb[i] = G.belegt[c] ? 0 : Math.min(12, S.bb[i] + Math.min(3, k * .9)); });
+  const wk = S.wildK = 60 * alt / (S.bz.length * .92 || 1); S.wild = Math.max(1, S.wild + .17 * R.natur * S.wild * (1 - S.wild / wk)); S.fisch = Math.min(100, S.fisch + .28 * R.natur * (S.fisch + 3) * (1 - S.fisch / 100));
+  if (imJahr(S) > 0 && imJahr(S) < 9) G.W.buesche.forEach((b, i) => { let k = 0; const c = zelle(b.x, b.z); for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const e = c + x + y * N, t = e >= 0 && e < N * N ? G.baumz[e] : -1; if (t >= 0 && S.bz[t] > 40) k++; } S.bb[i] = G.belegt[c] ? 0 : Math.min(12, S.bb[i] + Math.min(3, k * .9) * (R.natur + 1) / 2); });
   for (let i = 0; i < S.pfad.length; i++) if (S.pfad[i]) S.pfad[i] = Math.max(0, S.pfad[i] * .955 - 1);
+  vorboten(G);
   tagesWetter(G);
   // Felder
   const j = imJahr(S);
@@ -400,16 +413,17 @@ function neuerTag(G) {
   if (S.wetter === 'sturm') { const h = wahl(G, S.geb.filter(g => g.typ !== 'lager' && g.fe && !BAU[g.typ].feld && !BAU[g.typ].weg)); if (h && G.z() < .3 * U && !h.aus) { h.f = .8; for (const r in bedarf(h).k) h.mat[r] = Math.floor(bedarf(h).k[r] * .8); melde(G, 'Der Sturm hat ein Dach beschädigt: ' + BAU[h.typ].n + '.', 'warn', h.x, h.z); } }
   brand(G, U);
   // Stimmung läuft jeden Tag ein Stück auf ihren Zielwert zu
-  const kap = S.geb.some(g => g.typ === 'kapelle' && g.fe); S.trauer *= kap ? .84 : .92; S.freude *= .93; S.fakt = faktoren(G); const ziel = klemm(42 + S.fakt.reduce((s, f) => s + f[1], 0), 0, 100); S.ziel = ziel; S.stimmung += (ziel - S.stimmung) * .22;
+  const kap = S.geb.some(g => g.typ === 'kapelle' && g.fe); S.trauer *= kap ? .84 : .92; S.freude *= .93; S.fakt = faktoren(G); const ziel = klemm(R.grund + S.fakt.reduce((s, f) => s + f[1], 0), 0, 100); S.ziel = ziel; S.stimmung += (ziel - S.stimmung) * (ziel > S.stimmung ? R.auf : .22);
   // Zuzug, Geburten, Abschied
   wohnen(G); const frei = S.geb.reduce((s, g) => s + platz(g), 0) - S.leute.filter(a => a.h).length;
-  if (j % 3 === 0 && d > 2) { let k = S.stimmung > 78 ? 2 : S.stimmung >= 55 ? 1 : 0, f = frei - S.leute.filter(a => !a.h).length; if (k && f < 3) melde(G, 'Eine Familie zog weiter: kein freies Haus.', 'warn'); else if (k && essen(S) < n * 4) melde(G, 'Eine Familie zog weiter: zu wenig Vorräte.', 'warn'); else while (k-- > 0 && f >= 3) { const kd = Math.min(f - 2, 1 + (G.z() * 2 | 0)), nm = familie(G, 2, kd, 8, G.W.start.z); f -= 2 + kd; S.stat.zu += 2 + kd; melde(G, 'Familie ' + nm + ' zieht zu, ' + (2 + kd) + ' Leute.', 'gut'); } wohnen(G); }
+  if (j % 3 === 0 && d > 2) { let k = S.stimmung > R.zuzug[0] + 23 ? 2 : S.stimmung >= R.zuzug[0] ? 1 : 0, f = frei - S.leute.filter(a => !a.h).length; if (k && f < 3) melde(G, 'Eine Familie zog weiter: kein freies Haus.', 'warn'); else if (k && essen(S) < n * R.zuzug[1]) melde(G, 'Eine Familie zog weiter: zu wenig Vorräte.', 'warn'); else while (k-- > 0 && f >= 3) { const kd = Math.min(f - 2, 1 + (G.z() * 2 | 0)), nm = familie(G, 2, kd, 8, G.W.start.z); f -= 2 + kd; S.stat.zu += 2 + kd; melde(G, 'Familie ' + nm + ' zieht zu, ' + (2 + kd) + ' Leute.', 'gut'); } wohnen(G); }
   for (const a of [...S.leute]) if (a.w && a.h && a.a > 18 && a.a < 42 && S.hunger < .05 && S.leute.some(b => !b.w && b.f === a.f && erw(b)) && G.z() < .024 * S.stimmung / 60 && S.leute.filter(b => b.h === a.h).length <= platz(geb(S, a.h))) { const p = person(G, a.f, a.n.split(' ')[1], G.z() < .5, 0, a.x, a.z, a.h); S.stat.geb++; melde(G, p.n + ' ist geboren.', 'gut', a.x, a.z); }
   if (S.stimmung < 22 && G.z() < .4 && S.leute.length > 4) { const f = wahl(G, S.leute).f, l = S.leute.filter(a => a.f === f); if (l.length < S.leute.length) { S.leute = S.leute.filter(a => a.f !== f); melde(G, 'Familie ' + l[0].n.split(' ')[1] + ' hat das Dorf verlassen.', 'schlecht'); } }
   if (d % 3 === 0 && S.geb.some(g => g.typ === 'handel' && g.fe)) haendler(G);
   rang(G); ratTag(G, U);
 }
-function brand(G, U) { const S = G.S, H = S.geb.filter(g => g.fe && g.f >= 1 && (g.typ === 'haus' || g.typ === 'backhaus' || g.typ === 'schmiede')); if (H.length < 4 || G.z() > .012 * U * (S.wetter === 'duerre' ? 5 : 1)) return; const g = wahl(G, H); if (wasser(S, g)) { melde(G, 'Feuer im ' + BAU[g.typ].n + '! Der Brunnen war nah genug, alles gelöscht.', 'warn', g.x, g.z); return; } g.f = .3; g.fe = false; g.st = 0; g.aus = 0; g.mat = {}; for (const r in bedarf(g).k) g.mat[r] = Math.floor(bedarf(g).k[r] * .3); for (const a of S.leute) if (a.j === g.id) a.j = 0; wohnen(G); melde(G, BAU[g.typ].n + ' abgebrannt, kein Brunnen in Reichweite.', 'schlecht', g.x, g.z); }
+function brand(G, U) { const S = G.S, H = S.geb.filter(g => g.fe && g.f >= 1 && (g.typ === 'haus' || g.typ === 'backhaus' || g.typ === 'schmiede')); if (H.length < 4 || G.z() > .012 * U * (S.wetter === 'duerre' ? 5 : 1)) return; const g = wahl(G, H); if (wasser(S, g)) { melde(G, 'Feuer im ' + BAU[g.typ].n + '! Der Brunnen war nah genug, alles gelöscht.', 'warn', g.x, g.z); return; } abbrennen(G, g); if (regel(S).kette) for (const h of H) if (h !== g && abst(h.x, h.z, g.x, g.z) < 18 && !wasser(S, h) && G.z() < .6) abbrennen(G, h); }
+function abbrennen(G, g) { const S = G.S; g.f = .3; g.fe = false; g.st = 0; g.aus = 0; g.mat = {}; for (const r in bedarf(g).k) g.mat[r] = Math.floor(bedarf(g).k[r] * .3); for (const a of S.leute) if (a.j === g.id) a.j = 0; wohnen(G); melde(G, BAU[g.typ].n + ' abgebrannt, kein Brunnen in Reichweite.', 'schlecht', g.x, g.z); }
 export function haendler(G) {
   const S = G.S; let kap = 40, ein = 0, aus = 0; const f = hatAmt(S, 'markt') ? 1.25 : 1;
   for (const k in S.handel) if (S.handel[k][0] === 'ab') { const n = Math.min(kap, Math.max(0, Math.floor(S.res[k]) - S.handel[k][1])); if (n > 0) { nimm(S, k, n); kap -= n; ein += n * WARE[k].p * f; } } S.silber += Math.round(ein);
@@ -433,7 +447,7 @@ export function ratZaehlen(G, ende) {
 const ausfall = (G, f) => { for (const a of G.S.leute) if (erw(a) && G.z() < f) { a.tr = null; a.q = [['ruh', TAG * .4]]; a.p = null; } };
 const RATFOLGE = {
   fremde(G, o) { const S = G.S; if (o === 0) { const k = 1 + (G.z() * 2 | 0), n = familie(G, 2, k, 8, G.W.start.z); wohnen(G); return 'Familie ' + n + ' bleibt, ' + (2 + k) + ' Leute.'; } if (o === 1) { nimmEssen(S, 15); S.freude += 6; return 'Sie ziehen dankbar weiter. Euer Ruf wächst.'; } S.trauer += 4; return 'Manche im Dorf schämen sich.'; },
-  woelfe(G, o) { const S = G.S; if (o === 0) { einlagern(S, 'felle', 6); if (G.z() < .4) { const a = wahl(G, S.leute.filter(erw)); a.g = Math.max(8, a.g - 55); a.k = 5; a.q = []; return 'Sechs Felle, aber ' + a.n + ' ist verletzt.'; } return 'Sechs Felle, alle heil zurück.'; } if (o === 1) { const n = nimm(S, 'scheite', 20); return n >= 20 ? 'Das Feuer hält sie fern.' : 'Das Holz reichte nicht bis zum Morgen.'; } const l = S.geb.filter(g => g.hh && g.hh !== 'beet'); if (l.length) { wahl(G, l).hh = ''; raster(G); return 'Am Morgen ist ein Stall leer.'; } S.trauer += 5; return 'Eine lange Nacht ohne Schlaf.'; },
+  woelfe(G, o) { const S = G.S; if (o === 0) { einlagern(S, 'felle', 6); if (S.leute.some(erw) && G.z() < .4) { const a = wahl(G, S.leute.filter(erw)); a.g = Math.max(8, a.g - 55); a.k = 5; a.q = []; return 'Sechs Felle, aber ' + a.n + ' ist verletzt.'; } return 'Sechs Felle, alle heil zurück.'; } if (o === 1) { const n = nimm(S, 'scheite', 20); return n >= 20 ? 'Das Feuer hält sie fern.' : 'Das Holz reichte nicht bis zum Morgen.'; } const l = S.geb.filter(g => g.hh && g.hh !== 'beet'); if (l.length) { wahl(G, l).hh = ''; raster(G); return 'Am Morgen ist ein Stall leer.'; } S.trauer += 5; return 'Eine lange Nacht ohne Schlaf.'; },
   fest(G, o) { const S = G.S; if (o === 0) { nimmEssen(S, 30); S.freude += 16; return 'Davon reden sie noch im Frühling.'; } if (o === 1) { nimmEssen(S, 10); S.freude += 6; return 'Ein ruhiger, schöner Abend.'; } S.trauer += 2; return 'Man arbeitet weiter, etwas stiller als sonst.'; },
   wanderer(G, o) { const S = G.S; if (o === 0 && essen(S) >= 20) { nimmEssen(S, 20); einlagern(S, 'werkzeug', 4); return 'Vier gute Werkzeuge für das Dorf.'; } if (o === 1 && S.res.felle >= 12) { nimm(S, 'felle', 12); einlagern(S, 'werkzeug', 6); return 'Sechs gute Werkzeuge für das Dorf.'; } return o === 2 ? 'Er nickt und geht.' : 'Dafür habt ihr zu wenig, er geht weiter.'; },
   bruch(G, o) { const S = G.S; let n = 0; for (let v = 0; v < 400 && n < 8; v++) { const i = G.z() * S.bz.length | 0; if (S.bz[i] > 70) { S.bz[i] = 0; n++; } } G.neuBaum++; if (o === 0) { einlagern(S, 'holz', 20); ausfall(G, .7); return 'Zwanzig Stämme gestapelt.'; } return 'Das Holz fault im Wald.'; },
@@ -450,7 +464,7 @@ export function tick(G, dt) { // dt in Spielsekunden, in Schritten von SCHRITT
 const FELD = ['bz', 'bb', 'pfad', 'boden'];
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 export function packe(G) { const o = { ...G.S }; for (const k of FELD) o[k] = b64(G.S[k]); o.leute = G.S.leute.map(a => ({ ...a, p: null })); return JSON.stringify(o); }
-export function entpacke(s) { const S = typeof s === 'string' ? JSON.parse(s) : s; if (S.v !== VERSION) throw Error('Spielstand aus einer anderen Version'); for (const k of FELD) S[k] = u8(S[k]); for (const a of S.leute) { a.p = null; } return fertigG(S, welt(S.seed)); }
+export function entpacke(s) { const S = typeof s === 'string' ? JSON.parse(s) : s; if (S.v === 1) { S.v = 2; S.stufe = 'einfach'; S.omen = { winter: 0, ernte: '' }; } if (S.v !== VERSION) throw Error('Spielstand aus einer anderen Version'); for (const k of FELD) S[k] = u8(S[k]); for (const a of S.leute) { a.p = null; } return fertigG(S, welt(S.seed)); }
 const rund = v => Math.round(v * 100) / 100;
 /* Kurzer Takt für Mitspieler: alles außer den großen Feldern, Leute ohne ihre Schrittliste */
 export function kurz(G) { const o = { ...G.S }; for (const k of FELD) delete o[k]; o.leute = G.S.leute.map(a => ({ ...a, q: undefined, p: undefined, pi: undefined, e: a.e, x: rund(a.x), z: rund(a.z), r: rund(a.r || 0), a: rund(a.a), g: Math.round(a.g) })); return o; }
