@@ -1,7 +1,7 @@
 # GTE4 – Talgrund (Übergabe)
 
 Aufbau-Survival im Browser, allein oder gemeinsam (nie gegeneinander), Vorbild Manor Lords. Wunsch von D: realistische 3D-Grafik, kein Comic, kein Low-Poly.
-Stand 28.12.2026: 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/`, erreichbar im Startmenü unter „Mehr“) spielbar, beide mit demselben Kern und derselben Oberfläche.
+Stand 31.12.2026: 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/`, erreichbar im Startmenü unter „Mehr“) spielbar, beide mit demselben Kern und derselben Oberfläche.
 
 - **Bauen:** `cd gte4/quelle && npm i && npm run build` schreibt `../index.html` und `../mockup/index.html`. Fertige Datei nie von Hand ändern.
 - **Prüfen:** `node regeln.js` prüft einzelne Regeln, `node test.js [Dörfer] [Jahre] [mild|normal|hart] [laut]` lässt einen Bot spielen. `node stand.js Seed Tage` legt einen gespielten Stand nach `/tmp/stand.json`.
@@ -19,8 +19,17 @@ Stand 28.12.2026: 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/
 
 Zeit: 1 Tag = 120 s bei 1×, 12 Tage = 1 Jahr. Gelände kommt nur aus dem Seed und nutzt kein `sin()` für Höhen, damit alle Mitspieler dieselbe Karte haben.
 
+## Fassungen
+Auswahlmenü „Aktuell“ / „Archiv“ mit kurzer Erklärung vor dem Laden (`auswahl()` in `spiel.js`), erneut über `?auswahl`. Bei `?raum`, `?test` und Neuladen im selben Tab wird es übersprungen. Aktuell ist immer `gte4/index.html`.
+
+| Fassung | Ort | Speichername |
+|---|---|---|
+| v1: vor Tagestrend, Bauplan und hellerer Nacht (28.12.2026, Commit `aec8a24`) | `archiv/v1/`, Quellen in `archiv/v1/quelle/` | `gte4.v1.*` |
+
+Archivfassungen laden Bilder und Schrift über `<base>` aus `gte4/daten/` und `gte4/schrift/`. Dort deshalb nichts löschen oder überschreiben, Neues unter neuem Namen ablegen. Vor dem nächsten größeren Umbau: `index.html`, `mockup/` und `quelle/` (ohne `backen/`) nach `archiv/v2/`, `<base>`, eigenen Speichernamen und eigene `appId` setzen, Link in `spiel.js` ergänzen.
+
 ## Wünsche von D zur Oberfläche
-Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. Tag, Wetter und Tempo klein unten rechts, aufklappbar. Hamburger oben rechts. Aufgabenkarte verschiebbar. Einführung zum Spielbeginn. Kamera schräg von oben. Musik ja, Rauschen nein. Wege entstehen nur durch Laufen, kein Wegebau im Menü. Weit herauszoomen ohne Dunst.
+Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. Tag, Wetter und Tempo klein unten rechts, aufklappbar. Hamburger oben rechts. Aufgabenkarte verschiebbar. Einführung zum Spielbeginn. Kamera schräg von oben. Musik ja, Rauschen nein. Wege entstehen nur durch Laufen, kein Wegebau im Menü. Weit herauszoomen ohne Dunst. Pfeil mit Zahl an jeder Anzeige, Zeiteinheit einmal zentral. Beim Bauen müssen Grenzen klar erkennbar sein. Nacht nicht zu dunkel.
 
 ## 3D
 - `../daten/` enthält die Dateien, Herkunft in `../daten/QUELLEN.md` (alles CC0). `backen/` sind die Werkzeuge dazu (C-Rasterer, Python, gltf-transform), Pfade darin zeigen auf einen Arbeitsordner.
@@ -28,6 +37,8 @@ Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. 
 - Jede Ansicht (`szene.js`, `mockup/karte.js`) bietet der Oberfläche dieselben Griffe: `setz male zuWelt zuBild zoom schieb drehe treffer`.
 - `daten/schau.json` ist das Dorf im Startbild (`node stand.js 404 30`). Ändert sich `VERSION` in `kern.js`, neu erzeugen.
 
+- Tagestrend: `merke()`/`trend()` in `ui/oberflaeche.js` vergleichen mit dem Stand vor genau einem Tag. Der Vergleich enthält immer genau einen Tageswechsel, weil dort gegessen und geheizt wird. Direkt nach dem Laden kommt die Zahl aus `S.bilanz`.
+- Bauplan: `setzePlan()` in `szene.js` malt Kartenansicht (`karte`) und belegte Felder (`zu`) als Textur, der Geländeshader (`gelaende.js`, `plan`) legt sie mit 2-m-Raster auf den Boden. Gras ist dabei aus. `M.bau` setzt die Oberfläche.
 - Wege: `S.pfad` je Feld (0–255) in `kern.js`. Ab `FEST` (200) fester Weg mit Schotter, doppelt so schnell, kein Matsch. Ungenutzte wachsen zu. `pflaster` gibt es nur noch für alte Spielstände.
 - Zoom: `WEIT` in `szene.js`. Dunst hängt über `zoomD` (`gemein.js`) am Abstand der Kamera und nimmt beim Herauszoomen ab.
 
