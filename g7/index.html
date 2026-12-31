@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G7 · Regeln und Leute · bunwichtig</title>
+<meta name="description" content="Fünf Rätsel über Regeln, Gruppen und genaues Hinsehen, direkt im Browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23111110'/%3E%3Ctext x='50' y='71' font-size='62' text-anchor='middle' font-family='Arial' font-weight='700' fill='%23fff'%3Eb%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0e10;--ink:#f6f5f2;--mut:#a3a29e;--line:#2a2a2f}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1200px;margin:auto;padding:0 clamp(16px,3vw,32px)}
+header{display:flex;align-items:center;padding-top:14px!important;padding-bottom:20px!important}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;min-height:44px}.logo i{font-style:normal;font-weight:700;width:32px;height:32px;display:grid;place-items:center;background:var(--ink);color:var(--bg);border-radius:10px}.logo span{color:var(--mut);font-weight:500}
+.spiel{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:26px;overflow:hidden;background:linear-gradient(120deg,var(--v));margin-bottom:22px}
+.text{padding:clamp(26px,5vw,56px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.weg{position:absolute;clip-path:inset(50%)}
+h2{font:800 clamp(42px,5.8vw,72px)/.95 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.045em;margin:0 0 18px}
+p{margin:0 0 26px;max-width:42ch;color:#dfe5dd}
+.btn{background:var(--ink);color:var(--bg);font-weight:600;padding:12px 24px;border-radius:99px}.btn:after{content:"";position:absolute;inset:0}
+.spiel img{width:100%;height:100%;min-height:300px;max-height:620px;object-fit:cover;display:block}
+footer{color:var(--mut);font-size:14px;padding-top:28px!important;padding-bottom:36px!important}
+@media(max-width:760px){.spiel{grid-template-columns:1fr}.spiel img{order:-1;max-height:46vh;object-position:50% 20%}}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="logo" href="../"><i>b</i>bunwichtig <span>G7 Regeln und Leute</span></a></header>
+<main class="wrap">
+<h1 class="weg">Regeln und Leute</h1>
+<article class="spiel" style="--v:#8a2a22,#4a1411 62%,#1a0807">
+<div class="text"><h2>Der Automat</h2><p>Leicht. Drei Zahlen gefallen ihm, andere nicht. Er sagt nur Ja oder Nein. Finde die Regel.</p><a class="btn" href="automat/">Ausprobieren</a></div>
+<img src="automat/bild.jpg" width="780" height="800" alt="Roter Automat mit drei Zahlentrommeln, Papierstreifen, Hebel und einer grünen und einer roten Taste">
+</article>
+<article class="spiel" style="--v:#7d1e2b,#3d0e16 62%,#170609">
+<div class="text"><h2>Der Applaus</h2><p>Mittel. Einer würde sofort klatschen. Die anderen warten, bis genug mitmachen. Setz sie so, dass das ganze Haus tobt.</p><a class="btn" href="applaus/">Platz nehmen</a></div>
+<img src="applaus/bild.jpg" width="780" height="800" alt="Vergoldete Opernlogen mit Porzellanmasken, bunten Federn und weißen Handschuhen">
+</article>
+<article class="spiel" style="--v:#a5703c,#4d5a2e 62%,#1c2414">
+<div class="text"><h2>Der Teich</h2><p>Mittel. Fünf Kähne, ein Teich, acht Tage bis zum Winter. Es gibt vier Ausgänge, und keiner sagt dir, welcher der richtige ist.</p><a class="btn" href="teich/">Angeln gehen</a></div>
+<img src="teich/bild.jpg" width="780" height="800" alt="Nächtliches Wasserbecken mit Bronzering, Koi, Seerosen und fünf Kähnen mit farbigen Laternen">
+</article>
+<article class="spiel" style="--v:#6f9440,#6b4d1e 62%,#22170a">
+<div class="text"><h2>Der Bienentanz</h2><p>Mittel. Eine Biene tanzt, die anderen wissen danach, wohin. Lern ihre Sprache und tanz selbst.</p><a class="btn" href="biene/">Zusehen</a></div>
+<img src="biene/bild.jpg" width="780" height="800" alt="Messingkarte mit Emailleblumen und Sonnenzeiger, darunter eine Schauwabe mit Bienen">
+</article>
+<article class="spiel" style="--v:#2d4a72,#16243c 62%,#0a0d16">
+<div class="text"><h2>Die Sternwarte</h2><p>Schwer. Vier Lichtpunkte wandern neben Jupiter hin und her. Bau das Uhrwerk, das dahintersteckt.</p><a class="btn" href="stern/">Durchs Okular sehen</a></div>
+<img src="stern/bild.jpg" width="780" height="800" alt="Messingmodell mit vier Monden um Jupiter, darüber ein Okular mit Sternenhimmel, darunter Zahnräder">
+</article>
+</main>
+<footer class="wrap">© 2026 bunwichtig</footer>
+</body>
+</html>

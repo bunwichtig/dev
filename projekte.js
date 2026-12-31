@@ -42,5 +42,19 @@ window.PROJEKTE = [
     text: "Baut in 3D ein mittelalterliches Dorf am Fluss auf, allein oder gemeinsam im selben Tal.",
     bild: "bilder/gte4.jpg",
     alt: "Dorf mit Reetdächern und Steinkapelle, dahinter reife Kornfelder und herbstliche Bäume"
+  },
+  {
+    kennung: "G7",
+    name: "Logikspiele: Regeln und Leute",
+    text: "Fünf Rätsel, vom Automaten mit geheimer Regel bis zum Opernhaus, das nicht klatschen will.",
+    bild: "bilder/g7.jpg",
+    alt: "Vergoldete Opernlogen mit Porzellanmasken, bunten Federn und weißen Handschuhen"
+  },
+  {
+    kennung: "G8",
+    name: "Wunderkammer",
+    text: "1000 Logikrätsel an 15 Geräten, acht Stufen und eine Vitrine voller Trophäen. Zum Testen offen.",
+    bild: "bilder/g8.jpg",
+    alt: "Vitrine mit kleinen Skulpturen auf Holzsockeln, darunter eine schwarze Katze und ein Mond"
   }
 ];

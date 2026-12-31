@@ -1,0 +1,937 @@
+{
+ "schema": 1,
+ "version": "2026.12.31",
+ "stufen": [
+  {
+   "name": "Leicht",
+   "punkte": 100
+  },
+  {
+   "name": "Freundlich",
+   "punkte": 150
+  },
+  {
+   "name": "Mittel",
+   "punkte": 200
+  },
+  {
+   "name": "Knifflig",
+   "punkte": 300
+  },
+  {
+   "name": "Schwer",
+   "punkte": 400
+  },
+  {
+   "name": "Sehr schwer",
+   "punkte": 600
+  },
+  {
+   "name": "Meisterlich",
+   "punkte": 800
+  },
+  {
+   "name": "Jenseits",
+   "punkte": 1000
+  }
+ ],
+ "bereiche": [
+  {
+   "id": "himmel",
+   "name": "Himmel und Gezeiten",
+   "farbe": "#5f8fe0"
+  },
+  {
+   "id": "natur",
+   "name": "Natur",
+   "farbe": "#4fae6b"
+  },
+  {
+   "id": "technik",
+   "name": "Technik",
+   "farbe": "#d98a2b"
+  },
+  {
+   "id": "mathe",
+   "name": "Zahlen und Formen",
+   "farbe": "#c9b23a"
+  },
+  {
+   "id": "geschichte",
+   "name": "Geschichte",
+   "farbe": "#b0603a"
+  },
+  {
+   "id": "zusammen",
+   "name": "Zusammenleben",
+   "farbe": "#d2566a"
+  },
+  {
+   "id": "psychologie",
+   "name": "Psychologie",
+   "farbe": "#9a63cf"
+  },
+  {
+   "id": "philosophie",
+   "name": "Philosophie",
+   "farbe": "#3fa9a6"
+  }
+ ],
+ "geraete": [
+  {
+   "id": "automat",
+   "name": "Der Automat",
+   "text": "Wissen, was verboten ist",
+   "herkunft": "g1",
+   "anzahl": 48,
+   "stuecke": [
+    {
+     "bereich": "psychologie",
+     "titel": "Die Sechs von 29",
+     "fakt": "In Peter Wasons Versuch von 1960 nannten nur 6 von 29 Leuten gleich beim ersten Mal die richtige Regel. Am Ende kamen 21 darauf.",
+     "quelle": {
+      "name": "Studie mit den Zahlen von 1960",
+      "url": "https://arxiv.org/pdf/2604.02485"
+     }
+    },
+    {
+     "bereich": "psychologie",
+     "titel": "Lauter Ja",
+     "fakt": "Viele prüfen nur Beispiele, die zu ihrer Vermutung passen. Fachleute nennen das Bestätigungsfehler.",
+     "quelle": {
+      "name": "Oxford University Press: The 2-4-6 Task",
+      "url": "https://learninglink.oup.com/access/content/arcapalooza/master-poc-discovery-lab-the-2-4-6-task-result-page"
+     }
+    },
+    {
+     "bereich": "technik",
+     "titel": "Nie sie selbst",
+     "fakt": "Die Chiffriermaschine Enigma konnte einen Buchstaben nie als sich selbst verschlüsseln. Genau das half beim Knacken.",
+     "quelle": {
+      "name": "Humboldt-Universität Berlin: The Enigma machine",
+      "url": "https://people.physik.hu-berlin.de/~palloks/js/enigma/index_en.html"
+     }
+    },
+    {
+     "bereich": "geschichte",
+     "titel": "Zuerst in Warschau",
+     "fakt": "Den ersten systematischen Angriff auf die militärische Enigma schaffte nicht Bletchley Park, sondern Warschau.",
+     "quelle": {
+      "name": "Universität Posen: Enigma",
+      "url": "https://bnaskrecki.faculty.wmi.amu.edu.pl/crypto/book/part4_enigma/ch10_enigma_design.html"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Hin und zurück",
+    "fakt": "Bei der Enigma war Entschlüsseln dasselbe wie Verschlüsseln: gleiche Einstellung, gleiche Tasten.",
+    "quelle": {
+     "name": "Humboldt-Universität Berlin: The Enigma machine",
+     "url": "https://people.physik.hu-berlin.de/~palloks/js/enigma/index_en.html"
+    }
+   }
+  },
+  {
+   "id": "strahl",
+   "name": "Der Strahl",
+   "text": "Spiegel drehen, Steine zum Leuchten bringen",
+   "herkunft": "neu",
+   "anzahl": 88,
+   "stuecke": [
+    {
+     "bereich": "technik",
+     "titel": "Rot und Grün",
+     "fakt": "Rotes und grünes Licht ergeben zusammen Gelb. Bei Malfarben gilt das nicht.",
+     "quelle": {
+      "name": "University of Wisconsin: Color Mixing",
+      "url": "https://www.physics.wisc.edu/ingersollmuseum/color-mixing"
+     }
+    },
+    {
+     "bereich": "natur",
+     "titel": "Die zweite Chance",
+     "fakt": "Hinter der Netzhaut der Katze sitzt eine Schicht wie ein Spiegel. Sie schickt verpasstes Licht noch einmal zurück.",
+     "quelle": {
+      "name": "NPR: Why Do Animals’ Eyes Glow",
+      "url": "https://www.npr.org/2008/10/31/96414364/why-do-animals-eyes-glow-in-the-dark"
+     }
+    },
+    {
+     "bereich": "himmel",
+     "titel": "Post vom Mond",
+     "fakt": "Seit 1969 liegen Spiegelfelder auf dem Mond. Laserpulse von der Erde messen damit seinen Abstand auf etwa einen Millimeter.",
+     "quelle": {
+      "name": "Eos: Seeing the light",
+      "url": "https://eos.org/features/seeing-the-light"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Drei Sorten",
+    "fakt": "Im Auge sitzen drei Arten von Zapfen, für Rot, Grün und Blau. Alle anderen Farben mischt das Gehirn.",
+    "quelle": {
+     "name": "University of Wisconsin: Cones",
+     "url": "https://www.physics.wisc.edu/ingersollmuseum/?p=499"
+    }
+   }
+  },
+  {
+   "id": "turm",
+   "name": "Der Turm",
+   "text": "Nie eine große Scheibe auf eine kleine",
+   "herkunft": "neu",
+   "anzahl": 72,
+   "stuecke": [
+    {
+     "bereich": "geschichte",
+     "titel": "N. Claus de Siam",
+     "fakt": "Unter diesem Namen verkaufte der Mathematiker Édouard Lucas 1883 den Turm von Hanoi. Es ist ein Anagramm von „Lucas d’Amiens“.",
+     "quelle": {
+      "name": "Scientific American: Move the Tower",
+      "url": "https://www.scientificamerican.com/article/math-puzzle-move-the-tower/"
+     }
+    },
+    {
+     "bereich": "mathe",
+     "titel": "Das Ende der Welt",
+     "fakt": "Mit 64 Scheiben und einem Zug pro Sekunde wäre man fast 585 Milliarden Jahre beschäftigt.",
+     "quelle": {
+      "name": "Scientific American: The Tower of Hanoi",
+      "url": "https://www.scientificamerican.com/article/the-tower-of-hanoi/"
+     }
+    },
+    {
+     "bereich": "mathe",
+     "titel": "Immer eins weniger",
+     "fakt": "Der klassische Turm mit n Scheiben braucht 2 hoch n minus 1 Züge. Solche Zahlen heißen Mersenne-Zahlen.",
+     "quelle": {
+      "name": "Wikipedia: Tower of Hanoi",
+      "url": "https://en.wikipedia.org/wiki/Tower_of_Hanoi"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Unten ist älter",
+    "fakt": "Bei Gesteinsschichten liegt das Älteste unten. Das leitete Nicolaus Steno im 17. Jahrhundert her.",
+    "quelle": {
+     "name": "Lumen: Relative Ages of Rocks",
+     "url": "https://courses.lumenlearning.com/suny-earthscience/chapter/relative-ages-of-rocks/"
+    }
+   }
+  },
+  {
+   "id": "applaus",
+   "name": "Der Applaus",
+   "text": "Wer klatscht erst, wenn andere klatschen?",
+   "herkunft": "g2",
+   "anzahl": 48,
+   "stuecke": [
+    {
+     "bereich": "zusammen",
+     "titel": "Einer von hundert",
+     "fakt": "Hundert Leute, jeder mit einer anderen Schwelle von 0 bis 99: Alle machen mit. Eine winzige Änderung, und es passiert fast nichts.",
+     "quelle": {
+      "name": "Gespräch mit Mark Granovetter",
+      "url": "https://www.future-ed.org/riots-reform-and-the-power-of-social-networks/"
+     }
+    },
+    {
+     "bereich": "zusammen",
+     "titel": "Drei von vier",
+     "fakt": "In Solomon Aschs Versuch gaben rund drei Viertel mindestens einmal eine offensichtlich falsche Antwort, weil alle anderen sie gaben.",
+     "quelle": {
+      "name": "Simply Psychology: Asch",
+      "url": "https://www.simplypsychology.org/asch-conformity.html"
+     }
+    },
+    {
+     "bereich": "zusammen",
+     "titel": "Einer genügt",
+     "fakt": "Sagte in Aschs Versuch nur ein einziger anderer die Wahrheit, sank das Mitlaufen um etwa 80 Prozent.",
+     "quelle": {
+      "name": "Simply Psychology: Asch",
+      "url": "https://www.simplypsychology.org/asch-conformity.html"
+     }
+    },
+    {
+     "bereich": "zusammen",
+     "titel": "Je mehr, desto stiller",
+     "fakt": "Allein holten 85 Prozent Hilfe. Glaubten sie, vier weitere hörten den Notfall auch, waren es nur 31 Prozent.",
+     "quelle": {
+      "name": "McGill University: Bystander Effect",
+      "url": "https://www.mcgill.ca/oss/article/critical-thinking-history/bystander-effect-started-lie"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Leuchten auf Verabredung",
+    "fakt": "Das Bakterium Vibrio fischeri leuchtet erst, wenn genug Artgenossen beisammen sind.",
+    "quelle": {
+     "name": "Quorum Sensing in the Squid-Vibrio Symbiosis",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3759917"
+    }
+   }
+  },
+  {
+   "id": "rohre",
+   "name": "Das Wasserwerk",
+   "text": "Alles verbinden, nichts tropft",
+   "herkunft": "neu",
+   "anzahl": 88,
+   "stuecke": [
+    {
+     "bereich": "geschichte",
+     "titel": "Ohne Mörtel",
+     "fakt": "Der Pont du Gard wurde ganz ohne Mörtel gebaut.",
+     "quelle": {
+      "name": "World History Encyclopedia: Pont du Gard",
+      "url": "https://www.worldhistory.org/image/125/the-roman-aqueduct-of-pont-du-gard/"
+     }
+    },
+    {
+     "bereich": "geschichte",
+     "titel": "Der abmontierte Griff",
+     "fakt": "1854 führte John Snow einen Choleraausbruch in London auf eine Wasserpumpe zurück. Am 8. September wurde ihr Griff entfernt.",
+     "quelle": {
+      "name": "CDC: John Snow and the Pump Handle",
+      "url": "https://www.cdc.gov/mmwr/preview/mmwrhtml/mm5334a1.htm"
+     }
+    },
+    {
+     "bereich": "geschichte",
+     "titel": "Fünf Jahrhunderte",
+     "fakt": "So lange versorgte der römische Aquädukt die Stadt Nîmes mit Wasser. Gebaut war die Brücke in nur fünf Jahren.",
+     "quelle": {
+      "name": "Pont du Gard: The monument",
+      "url": "https://pontdugard.fr/en/discover/monument"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Ein Viertel Promille",
+    "fakt": "Der Aquädukt von Nîmes fällt im Mittel nur etwa 25 Zentimeter pro Kilometer. Das reichte fürs Wasser.",
+    "quelle": {
+     "name": "Pont du Gard: The monument",
+     "url": "https://pontdugard.fr/en/discover/monument"
+    }
+   }
+  },
+  {
+   "id": "mosaik",
+   "name": "Das Mosaik",
+   "text": "Zahlen am Rand, ein Bild in der Mitte",
+   "herkunft": "neu",
+   "anzahl": 88,
+   "stuecke": [
+    {
+     "bereich": "geschichte",
+     "titel": "Gewebte Befehle",
+     "fakt": "Der Jacquard-Webstuhl las Muster aus Lochkarten. Er gilt als Vorläufer des Computers.",
+     "quelle": {
+      "name": "Science and Industry Museum: Jacquard loom",
+      "url": "https://blog.scienceandindustrymuseum.org.uk/jacquard-loom/"
+     }
+    },
+    {
+     "bereich": "psychologie",
+     "titel": "Hundertsiebzig Millisekunden",
+     "fakt": "So schnell reagiert das Gehirn auf Gesichter. Auch Dinge, die nur wie eins aussehen, lösen eine frühe Reaktion aus.",
+     "quelle": {
+      "name": "Hadjikhani u. a. 2009, NeuroReport",
+      "url": "https://nmr.mgh.harvard.edu/publications/journal_articles/1217"
+     }
+    },
+    {
+     "bereich": "natur",
+     "titel": "Totgesagt",
+     "fakt": "Quastenflosser galten seit rund 70 Millionen Jahren als ausgestorben. 1938 lag einer im Fang eines Fischkutters.",
+     "quelle": {
+      "name": "Natural History Museum: Coelacanths",
+      "url": "https://www.nhm.ac.uk/discover/coelacanths-the-fish-that-outdid-the-loch-ness-monster.html"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Blumen und Blätter",
+    "fakt": "Ada Lovelace schrieb, die Analytische Maschine webe algebraische Muster, so wie der Jacquard-Webstuhl Blumen und Blätter webt.",
+    "quelle": {
+     "name": "Science and Industry Museum: Jacquard loom",
+     "url": "https://blog.scienceandindustrymuseum.org.uk/jacquard-loom/"
+    }
+   }
+  },
+  {
+   "id": "stern",
+   "name": "Die Sternwarte",
+   "text": "Das Modell muss stimmen, jede Nacht",
+   "herkunft": "g2",
+   "anzahl": 32,
+   "stuecke": [
+    {
+     "bereich": "himmel",
+     "titel": "Keplers Vorschlag",
+     "fakt": "Die Namen Io, Europa, Ganymed und Kallisto schlug Johannes Kepler vor. Simon Marius veröffentlichte sie 1614.",
+     "quelle": {
+      "name": "NASA/JPL: Galilean Moons (PDF)",
+      "url": "https://www.jpl.nasa.gov/edu/pdfs/ss_jupitermoons.pdf"
+     }
+    },
+    {
+     "bereich": "himmel",
+     "titel": "Im Takt",
+     "fakt": "Während Ganymed einmal um Jupiter läuft, schafft Europa zwei Runden und Io vier.",
+     "quelle": {
+      "name": "ESA: Galilean moons",
+      "url": "https://www.esa.int/ESA_Multimedia/Videos/2021/07/The_orbits_of_the_Galilean_moons"
+     }
+    },
+    {
+     "bereich": "himmel",
+     "titel": "Größer als ein Planet",
+     "fakt": "Der Jupitermond Ganymed ist größer als der Planet Merkur.",
+     "quelle": {
+      "name": "NASA: Moons of Jupiter (PDF)",
+      "url": "https://www.nasa.gov/wp-content/uploads/2009/12/moons_of_jupiter_lithograph.pdf"
+     }
+    },
+    {
+     "bereich": "himmel",
+     "titel": "Fast gleichzeitig",
+     "fakt": "Galilei und Simon Marius entdeckten Jupiters große Monde offenbar etwa zur selben Zeit.",
+     "quelle": {
+      "name": "NASA/JPL: Galilean Moons (PDF)",
+      "url": "https://www.jpl.nasa.gov/edu/pdfs/ss_jupitermoons.pdf"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Aus dem Takt",
+    "fakt": "Kallisto läuft als einziger der vier großen Jupitermonde nicht im gemeinsamen Takt. Früher war es vielleicht anders.",
+    "quelle": {
+     "name": "ESA: Galilean moons",
+     "url": "https://www.esa.int/ESA_Multimedia/Videos/2021/07/The_orbits_of_the_Galilean_moons"
+    }
+   }
+  },
+  {
+   "id": "sternbild",
+   "name": "Das Sternbild",
+   "text": "Jeder Stern zieht seine Nachbarn mit",
+   "herkunft": "neu",
+   "anzahl": 80,
+   "stuecke": [
+    {
+     "bereich": "himmel",
+     "titel": "Achtundachtzig",
+     "fakt": "In 88 Sternbilder teilt die Astronomie den ganzen Himmel. Die Liste gilt seit 1922.",
+     "quelle": {
+      "name": "IAU: The Constellations",
+      "url": "https://iau.org/Iau/Science/What-we-do/The-Constellations.aspx"
+     }
+    },
+    {
+     "bereich": "himmel",
+     "titel": "Kein Sternbild",
+     "fakt": "Der Große Wagen ist nur ein Teil des Sternbilds Großer Bär. So etwas heißt Asterismus.",
+     "quelle": {
+      "name": "IAU: The Constellations",
+      "url": "https://iau.org/Iau/Science/What-we-do/The-Constellations.aspx"
+     }
+    },
+    {
+     "bereich": "himmel",
+     "titel": "Hawkings Wette",
+     "fakt": "Im Schwan liegt Cygnus X-1. Stephen Hawking wettete, es sei kein Schwarzes Loch. 1990 gab er sich geschlagen.",
+     "quelle": {
+      "name": "Astronomy: Cygnus X-1",
+      "url": "https://www.astronomy.com/science/cygnus-x-1-the-black-hole-that-started-it-all/"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Die Himmelsscheibe",
+    "fakt": "Die Himmelsscheibe von Nebra zeigt die älteste bekannte konkrete Darstellung des Himmels. Sie gehört zum UNESCO-Dokumentenerbe.",
+    "quelle": {
+     "name": "ESA: The Nebra Sky Disc",
+     "url": "https://www.esa.int/ESA_Multimedia/Images/2022/03/The_Nebra_Sky_Disc"
+    }
+   }
+  },
+  {
+   "id": "kruege",
+   "name": "Die Krüge",
+   "text": "Umfüllen ohne Messbecher",
+   "herkunft": "neu",
+   "anzahl": 80,
+   "stuecke": [
+    {
+     "bereich": "zusammen",
+     "titel": "Regeln von unten",
+     "fakt": "Elinor Ostrom zeigte, dass Gemeinden Weiden, Fischgründe und Wälder oft gut erhalten, weil sie sich selbst Regeln geben.",
+     "quelle": {
+      "name": "Nobelpreis: Elinor Ostrom",
+      "url": "https://www.nobelprize.org/prizes/economic-sciences/2009/ostrom/facts/"
+     }
+    },
+    {
+     "bereich": "zusammen",
+     "titel": "Am häufigsten gerecht",
+     "fakt": "Wer Geld mit einem Fremden teilen soll, bietet sehr oft genau die Hälfte an.",
+     "quelle": {
+      "name": "Hebräische Universität: Ultimatum Bargaining (PDF)",
+      "url": "https://ratio.huji.ac.il/files/dp222.pdf"
+     }
+    },
+    {
+     "bereich": "zusammen",
+     "titel": "Hummer und Almen",
+     "fakt": "Ostrom untersuchte Schweizer Almen, philippinische Bewässerung und Hummerfischer in Maine. Überall fand sie ähnliche Grundregeln.",
+     "quelle": {
+      "name": "UBS Nobel Perspectives: Elinor Ostrom",
+      "url": "https://www.ubs.com/microsites/nobel-perspectives/de/laureates/elinor-ostrom.html"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Erste ihrer Art",
+    "fakt": "2009 bekam Elinor Ostrom als erste Frau den Nobelpreis für Wirtschaft.",
+    "quelle": {
+     "name": "UBS Nobel Perspectives: Elinor Ostrom",
+     "url": "https://www.ubs.com/microsites/nobel-perspectives/de/laureates/elinor-ostrom.html"
+    }
+   }
+  },
+  {
+   "id": "fahrstuhl",
+   "name": "Der Fahrstuhl",
+   "text": "Knöpfe, die rechnen",
+   "herkunft": "g2",
+   "anzahl": 64,
+   "stuecke": [
+    {
+     "bereich": "geschichte",
+     "titel": "Neunundvierzig Meter",
+     "fakt": "Der Pont du Gard ist mit 49 Metern die höchste römische Aquäduktbrücke der Welt.",
+     "quelle": {
+      "name": "Pont du Gard: The monument",
+      "url": "https://pontdugard.fr/en/discover/monument"
+     }
+    },
+    {
+     "bereich": "himmel",
+     "titel": "Zwölf Stunden fünfundzwanzig",
+     "fakt": "So viel Zeit vergeht im Mittel zwischen zwei Hochwassern an der Nordsee.",
+     "quelle": {
+      "name": "BSH: Tides",
+      "url": "https://www.bsh.de/EN/TOPICS/Water_levels_and_tides/Tides/tides_node.html"
+     }
+    },
+    {
+     "bereich": "himmel",
+     "titel": "Springtide",
+     "fakt": "Bei Neumond und Vollmond ziehen Sonne und Mond gemeinsam. Dann steigt die Flut höher und die Ebbe fällt tiefer.",
+     "quelle": {
+      "name": "Nationalpark Wattenmeer: Gezeiten (PDF)",
+      "url": "https://www.nationalpark-wattenmeer.de/wp-content/uploads/2021/10/FB_Gezeiten-web.pdf"
+     }
+    },
+    {
+     "bereich": "himmel",
+     "titel": "So schnell wie Fingernägel",
+     "fakt": "Der Mond entfernt sich jedes Jahr um 3,8 Zentimeter von uns. Etwa so schnell wachsen Fingernägel.",
+     "quelle": {
+      "name": "NASA: Laser beams reflected",
+      "url": "https://www.nasa.gov/solar-system/laser-beams-reflected-between-earth-and-moon-boost-science/"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Nur die Reihenfolge zählt",
+    "fakt": "Die Mohs-Skala sagt, welches Mineral härter ist, aber nicht um wie viel. Korund (9) ist doppelt so hart wie Topas (8).",
+    "quelle": {
+     "name": "Wikipedia: Mohs scale",
+     "url": "https://en.wikipedia.org/wiki/Mohs_scale"
+    }
+   }
+  },
+  {
+   "id": "bruecken",
+   "name": "Die Brücken",
+   "text": "Jede genau einmal",
+   "herkunft": "neu",
+   "anzahl": 88,
+   "stuecke": [
+    {
+     "bereich": "mathe",
+     "titel": "Zwei Ungerade",
+     "fakt": "In einem Zug geht es nur, wenn an keinem oder an genau zwei Punkten eine ungerade Zahl von Linien endet.",
+     "quelle": {
+      "name": "Fan Chung: Königsberg Bridges",
+      "url": "https://fanchung.ucsd.edu/152/class/konig.htm"
+     }
+    },
+    {
+     "bereich": "geschichte",
+     "titel": "Vergeblich spaziert",
+     "fakt": "In Königsberg gab es sieben Brücken und keinen Weg über alle genau einmal. Euler bewies es 1736. Mit einer achten geht es.",
+     "quelle": {
+      "name": "Scientific American: Seven Bridges",
+      "url": "https://www.scientificamerican.com/article/how-the-seven-bridges-of-koenigsberg-spawned-new-math"
+     }
+    },
+    {
+     "bereich": "natur",
+     "titel": "Schleimpilz plant Bahn",
+     "fakt": "Ein Schleimpilz verband Futterstellen zu einem Netz, das ähnlich gut war wie das Bahnnetz um Tokio.",
+     "quelle": {
+      "name": "Science 2010: Biologically inspired networks",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20093467/"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Vierundsechzig von dreihundert",
+    "fakt": "So viele Briefe kamen in Stanley Milgrams Versuch über Bekannte ans Ziel. Im Schnitt brauchten sie rund sechs Schritte.",
+    "quelle": {
+     "name": "Scientific American: Six degrees",
+     "url": "https://www.scientificamerican.com/article/on-average-how-many-degre/"
+    }
+   }
+  },
+  {
+   "id": "masken",
+   "name": "Die Masken",
+   "text": "Lügner lügen immer",
+   "herkunft": "neu",
+   "anzahl": 80,
+   "stuecke": [
+    {
+     "bereich": "philosophie",
+     "titel": "Der Kreter",
+     "fakt": "Epimenides aus Kreta soll gesagt haben, dass alle Kreter immer lügen. Daran rätselt die Logik seit der Antike.",
+     "quelle": {
+      "name": "Stanford Encyclopedia: Liar Paradox",
+      "url": "https://plato.stanford.edu/ENTRIES/liar-paradox/"
+     }
+    },
+    {
+     "bereich": "philosophie",
+     "titel": "Lüge ich gerade?",
+     "fakt": "Diese Frage wird Eubulides zugeschrieben, 4. Jahrhundert v. Chr. Jede Antwort widerspricht sich selbst.",
+     "quelle": {
+      "name": "Gödel, Tarski, Church, and the Liar",
+      "url": "https://arxiv.org/pdf/math/9903005"
+     }
+    },
+    {
+     "bereich": "philosophie",
+     "titel": "Max und Agnes",
+     "fakt": "Max sagt, Agnes sage die Wahrheit. Agnes sagt, Max sage sie nicht. Keiner spricht von sich, und trotzdem ist es ein Paradox.",
+     "quelle": {
+      "name": "Stanford Encyclopedia, Archiv 2016",
+      "url": "https://plato.stanford.edu/archives/spr2016/entries/liar-paradox/"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Unlösbares",
+    "fakt": "Im Mittelalter hießen solche Sätze insolubilia, Unlösbares. Denker wie Buridan schrieben ausführlich darüber.",
+    "quelle": {
+     "name": "Stanford Encyclopedia, Archiv Sommer 2016",
+     "url": "https://plato.stanford.edu/archives/sum2016/entries/liar-paradox/"
+    }
+   }
+  },
+  {
+   "id": "waage",
+   "name": "Die Waage",
+   "text": "Eine Kugel ist anders",
+   "herkunft": "g2",
+   "anzahl": 24,
+   "stuecke": [
+    {
+     "bereich": "zusammen",
+     "titel": "Vierzig von hundert",
+     "fakt": "Einer teilt Geld auf, der andere darf nur Ja oder Nein sagen. Im Schnitt werden rund 40 Prozent angeboten.",
+     "quelle": {
+      "name": "Hebräische Universität: Ultimatum Bargaining (PDF)",
+      "url": "https://ratio.huji.ac.il/files/dp222.pdf"
+     }
+    },
+    {
+     "bereich": "zusammen",
+     "titel": "Unter zwanzig",
+     "fakt": "Bietet jemand weniger als 20 Prozent, lehnen die meisten ab. Lieber bekommen beide nichts.",
+     "quelle": {
+      "name": "IIASA: The Economics of Fairness",
+      "url": "https://pure.iiasa.ac.at/id/file/200965"
+     }
+    },
+    {
+     "bereich": "zusammen",
+     "titel": "Gurke oder Traube",
+     "fakt": "Kapuzineraffen arbeiteten gern für Gurke, bis der Nachbar für dasselbe eine Traube bekam. Wie das zu deuten ist, wird diskutiert.",
+     "quelle": {
+      "name": "Nature 2003: Monkeys reject unequal pay",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/13679918/"
+     }
+    },
+    {
+     "bereich": "zusammen",
+     "titel": "Zu viel des Guten",
+     "fakt": "In einem Versuch hätten 53 Prozent nicht nur zu kleine, sondern auch auffällig großzügige Angebote ausgeschlagen.",
+     "quelle": {
+      "name": "Journal of Economic Behavior & Organization",
+      "url": "https://dx.doi.org/10.1016/j.jebo.2005.10.003"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Kratzen seit 300 v. Chr.",
+    "fakt": "Minerale nach ihrer Ritzhärte zu vergleichen beschrieb schon Theophrast um 300 v. Chr.",
+    "quelle": {
+     "name": "Wikipedia: Mohs scale",
+     "url": "https://en.wikipedia.org/wiki/Mohs_scale"
+    }
+   }
+  },
+  {
+   "id": "tafel",
+   "name": "Die Tafel",
+   "text": "Wer neben wem?",
+   "herkunft": "neu",
+   "anzahl": 80,
+   "stuecke": [
+    {
+     "bereich": "zusammen",
+     "titel": "Allein fast nie",
+     "fakt": "Wer Aschs Aufgabe allein löste, irrte sich in weniger als einem Prozent der Fälle.",
+     "quelle": {
+      "name": "Simply Psychology: Asch",
+      "url": "https://www.simplypsychology.org/asch-conformity.html"
+     }
+    },
+    {
+     "bereich": "zusammen",
+     "titel": "Dreißig Jahre später",
+     "fakt": "Als Aschs Versuch 1980 in Großbritannien wiederholt wurde, lief fast niemand mehr mit.",
+     "quelle": {
+      "name": "Simply Psychology: Asch",
+      "url": "https://www.simplypsychology.org/asch-conformity.html"
+     }
+    },
+    {
+     "bereich": "zusammen",
+     "titel": "Hundertfünfzig",
+     "fakt": "So viele stabile Beziehungen soll ein Mensch laut Robin Dunbar pflegen können. Die Zahl ist umstritten.",
+     "quelle": {
+      "name": "Universität Stockholm: Dunbar’s number",
+      "url": "https://www.su.se/english/news/articles/2021-05-05-new-study-deconstructs-dunbars-number---yes-you-can-have-more-than-150-friends"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Ein Tanz als Wegbeschreibung",
+    "fakt": "Für die Entdeckung der Bienensprache bekam Karl von Frisch 1973 den Nobelpreis.",
+    "quelle": {
+     "name": "University of Sussex: Dance Language (PDF)",
+     "url": "https://www.sussex.ac.uk/lasi/documents/pamphlet-dancelanguage-a4-1page-2011.pdf"
+    }
+   }
+  },
+  {
+   "id": "augenmass",
+   "name": "Das Augenmaß",
+   "text": "Stell es gleich ein. Glaubst du.",
+   "herkunft": "neu",
+   "anzahl": 40,
+   "stuecke": [
+    {
+     "bereich": "psychologie",
+     "titel": "Die Pfeile von 1889",
+     "fakt": "Franz Müller-Lyer zeigte: Zwei gleich lange Linien wirken verschieden lang, sobald Pfeilspitzen daran hängen.",
+     "quelle": {
+      "name": "Scientific American: Quirks of Constancy",
+      "url": "https://www.scientificamerican.com/article/the-quirks-of-constancy/"
+     }
+    },
+    {
+     "bereich": "psychologie",
+     "titel": "Höher als breit",
+     "fakt": "Senkrechte Linien halten wir für länger als waagerechte. Beschrieben hat das Adolf Fick 1851.",
+     "quelle": {
+      "name": "Oppel und die Täuschungen, PMC",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5484433"
+     }
+    },
+    {
+     "bereich": "psychologie",
+     "titel": "Weiter weg, also größer",
+     "fakt": "Zwischen zusammenlaufenden Linien wirkt der obere Balken länger. Das Gehirn hält ihn für weiter entfernt.",
+     "quelle": {
+      "name": "Scientific American: Quirks of Constancy",
+      "url": "https://www.scientificamerican.com/article/the-quirks-of-constancy/"
+     }
+    }
+   ],
+   "meister": {
+    "titel": "Der große Mond",
+    "fakt": "Tief am Horizont wirkt der Mond riesig. Gemessen ist er dort genauso groß wie hoch oben.",
+    "quelle": {
+     "name": "Kaufman und Kaufman 2000, PNAS",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC26692"
+    }
+   }
+  }
+ ],
+ "ehren": [
+  {
+   "id": "erstes",
+   "titel": "Der Anfang",
+   "bedingung": "Löse dein erstes Level.",
+   "fakt": "Lochkarten steuerten erst Webstühle. Herman Hollerith nutzte sie später im großen Stil zum Zählen und Auswerten.",
+   "quelle": {
+    "name": "IEEE Computer Society: Jacquard (PDF)",
+    "url": "https://history.computer.org/pioneers/pdfs/j/Jacquard.pdf"
+   }
+  },
+  {
+   "id": "dunkel",
+   "titel": "Ohne Kerze",
+   "bedingung": "Löse zehn Level hintereinander ohne Tipp.",
+   "fakt": "Der erste Laserspiegel auf dem Mond braucht keinen Strom. Er arbeitet seit 1969.",
+   "quelle": {
+    "name": "NASA/JPL: Earth-Moon system",
+    "url": "https://www.jpl.nasa.gov/news/earth-moon-system/"
+   }
+  },
+  {
+   "id": "nacht",
+   "titel": "Nachtlicht",
+   "bedingung": "Löse ein Level zwischen Mitternacht und vier Uhr.",
+   "fakt": "Ein kleiner Tintenfisch vor Hawaii trägt leuchtende Bakterien in einem eigenen Leuchtorgan.",
+   "quelle": {
+    "name": "Quorum Sensing in the Squid-Vibrio Symbiosis",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3759917"
+   }
+  },
+  {
+   "id": "zaeh",
+   "titel": "Drangeblieben",
+   "bedingung": "Löse ein Level, das du mindestens dreimal begonnen hast.",
+   "fakt": "Ein Schleimpilz ohne Gehirn braucht etwa einen Tag, um Futterstellen zu einem guten Netz zu verbinden.",
+   "quelle": {
+    "name": "Physics Today: Slime molds",
+    "url": "https://physicstoday.aip.org/news/planes-trains-and-slime-molds"
+   }
+  },
+  {
+   "id": "wieder",
+   "titel": "Wiedergekommen",
+   "bedingung": "Löse an drei verschiedenen Tagen etwas.",
+   "fakt": "1998 tauchte eine zweite Art des Quastenflossers auf.",
+   "quelle": {
+    "name": "University of Texas: Living Fossil",
+    "url": "https://utmsi.utexas.edu/science-and-the-sea/radio-program/living-fossil/"
+   }
+  },
+  {
+   "id": "quer",
+   "titel": "Querbeet",
+   "bedingung": "Löse etwas an zehn verschiedenen Geräten.",
+   "fakt": "Bakterien reagieren auf Unterschiede, nicht auf Mengen. Für unsere Sinne gilt etwas Ähnliches, das Webersche Gesetz.",
+   "quelle": {
+    "name": "FCD in E. coli chemotaxis, PMC",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3158140"
+   }
+  },
+  {
+   "id": "gold",
+   "titel": "Goldhand",
+   "bedingung": "Hole fünfundzwanzigmal Gold.",
+   "fakt": "Korund ist in der Mohs-Skala die 9. Rubin und Saphir sind Korund.",
+   "quelle": {
+    "name": "Wikipedia: Mohs scale",
+    "url": "https://en.wikipedia.org/wiki/Mohs_scale"
+   }
+  },
+  {
+   "id": "jenseits",
+   "titel": "Jenseits",
+   "bedingung": "Löse ein Level der achten Stufe.",
+   "fakt": "Joseph-Marie Jacquard war Stuckateur, Messerschmied und Soldat, bevor sein Webstuhl ihn berühmt machte.",
+   "quelle": {
+    "name": "IEEE Computer Society: Jacquard (PDF)",
+    "url": "https://history.computer.org/pioneers/pdfs/j/Jacquard.pdf"
+   }
+  }
+ ],
+ "zugaenge": {
+  "frei": "Frei",
+  "abo": "Abo",
+  "kauf": "Einzelkauf"
+ },
+ "saele": 50,
+ "pakete": [
+  {
+   "id": "P001",
+   "datei": "pakete/p001.json",
+   "von": 1,
+   "bis": 100
+  },
+  {
+   "id": "P002",
+   "datei": "pakete/p002.json",
+   "von": 101,
+   "bis": 200
+  },
+  {
+   "id": "P003",
+   "datei": "pakete/p003.json",
+   "von": 201,
+   "bis": 300
+  },
+  {
+   "id": "P004",
+   "datei": "pakete/p004.json",
+   "von": 301,
+   "bis": 400
+  },
+  {
+   "id": "P005",
+   "datei": "pakete/p005.json",
+   "von": 401,
+   "bis": 500
+  },
+  {
+   "id": "P006",
+   "datei": "pakete/p006.json",
+   "von": 501,
+   "bis": 600
+  },
+  {
+   "id": "P007",
+   "datei": "pakete/p007.json",
+   "von": 601,
+   "bis": 700
+  },
+  {
+   "id": "P008",
+   "datei": "pakete/p008.json",
+   "von": 701,
+   "bis": 800
+  },
+  {
+   "id": "P009",
+   "datei": "pakete/p009.json",
+   "von": 801,
+   "bis": 900
+  },
+  {
+   "id": "P010",
+   "datei": "pakete/p010.json",
+   "von": 901,
+   "bis": 1000
+  }
+ ]
+}
