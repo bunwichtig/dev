@@ -171,12 +171,18 @@ def dachblatt(aus): # Oberfläche der Dachblätter: ein ganzes Riesenblatt, Farb
     ho=cv2.GaussianBlur(hoehe,(0,0),1.2);gx=-np.gradient(ho,axis=1)*20;gy=np.gradient(ho,axis=0)*20;l=np.sqrt(gx*gx+gy*gy+1);N=np.dstack([gx/l*127+128,gy/l*127+128,np.clip(60+150*k[...,0]+60*f,0,255)])
     Image.fromarray(np.clip(b,0,255).astype(np.uint8)).save(aus+'/dachf.webp',quality=84,method=6);Image.fromarray(np.clip(N,0,255).astype(np.uint8)).save(aus+'/dachn.webp',quality=84,method=6)
 def mache(a):
-    n,aus=a;p=Pfl(ord(n[0])*100+int(n[1]));globals()[n](p);g=n[0]=='k'
-    c,no,d=backe(p.T,*((160,160) if g else (384,480)),ss=3 if g else 2,kraut=g and n[1] not in '012',fugen=.3 if g else {'0':.075,'3':.085,'5':.1,'8':.12,'2':.16,'4':.16}.get(n[1],.2))
+    n,aus=a[:2];p=Pfl(ord(n[0])*100+int(n[1]));globals()[n](p);g=n[0]=='k'
+    o=len(a)>2 # Kronenbild senkrecht von oben für die Draufsicht
+    if o: c,no,d=backe(p.T,384,384,ss=3,yaws=1,pit=[90],fugen=.12)
+    else: c,no,d=backe(p.T,*((160,160) if g else (384,480)),ss=3 if g else 2,kraut=g and n[1] not in '012',fugen=.3 if g else {'0':.075,'3':.085,'5':.1,'8':.12,'2':.16,'4':.16}.get(n[1],.2))
     f=c[...,:3].astype(np.float32);mx=f.max(2)+1;l=np.maximum((np.minimum(f[...,1],f[...,2])-f[...,0])/mx,(np.minimum(f[...,0],f[...,2])-f[...,1])/mx);w=(1-np.clip((l-.45)*5,0,1))[...,None]*.24;gr=(f@np.array([.3,.55,.15],np.float32))[...,None];c[...,:3]=np.clip(f*(1-w)+gr*np.array([1.06,1.,.84])*w,0,255).astype(np.uint8)
+    if o: Image.fromarray(c).save(f'{aus}/do{n[1]}f.webp',quality=86,method=6,exact=True);Image.fromarray(cv2.resize(no,(256,256),interpolation=cv2.INTER_AREA)).save(f'{aus}/do{n[1]}n.webp',quality=84,method=6);print('oben',n,d['b'],flush=True);return n,d
     if not g: no=cv2.resize(no,(2048,960),interpolation=cv2.INTER_AREA)
     os.makedirs(aus,exist_ok=True);Image.fromarray(c).save(f'{aus}/{"d" if not g else "e"}{n[1]}f.webp',quality=82,alpha_quality=85,method=6,exact=True);Image.fromarray(no).save(f'{aus}/{"d" if not g else "e"}{n[1]}n.webp',quality=78,method=6);print(n,d,flush=True);return n,d
 if __name__=='__main__':
+    if sys.argv[2:]==['oben']: # nur die Kronenbilder do0–do8, Halbbreiten für welten.js stehen auf der Konsole
+        with Pool(4) as P: P.map(mache,[(f'b{i}',sys.argv[1],1) for i in range(9)],1)
+        sys.exit()
     aus=sys.argv[1];L=sys.argv[2:] or [f'b{i}' for i in range(9)]+[f'k{i}' for i in range(10)]
     os.makedirs(aus,exist_ok=True)
     if len(sys.argv)<3 or 'dach' in L: dachblatt(aus);L=[n for n in L if n!='dach']

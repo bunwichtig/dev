@@ -1,7 +1,7 @@
 # GTE4 – Talgrund (Übergabe)
 
 Aufbau-Survival im Browser, allein oder gemeinsam (nie gegeneinander), Vorbild Manor Lords. Wunsch von D: realistische 3D-Grafik, kein Comic, kein Low-Poly.
-Stand 31.12.2026: zwei Welten (Flusstal, Dschungelmond), 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/`, erreichbar im Startmenü unter „Mehr“) spielbar, beide mit demselben Kern und derselben Oberfläche.
+Stand 31.12.2026: zwei Welten (Flusstal, Dschungelmond), 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/`, nicht mehr im Startmenü verlinkt, im Archiv und zum schnellen Testen der Oberfläche) spielbar, beide mit demselben Kern und derselben Oberfläche.
 
 - **Bauen:** `cd gte4/quelle && npm i && npm run build` schreibt `../index.html` und `../mockup/index.html`. Fertige Datei nie von Hand ändern.
 - **Prüfen:** `node regeln.js` prüft einzelne Regeln, `node test.js [Dörfer] [Jahre] [einfach|normal|hart|unerbittlich] [laut|-] [klug|-] [ab Seed]` lässt einen Bot spielen, `klug` plant voraus. `node stand.js Seed Tage` legt einen gespielten Stand nach `/tmp/stand.json`.
@@ -42,6 +42,7 @@ Im Startmenü steht über der Schwierigkeit „In welcher Welt?“: **Flusstal**
 - Jede Welt hat ihren eigenen Spielstand (`gte4.stand`, `gte4.dschungel.stand`), das Format ist dasselbe. Ein Stand aus der einen Welt läuft also auch in der anderen, es fehlt nur ein Knopf dafür (Wunsch von D, hat Nachrang).
 - Gebäude: `welt/fremdbau.js` mit gleichen Grundrissen, Türen und Baustufen wie `haeuser.js`. Neues Gebäude in `daten.js` heißt: in beiden Dateien einen Bauplan anlegen.
 - Pflanzen `d0`–`d8` und `e0`–`e9`, Dachblatt `dach` (ersetzt Schicht 7, Ziegel): alles aus `backen/dschungel.py`. Reines Türkis und Violett im Bild leuchtet nachts.
+- Kronen für die Draufsicht: `do0`–`do8` aus `python3 dschungel.py AUS oben`, halbe Breiten stehen in `welten.js` (`oben`, `OBEN`).
 - Winter: Raureif statt geschlossener Schneedecke (`U.schnee` nur zu 32 %). Regeln und Texte („Schnee“, „Kapelle“) sind wie im Tal.
 - Einladungslinks tragen die Welt mit. Wer nur das Codewort eintippt, sieht dasselbe Dorf in der Welt, die bei ihm gewählt ist.
 
@@ -57,6 +58,7 @@ Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. 
 - Tagestrend: `merke()`/`trend()` in `ui/oberflaeche.js` vergleichen mit dem Stand vor genau einem Tag. Der Vergleich enthält immer genau einen Tageswechsel, weil dort gegessen und geheizt wird. Direkt nach dem Laden kommt die Zahl aus `S.bilanz`.
 - Bauplan: `setzePlan()` in `szene.js` malt Kartenansicht (`karte`) und belegte Felder (`zu`) als Textur, der Geländeshader (`gelaende.js`, `plan`) legt sie mit 2-m-Raster auf den Boden. Gras ist dabei aus. `M.bau` setzt die Oberfläche.
 - Wege: `S.pfad` je Feld (0–255) in `kern.js`. Ab `FEST` (200) fester Weg mit Schotter, doppelt so schnell, kein Matsch. Ungenutzte wachsen zu. `pflaster` gibt es nur noch für alte Spielstände.
+- Draufsicht: `M.blick(o)` in `szene.js` fährt die Kamera senkrecht über das Dorf (`ob` 0 bis 1, Brennweite 9°, gleicher Maßstab), Knopf `#oben` und Taste V, gemerkt in `gte4.blick`. Bäume haben eigene Kronenbilder `daten/o*.webp` (`backen/oben.py`, `U.oben` in `gemein.js`). „Raster und Namen“ (`M.raster`, `grundrisse()` in `zeichen.js`, `plan.w` im Geländeshader) ist oben an, schräg aus, beides einzeln gemerkt.
 - Zoom: `WEIT` in `szene.js`. Dunst hängt über `zoomD` (`gemein.js`) am Abstand der Kamera und nimmt beim Herauszoomen ab.
 
 ## Offen
