@@ -10,7 +10,7 @@ export const geloest=l=>stand.d.erg[l.nr],anzahl=l=>l.reduce((a,x)=>a+(stand.d.e
 // Fundstücke eines Geräts: ab diesem Anteil gelöster Level. Letztes ist das Meisterstück.
 const ANT={3:[0,.15,.42,.8],4:[0,.12,.3,.55,.8]};
 export const stuecke=g=>{const l=[...g.stuecke,{...g.meister,meister:true}],n=g.level.length,k=anzahl(g.level);return l.map((s,i)=>{const ab=Math.max(i+1,Math.round(n*ANT[g.stuecke.length][i]))||1;return{...s,key:g.id+'-'+i,g,i,ab,hat:k>=ab,fort:Math.min(k,ab)}})};
-export const ehren=()=>K.ehren.map(e=>({...e,key:'e-'+e.id,ehre:true,hat:!!stand.d.ehren[e.id]}));
+export const ehren=()=>K.ehren.map((e,i)=>({...e,i,von:K.ehren.length,key:'e-'+e.id,ehre:true,hat:!!stand.d.ehren[e.id]}));
 export const alleStuecke=()=>[...K.geraete.flatMap(stuecke),...ehren()];
 // Metall eines Stücks: wie gut die gelösten Level dieses Geräts sind
 export const metall=g=>{const m=g.level.map(l=>stand.d.erg[l.nr]?.m).filter(Boolean);if(!m.length)return 1;const s=m.reduce((a,b)=>a+b)/m.length;return s>=2.6?3:s>=1.8?2:1};
