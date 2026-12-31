@@ -20,7 +20,7 @@ Stand 31.12.2026: 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/
 Zeit: 1 Tag = 120 s bei 1×, 12 Tage = 1 Jahr. Gelände kommt nur aus dem Seed und nutzt kein `sin()` für Höhen, damit alle Mitspieler dieselbe Karte haben.
 
 ## Fassungen
-Auswahl „Aktuell“ / „Archiv“ auf der Startseite (`spiel.js`). Aktuell ist immer `gte4/index.html`.
+Auswahlmenü „Aktuell“ / „Archiv“ mit kurzer Erklärung vor dem Laden (`auswahl()` in `spiel.js`), erneut über `?auswahl`. Bei `?raum`, `?test` und Neuladen im selben Tab wird es übersprungen. Aktuell ist immer `gte4/index.html`.
 
 | Fassung | Ort | Speichername |
 |---|---|---|
