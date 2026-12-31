@@ -28,7 +28,7 @@ def lade(p):
         K.append((n['name'],Pr))
     return K
 NY,PI=8,[10,35,62]
-def backe(Pr,tw,th,kahl=False,ss=3,yaws=NY,pit=PI,kraut=False):
+def backe(Pr,tw,th,kahl=False,ss=3,yaws=NY,pit=PI,kraut=False,fugen=0):
     lo=np.min([p['P'].min(0) for p in Pr],0);hi=np.max([p['P'].max(0) for p in Pr],0);tx=0. if lo[0]<0<hi[0] else -(lo[0]+hi[0])/2
     st=[p for p in Pr if not p['blatt']];T=np.array([tx,-max(lo[1],-.05),0],np.float32)
     lb=[p['P'] for p in Pr if p['blatt']] or [p['P'] for p in Pr];l0=np.min([a.min(0) for a in lb],0);l1=np.max([a.max(0) for a in lb],0);mi=np.array([*((l0+l1)/2+T),(l1[1]-l0[1])/2],np.float32);rad=float(max(l1[0]-l0[0],l1[2]-l0[2])/2)
@@ -44,7 +44,11 @@ def backe(Pr,tw,th,kahl=False,ss=3,yaws=NY,pit=PI,kraut=False):
             for p in Pr:
                 if kahl and p['blatt']: continue
                 L.zeichne(fp(p['P']),fp(p['N']),fp(p['U']),p['I'].ctypes.data_as(C.POINTER(C.c_uint)),C.c_long(len(p['I'])//3),p['tex'].ctypes.data_as(C.c_char_p),p['tex'].shape[1],p['tex'].shape[0],int(p['blatt']),fp(M),fp(T),C.c_float(float(p['blatt'])),C.c_float(c[0]),C.c_float(c[1]),C.c_float(tw*ss/2/W),C.c_float(th*ss/2/H),fp(B),tw*ss,th*ss,fp(p['ut']),fp(mi),C.c_float((0 if kahl else rad) if not kraut else -h))
-            m=(B[...,7]>-1e8).astype(np.float32);al=cv2.resize(m,(tw,th),interpolation=cv2.INTER_AREA);
+            m=(B[...,7]>-1e8).astype(np.float32)
+            if fugen: # Schatten zwischen den Laubballen aus der Tiefe, zwei Größen
+                z=np.where(m>0,B[...,7],0)
+                for s,g in((.03,.7),(.08,1.3)): k0=int(tw*ss*s)*2+1;zb=cv2.blur(cv2.blur(z,(k0,k0)),(k0,k0))/np.maximum(cv2.blur(cv2.blur(m,(k0,k0)),(k0,k0)),1e-3);B[...,:3]*=np.clip(1+(z-zb)/(fugen*g*h),.6,1.14)[...,None]
+            al=cv2.resize(m,(tw,th),interpolation=cv2.INTER_AREA);
             pre=cv2.resize(B[...,:4]*m[...,None],(tw,th),interpolation=cv2.INTER_AREA);pre2=cv2.resize(B[...,3:7]*m[...,None],(tw,th),interpolation=cv2.INTER_AREA);k=np.maximum(al,1e-4)[...,None]
             S=np.s_[j*th:(j+1)*th,i*tw:(i+1)*tw];cc=pre[...,:3]/k;nn=pre2/k
             # Farbe in die durchsichtigen Ränder ziehen, sonst helle Säume in den Mips

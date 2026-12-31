@@ -8,4 +8,6 @@ Alle Vorlagen stehen unter CC0 (gemeinfrei). Bezogen über die Spiegel `github.c
 - **Poly Haven**, Modelle (`*.glb`, vereinfacht): Dateiname = Name bei Poly Haven.
 - **OpenGameArt**, Musik: `musik0` medieval-harvest-season, `musik1` calm-fireplace-guitar-song, `musik2` medieval-12.
 
+Dschungelwelt (`d*.webp`, `e*.webp`, `dach*.webp`): selbst erzeugt mit `../quelle/backen/dschungel.py`, ohne fremde Vorlagen.
+
 Häuser, Leute, Tiere, Wasser und Himmel entstehen im Code. Schrift: Alegreya Sans (OFL, siehe `../schrift/`).
