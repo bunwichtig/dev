@@ -18,7 +18,7 @@ window.PROJEKTE = [
   {
     kennung: "G2",
     name: "Logikspiele: Orte",
-    text: "Elf Rätsel mit eigenen Regeln, vom Boot im Nebel bis zum Theatersaal, der nicht klatschen will.",
+    text: "Elf Rätsel mit eigenen Regeln, vom Boot im Nebel bis zum Opernhaus, das nicht klatschen will.",
     bild: "bilder/g2.jpg",
     alt: "Steuerstand eines Bootes bei Nacht mit Kompass, Steuerrad und Seekarte"
   },
