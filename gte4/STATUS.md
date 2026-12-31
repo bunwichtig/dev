@@ -1,7 +1,7 @@
 # GTE4 – Talgrund (Übergabe)
 
 Aufbau-Survival im Browser, allein oder gemeinsam (nie gegeneinander), Vorbild Manor Lords. Wunsch von D: realistische 3D-Grafik, kein Comic, kein Low-Poly.
-Stand 31.12.2026: 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/`, erreichbar im Startmenü unter „Mehr“) spielbar, beide mit demselben Kern und derselben Oberfläche.
+Stand 31.12.2026: zwei Welten (Flusstal, Dschungelmond), 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/`, erreichbar im Startmenü unter „Mehr“) spielbar, beide mit demselben Kern und derselben Oberfläche.
 
 - **Bauen:** `cd gte4/quelle && npm i && npm run build` schreibt `../index.html` und `../mockup/index.html`. Fertige Datei nie von Hand ändern.
 - **Prüfen:** `node regeln.js` prüft einzelne Regeln, `node test.js [Dörfer] [Jahre] [einfach|normal|hart|unerbittlich] [laut|-] [klug|-] [ab Seed]` lässt einen Bot spielen, `klug` plant voraus. `node stand.js Seed Tage` legt einen gespielten Stand nach `/tmp/stand.json`.
@@ -60,5 +60,5 @@ Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. 
 - Zoom: `WEIT` in `szene.js`. Dunst hängt über `zoomD` (`gemein.js`) am Abstand der Kamera und nimmt beim Herauszoomen ab.
 
 ## Offen
-- Bildrate auf echten Geräten: gemessen wurde nur ohne Grafikkarte. Das Startbild schaltet bei Ruckeln von selbst eine Stufe herunter.
+- Bildrate auf echten Geräten: gemessen wurde nur ohne Grafikkarte. Das Startbild schaltet bei Ruckeln von selbst eine Stufe herunter. Der Dschungelmond zeichnet im gleichen Dorf rund 45 % mehr Dreiecke als das Flusstal. „Hoch“ ist dort noch nicht im Bild geprüft, die Prüfumgebung schafft es nicht.
 - Zusammenspiel über öffentliche Vermittler im echten Internet noch nicht bestätigt, nur mit eigener Vermittlung.
