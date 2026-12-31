@@ -1,7 +1,7 @@
 # GTE4 – Talgrund (Übergabe)
 
 Aufbau-Survival im Browser, allein oder gemeinsam (nie gegeneinander), Vorbild Manor Lords. Wunsch von D: realistische 3D-Grafik, kein Comic, kein Low-Poly.
-Stand 31.12.2026: 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/`, nicht mehr im Startmenü verlinkt, im Archiv und zum schnellen Testen der Oberfläche) spielbar, beide mit demselben Kern und derselben Oberfläche.
+Stand 31.12.2026: zwei Welten (Flusstal, Dschungelmond), 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/`, nicht mehr im Startmenü verlinkt, im Archiv und zum schnellen Testen der Oberfläche) spielbar, beide mit demselben Kern und derselben Oberfläche.
 
 - **Bauen:** `cd gte4/quelle && npm i && npm run build` schreibt `../index.html` und `../mockup/index.html`. Fertige Datei nie von Hand ändern.
 - **Prüfen:** `node regeln.js` prüft einzelne Regeln, `node test.js [Dörfer] [Jahre] [einfach|normal|hart|unerbittlich] [laut|-] [klug|-] [ab Seed]` lässt einen Bot spielen, `klug` plant voraus. `node stand.js Seed Tage` legt einen gespielten Stand nach `/tmp/stand.json`.
@@ -14,7 +14,7 @@ Stand 31.12.2026: 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/
 | `sitzung.js` | allein, Gastgeber, Gast (WebRTC über trystero). Gastgeber rechnet, bei Ausfall übernimmt ein Gast |
 | `hilfe.js` | Erste Schritte und Handbuch |
 | `ui/` | Oberfläche für beide: `noete.js` (Bedürfnisse), `oberflaeche.js` (Leiste, Uhr, Aufgaben, Karten beim Draufzeigen/Halten, Bauen, Eingabe), `felder.js`, `symbole.js`, `ton.js`, `stil.css` |
-| `welt/` | 3D: `szene.js` (Kamera, Licht, Jahreszeit, Leute, Partikel), `gelaende.js`, `natur.js` (Bäume und Pflanzen als Ansichten), `bausatz.js` + `haeuser.js` (Gebäude), `wesen.js` (Leute, Tiere), `zeichen.js` (Zeichen über der Welt), `gemein.js` (Schnee, Dunst, Wolken) |
+| `welt/` | 3D: `welten.js` (Auswahl der Welten), `fremdbau.js` (Gebäude der Außerirdischen), `szene.js` (Kamera, Licht, Jahreszeit, Leute, Partikel), `gelaende.js`, `natur.js` (Bäume und Pflanzen als Ansichten), `bausatz.js` + `haeuser.js` (Gebäude), `wesen.js` (Leute, Tiere), `zeichen.js` (Zeichen über der Welt), `gemein.js` (Schnee, Dunst, Wolken) |
 | `mockup/` | `karte.js` Draufsicht, `start.js` |
 
 Zeit: 1 Tag = 120 s bei 1×, 12 Tage = 1 Jahr. Gelände kommt nur aus dem Seed und nutzt kein `sin()` für Höhen, damit alle Mitspieler dieselbe Karte haben.
@@ -36,6 +36,16 @@ Vier Stufen in `STUFE` (`daten.js`), gelesen nur über `regel(S)` in `kern.js`: 
 - Stärkster Hebel ist `fang` (Beeren, Fisch, Fleisch je Gang). Schon .04 weniger kippt Hart von Wachstum zu Stillstand.
 - Abgleich mit dem Bot über fünf Jahre: Einfach ohne Tote (6 Dörfer), Normal in 3 von 18 Dörfern Tote, Hart mit dem einfachen Bot in 5 von 12 schwere Verluste, vorausplanend in 1 von 12 untergegangen, Unerbittlich 12 von 24 untergegangen. Kein Mensch hat die Stufen bisher durchgespielt.
 
+## Welten
+Im Startmenü steht über der Schwierigkeit „In welcher Welt?“: **Flusstal** (`tal`) und **Dschungelmond** (`dschungel`, Wunsch von D: Außerirdische im Dschungel, erst einmal nur optisch). Auch über `?welt=dschungel`. Beim Wechsel lädt die Seite neu, die Wahl liegt in `gte4.welt`.
+- `welt/welten.js` beschreibt die Welten: Bilder, Maße, Baumverteilung, Speichername, Text. `fremd: true` schaltet in `szene.js`, `natur.js`, `gelaende.js`, `wesen.js` und `haeuser.js` die anderen Formen und Farben ein. `kern.js` und `daten.js` kennen keine Welten.
+- Jede Welt hat ihren eigenen Spielstand (`gte4.stand`, `gte4.dschungel.stand`), das Format ist dasselbe. Ein Stand aus der einen Welt läuft also auch in der anderen, es fehlt nur ein Knopf dafür (Wunsch von D, hat Nachrang).
+- Gebäude: `welt/fremdbau.js` mit gleichen Grundrissen, Türen und Baustufen wie `haeuser.js`. Neues Gebäude in `daten.js` heißt: in beiden Dateien einen Bauplan anlegen.
+- Pflanzen `d0`–`d8` und `e0`–`e9`, Dachblatt `dach` (ersetzt Schicht 7, Ziegel): alles aus `backen/dschungel.py`. Reines Türkis und Violett im Bild leuchtet nachts.
+- Kronen für die Draufsicht: `do0`–`do8` aus `python3 dschungel.py AUS oben`, halbe Breiten stehen in `welten.js` (`oben`, `OBEN`).
+- Winter: Raureif statt geschlossener Schneedecke (`U.schnee` nur zu 32 %). Regeln und Texte („Schnee“, „Kapelle“) sind wie im Tal.
+- Einladungslinks tragen die Welt mit. Wer nur das Codewort eintippt, sieht dasselbe Dorf in der Welt, die bei ihm gewählt ist.
+
 ## Wünsche von D zur Oberfläche
 Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. Tag, Wetter und Tempo klein unten rechts, aufklappbar. Hamburger oben rechts. Aufgabenkarte verschiebbar. Einführung zum Spielbeginn. Kamera schräg von oben. Musik ja, Rauschen nein. Wege entstehen nur durch Laufen, kein Wegebau im Menü. Weit herauszoomen ohne Dunst. Pfeil mit Zahl an jeder Anzeige, Zeiteinheit einmal zentral. Beim Bauen müssen Grenzen klar erkennbar sein. Nacht nicht zu dunkel. Am PC Rohstoffe oben mittig und deutlich. Infokarten kommen schnell und verschwinden schnell. WASD bewegt immer die Karte, auch beim Bauen. Gedreht wird mit den Pfeiltasten (←/→ drehen, ↑/↓ Vierteldrehung oder Ackergröße), am Handy mit großen Knöpfen in der Bauleiste, halten dreht weiter. Menüs öffnen an der Klickstelle, im Menü umschaltbar links / Klickstelle / rechts (`platziere()`, gemerkt in `gte4.ort`). Leutegruppen lassen sich anklicken und werden im Dorf markiert (`GRUPPE`, `markiere()` in `zeichen.js`).
 
@@ -55,5 +65,5 @@ Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. 
 - Zoom: `WEIT` in `szene.js`. Dunst hängt über `zoomD` (`gemein.js`) am Abstand der Kamera und nimmt beim Herauszoomen ab.
 
 ## Offen
-- Bildrate auf echten Geräten: gemessen wurde nur ohne Grafikkarte. Das Startbild schaltet bei Ruckeln von selbst eine Stufe herunter.
+- Bildrate auf echten Geräten: gemessen wurde nur ohne Grafikkarte. Das Startbild schaltet bei Ruckeln von selbst eine Stufe herunter. Der Dschungelmond zeichnet im gleichen Dorf rund 45 % mehr Dreiecke als das Flusstal. „Hoch“ ist dort noch nicht im Bild geprüft, die Prüfumgebung schafft es nicht.
 - Zusammenspiel über öffentliche Vermittler im echten Internet noch nicht bestätigt, nur mit eigener Vermittlung.
