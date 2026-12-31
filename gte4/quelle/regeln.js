@@ -1,7 +1,7 @@
 // node regeln.js: prüft einzelne Regeln, die der Bot in test.js nicht sicher erreicht.
 import * as K from './src/kern.js'; import { BAU, TAG, RAT, KARTE } from './src/daten.js';
 let n = 0; const ok = (t, b, x = '') => { n++; if (!b) { console.log('NICHT ERFÜLLT:', t, x); process.exitCode = 1; } };
-const neu = () => { const G = K.neu(404, 'mild'); K.spielerDa(G, 'a', 'A', '#e0a63f'); K.spielerDa(G, 'b', 'B', '#6fb2d2'); G.S.rang = 4; for (const k in G.S.res) G.S.res[k] = 30; G.S.res.holz = G.S.res.bretter = 90; return G; };
+const neu = () => { const G = K.neu(404, 'einfach'); K.spielerDa(G, 'a', 'A', '#e0a63f'); K.spielerDa(G, 'b', 'B', '#6fb2d2'); G.S.rang = 4; for (const k in G.S.res) G.S.res[k] = 30; G.S.res.holz = G.S.res.bretter = 90; return G; };
 const lauf = (G, tage, imm) => { for (let i = 0; i < tage * 20; i++) { imm?.(G); K.tick(G, TAG / 20); if (G.S.rat) { K.befehl(G, 'a', { a: 'rat', o: 0 }); K.befehl(G, 'b', { a: 'rat', o: 0 }); } } };
 const such = (G, typ) => { const B = BAU[typ]; for (let r = 14; r < 120; r += 3) for (let w = 0; w < 6.2; w += .3) { const x = G.W.start.x + Math.cos(w) * r, z = G.W.start.z + Math.sin(w) * r; if (!K.pruefe(G, typ, x, z, 0, B.b, B.t)) return { a: 'bau', typ, x, z, w: 0, b: B.b, t: B.t }; } };
 const bau = (G, typ) => { const b = such(G, typ); ok(typ + ' hat Platz', b); ok(typ + ' baubar', !K.befehl(G, 'a', b), K.befehl(G, 'a', b)); return G.S.geb.find(g => g.typ === typ); };
