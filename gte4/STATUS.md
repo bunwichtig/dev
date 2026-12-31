@@ -13,7 +13,7 @@ Stand 31.12.2026: zwei Welten (Flusstal, Dschungelmond), 3D-Spiel (`index.html`)
 | `kern.js` | Simulation ohne Grafik. Spieler ändern die Welt nur über `befehl()`. Gemeinsam für Mockup und 3D |
 | `sitzung.js` | allein, Gastgeber, Gast (WebRTC über trystero). Gastgeber rechnet, bei Ausfall übernimmt ein Gast |
 | `hilfe.js` | Erste Schritte und Handbuch |
-| `ui/` | Oberfläche für beide: `oberflaeche.js` (Leiste, Uhr, Aufgaben, Karten beim Draufzeigen/Halten, Bauen, Eingabe), `felder.js`, `symbole.js`, `ton.js`, `stil.css` |
+| `ui/` | Oberfläche für beide: `noete.js` (Bedürfnisse), `oberflaeche.js` (Leiste, Uhr, Aufgaben, Karten beim Draufzeigen/Halten, Bauen, Eingabe), `felder.js`, `symbole.js`, `ton.js`, `stil.css` |
 | `welt/` | 3D: `welten.js` (Auswahl der Welten), `fremdbau.js` (Gebäude der Außerirdischen), `szene.js` (Kamera, Licht, Jahreszeit, Leute, Partikel), `gelaende.js`, `natur.js` (Bäume und Pflanzen als Ansichten), `bausatz.js` + `haeuser.js` (Gebäude), `wesen.js` (Leute, Tiere), `zeichen.js` (Zeichen über der Welt), `gemein.js` (Schnee, Dunst, Wolken) |
 | `mockup/` | `karte.js` Draufsicht, `start.js` |
 
@@ -59,6 +59,9 @@ Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. 
 - Bauplan: `setzePlan()` in `szene.js` malt Kartenansicht (`karte`) und belegte Felder (`zu`) als Textur, der Geländeshader (`gelaende.js`, `plan`) legt sie mit 2-m-Raster auf den Boden. Gras ist dabei aus. `M.bau` setzt die Oberfläche.
 - Wege: `S.pfad` je Feld (0–255) in `kern.js`. Ab `FEST` (200) fester Weg mit Schotter, doppelt so schnell, kein Matsch. Ungenutzte wachsen zu. `pflaster` gibt es nur noch für alte Spielstände.
 - Draufsicht: `M.blick(o)` in `szene.js` fährt die Kamera senkrecht über das Dorf (`ob` 0 bis 1, Brennweite 9°, gleicher Maßstab), Knopf `#oben` und Taste V, gemerkt in `gte4.blick`. Bäume haben eigene Kronenbilder `daten/o*.webp` (`backen/oben.py`, `U.oben` in `gemein.js`). „Raster und Namen“ (`M.raster`, `grundrisse()` in `zeichen.js`, `plan.w` im Geländeshader) ist oben an, schräg aus, beides einzeln gemerkt.
+- Bedürfnisse: `ui/noete.js` rechnet aus dem Spielstand je Mensch und Thema eine Stufe (2 rot, 1 orange, 0 grün) und daraus die Warnungen (`auswerten()`), dazu stehende Betriebe, volle Lager und den Wintervorrat (`winter()`). Neue Themen in `THEMA`, `FRAGE`, Texte in `NOT`. Zeichnen: `bedarf()` in `zeichen.js`, Ecke und Themenmenü: `noete()`/`warnungen()` in `oberflaeche.js`. Gemerkt in `gte4.not`. Weggeklickt kommt wieder nach 1 Tag (rot), 3 (orange), 6 (Wunsch) oder wenn es schlimmer wird.
+- Fäden: `faeden()` in `zeichen.js` verbindet das Gewählte mit Arbeitern, Bewohnern, Zuhause und nächstem Lager.
+- „Am Handy weiterspielen“ (`geraet` in `felder.js`) ist nur ein Platzhalter und sagt das auch. Die technische Verbindung will D noch besprechen.
 - Zoom: `WEIT` in `szene.js`. Dunst hängt über `zoomD` (`gemein.js`) am Abstand der Kamera und nimmt beim Herauszoomen ab.
 
 ## Offen
