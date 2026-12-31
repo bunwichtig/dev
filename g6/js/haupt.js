@@ -1,0 +1,1 @@
+var i=/^#L(\d{5})$/.exec(location.hash),t=e=>e.catch(n=>{console.error(n),document.body.innerHTML='<p style="padding:24px">Das lie\xDF sich nicht laden. Bitte die Seite neu laden.</p>'});i?t(import("./spiel.js").then(e=>e.starte(+i[1]))):location.hash=="#vitrine"?t(import("./vitrine.js").then(e=>e.starte())):t(import("./liste.js").then(e=>e.starte()));

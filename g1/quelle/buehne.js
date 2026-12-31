@@ -48,5 +48,5 @@ export function buehne({breite,hoehe,mitte=0,spotFarbe='#ffd3a0',scheune=true,gr
   tick(dt){zeit+=dt;ruhe+=dt;b.takt(dt,zeit);b.kerze&&b.kerze.tick(dt);const h=b.hilf&&b.hilf();hilf.material.opacity=h&&ruhe>18?Math.max(0,Math.sin(zeit*2.2))*.42:0;if(h)hilf.position.set(h[0],h[1],h[2]||1.3);
    for(let i=0;i<sn;i++){sp[i*3]+=Math.sin(zeit*.3+i)*dt*.09;sp[i*3+1]-=dt*.05;if(sp[i*3+1]<-6)sp[i*3+1]=11}sg.attributes.position.needsUpdate=true;
    const kx=ruhig?0:paX*1.7+Math.sin(zeit*.17)*.5,ky=ruhig?0:-paY*.8;cam.position.x+=(kx-cam.position.x)*Math.min(1,dt*2.5);cam.position.y+=(kamY+mitte+ky-cam.position.y)*Math.min(1,dt*2.5);cam.position.z=d0;cam.lookAt(0,mitte,0)},render:()=>ren.render(sc,cam),
-  los(){cam.position.set(0,kamY+mitte,d0);setTimeout(()=>document.getElementById('titel').classList.add('weg'),2200);if(location.hash=='#test'){window.spiel=b;return}let alt=performance.now();const r=t=>{const dt=clamp((t-alt)/1000,0,.05);alt=t;b.tick(dt);b.render();requestAnimationFrame(r)};requestAnimationFrame(r)}};
+  los(){cam.position.set(0,kamY+mitte,d0);setTimeout(()=>document.getElementById('titel').classList.add('weg'),2200);if(location.hash=='#test'||globalThis.TEST){window.spiel=b;return}let alt=performance.now();const r=t=>{const dt=clamp((t-alt)/1000,0,.05);alt=t;b.tick(dt);b.render();requestAnimationFrame(r)};requestAnimationFrame(r)}};
  return b}
