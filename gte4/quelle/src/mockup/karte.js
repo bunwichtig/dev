@@ -1,5 +1,5 @@
 // Draufsicht für das Mechanik-Mockup: liest nur aus G, ändert nichts.
-import { markiere } from '../welt/zeichen.js';
+import { markiere, bedarf } from '../welt/zeichen.js';
 import { KARTE, ZELLE, N, TAG, BAU, WARE } from '../daten.js';
 import * as K from '../kern.js';
 const mix = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f), css = c => `rgb(${c.map(v => v | 0)})`;
@@ -70,7 +70,7 @@ export function karte(cv) {
       if (!drin(g.x, g.z, 6)) continue; const [x, y] = M.zuBild(g.x, g.z); if (g.f < 1) { const bw = 40; c.fillStyle = 'rgba(20,24,21,.85)'; c.fillRect(x - bw / 2 - 2, y - 5, bw + 4, 9); c.fillStyle = '#6f8f9b'; c.fillRect(x - bw / 2, y - 3, bw * K.matGrad(g), 5); c.fillStyle = '#e0a63f'; c.fillRect(x - bw / 2, y - 3, bw * g.f, 5); } else if (g.grund && BAU[g.typ].pl && !/Winter|wächst|Genug|gesund|Nichts/.test(g.grund) && K.arbeiter(S, g).length) { c.fillStyle = '#cf5f48'; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = '700 14px "Alegreya Sans",sans-serif'; c.fillText('!', x, y + 1); }
       if (M.s > 5.5 && g.typ !== 'pflaster' && g.id !== M.wahl) { c.font = '500 13px "Alegreya Sans",sans-serif'; c.lineWidth = 3; c.strokeStyle = 'rgba(20,24,18,.75)'; c.fillStyle = '#f4efe2'; const ty = y + Math.min(g.t, g.b) / 2 * M.s + 9; c.strokeText(BAU[g.typ].n, x, ty); c.fillText(BAU[g.typ].n, x, ty); }
     }
-    markiere(c, M, S, w, h, zeit);
+    bedarf(c, M, S, w, h, zeit); markiere(c, M, S, w, h, zeit);
     let k = 0; const ban = {}; for (const id in S.spieler) { const p = S.spieler[id], g = p.da && p.banner && S.geb.find(g => g.id === p.banner); if (!g) continue; const i = ban[g.id] = (ban[g.id] || 0) + 1, [x0, y] = M.zuBild(g.x, g.z), x = x0 - 14 + i * 14; c.strokeStyle = '#2b2118'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x, y - 46); c.stroke(); c.fillStyle = p.farbe; c.beginPath(); const f = Math.sin(zeit / 220 + k++) * 2; c.moveTo(x, y - 46); c.quadraticCurveTo(x + 11, y - 50 + f, x + 22, y - 44 + f); c.lineTo(x + 16, y - 36 + f); c.lineTo(x + 22, y - 28 + f); c.quadraticCurveTo(x + 11, y - 32 + f, x, y - 28); c.fill(); }
     const kreis = (x, z, r, f) => { const [a, b] = M.zuBild(x, z); c.strokeStyle = f; c.lineWidth = 2; c.setLineDash([7, 6]); c.beginPath(); c.arc(a, b, r * M.s, 0, 7); c.stroke(); c.setLineDash([]); };
     const recht = (g, f, fu) => { const [a, b] = M.zuBild(g.x, g.z); c.save(); c.translate(a, b); c.rotate(-g.w); c.fillStyle = fu; c.strokeStyle = f; c.lineWidth = 2; c.fillRect(-g.b / 2 * M.s, -g.t / 2 * M.s, g.b * M.s, g.t * M.s); c.strokeRect(-g.b / 2 * M.s, -g.t / 2 * M.s, g.b * M.s, g.t * M.s); if (!BAU[g.typ].feld && !BAU[g.typ].weg && !BAU[g.typ].fluss) { c.fillStyle = f; c.beginPath(); c.moveTo(-6, g.t / 2 * M.s + 4); c.lineTo(6, g.t / 2 * M.s + 4); c.lineTo(0, g.t / 2 * M.s + 12); c.fill(); } c.restore(); };
