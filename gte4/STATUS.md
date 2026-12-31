@@ -4,7 +4,7 @@ Aufbau-Survival im Browser, allein oder gemeinsam (nie gegeneinander), Vorbild M
 Stand 31.12.2026: 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/`, erreichbar im Startmenü unter „Mehr“) spielbar, beide mit demselben Kern und derselben Oberfläche.
 
 - **Bauen:** `cd gte4/quelle && npm i && npm run build` schreibt `../index.html` und `../mockup/index.html`. Fertige Datei nie von Hand ändern.
-- **Prüfen:** `node regeln.js` prüft einzelne Regeln, `node test.js [Dörfer] [Jahre] [mild|normal|hart] [laut]` lässt einen Bot spielen. `node stand.js Seed Tage` legt einen gespielten Stand nach `/tmp/stand.json`.
+- **Prüfen:** `node regeln.js` prüft einzelne Regeln, `node test.js [Dörfer] [Jahre] [einfach|normal|hart|unerbittlich] [laut|-] [klug|-] [ab Seed]` lässt einen Bot spielen, `klug` plant voraus. `node stand.js Seed Tage` legt einen gespielten Stand nach `/tmp/stand.json`.
 - **Im Browser:** `?test` gibt `window.spiel` frei, `&seed=202` legt die Karte fest, `&lokal` verbindet Tabs im selben Browser ohne Internet, `&vermittlung=ws://localhost:…` nutzt eine eigene Vermittlung, `&guete=niedrig|mittel|hoch` und `&px=.4` stellen die Grafik.
 
 | Datei in `quelle/src/` | Inhalt |
@@ -27,6 +27,14 @@ Auswahlmenü „Aktuell“ / „Archiv“ mit kurzer Erklärung vor dem Laden (`
 | v1: vor Tagestrend, Bauplan und hellerer Nacht (28.12.2026, Commit `aec8a24`) | `archiv/v1/`, Quellen in `archiv/v1/quelle/` | `gte4.v1.*` |
 
 Archivfassungen laden Bilder und Schrift über `<base>` aus `gte4/daten/` und `gte4/schrift/`. Dort deshalb nichts löschen oder überschreiben, Neues unter neuem Namen ablegen. Vor dem nächsten größeren Umbau: `index.html`, `mockup/` und `quelle/` (ohne `backen/`) nach `archiv/v2/`, `<base>`, eigenen Speichernamen und eigene `appId` setzen, Link in `spiel.js` ergänzen.
+
+## Schwierigkeit
+Vier Stufen in `STUFE` (`daten.js`), gelesen nur über `regel(S)` in `kern.js`: Einfach (zwischen altem Mild und Normal), Normal, Hart, Unerbittlich. Bedeutung der Werte steht im Kommentar darüber, `regeln` sind die Sätze im Startmenü und Handbuch.
+- Vorboten (`vorboten()`, `S.omen`): Missernte wird am ersten Frühlingstag vor der Aussaat gewürfelt und angesagt, strenger Winter im Frühsommer, beides erst ab dem zweiten Jahr. Schwer soll es durch Planung sein, nicht durch Pech.
+- Unerbittlich: `kette` (Feuer springt über, Hunger macht krank, nach Missernte oft strenger Winter), `einmal` (sichert jeden Tag, löscht den Stand, wenn alle tot sind).
+- Alte Stände (`v` 1) werden beim Laden zu Einfach. `schau.json` bleibt v1, weil das Archiv sie mitbenutzt.
+- Stärkster Hebel ist `fang` (Beeren, Fisch, Fleisch je Gang). Schon .04 weniger kippt Hart von Wachstum zu Stillstand.
+- Abgleich mit dem Bot über fünf Jahre: Einfach ohne Tote (6 Dörfer), Normal in 3 von 18 Dörfern Tote, Hart mit dem einfachen Bot in 5 von 12 schwere Verluste, vorausplanend in 1 von 12 untergegangen, Unerbittlich 12 von 24 untergegangen. Kein Mensch hat die Stufen bisher durchgespielt.
 
 ## Wünsche von D zur Oberfläche
 Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. Tag, Wetter und Tempo klein unten rechts, aufklappbar. Hamburger oben rechts. Aufgabenkarte verschiebbar. Einführung zum Spielbeginn. Kamera schräg von oben. Musik ja, Rauschen nein. Wege entstehen nur durch Laufen, kein Wegebau im Menü. Weit herauszoomen ohne Dunst. Pfeil mit Zahl an jeder Anzeige, Zeiteinheit einmal zentral. Beim Bauen müssen Grenzen klar erkennbar sein. Nacht nicht zu dunkel. Am PC Rohstoffe oben mittig und deutlich. Infokarten kommen schnell und verschwinden schnell. Einstellen mit WASD: beim Bauen A/D drehen, W/S Vierteldrehung oder Ackergröße, sonst Karte verschieben. Menüs öffnen an der Klickstelle, im Menü umschaltbar links / Klickstelle / rechts (`platziere()`, gemerkt in `gte4.ort`). Leutegruppen lassen sich anklicken und werden im Dorf markiert (`GRUPPE`, `markiere()` in `zeichen.js`).

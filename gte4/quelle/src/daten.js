@@ -73,10 +73,25 @@ export const AMT = {
 export const AMT_PAUSE = 4; // Tage
 export const RATION = { knapp: { n: 'Knapp', f: .7, s: -10 }, normal: { n: 'Normal', f: 1, s: 0 }, reich: { n: 'Reichlich', f: 1.3, s: 7 } };
 
+/* Schwierigkeit. temp: Zuschlag im Winter in Grad, lang: Kälte reicht einen Tag weiter in Herbst und Frühling, start: Vorräte zu Beginn,
+   un: Unglück, ernte: Ertrag der Äcker, fang: Beeren, Fisch und Fleisch je Gang, isst: Verbrauch je Kopf, heiz: Brennholz, faul: Verderb, natur: Wild, Fisch und Beeren wachsen nach, zehr: Schaden durch Hunger,
+   leid: Schaden durch Krankheit, seuche: Ansteckung im ganzen Dorf, grund: Grundwert der Stimmung, auf: wie schnell sie steigt,
+   zuzug: [Stimmung, Essen je Kopf], winter/miss: Wahrscheinlichkeit im Jahr (ab dem zweiten, wird angekündigt), kette: Unglücke ziehen weitere nach, einmal: Dorf endgültig verloren */
 export const STUFE = {
-  mild: { n: 'Mild', t: 'Milde Winter, volle Wagen. Zum Kennenlernen.', temp: 3, start: 1.4, un: .6 },
-  normal: { n: 'Normal', t: 'Der erste Winter ist die erste echte Prüfung.', temp: 0, start: 1, un: 1 },
-  hart: { n: 'Hart', t: 'Lange Winter, knappe Vorräte, mehr Unglück.', temp: -6, start: .6, un: 1.8 }
+  einfach: { n: 'Einfach', t: 'In Ruhe aufbauen. Fehler verzeiht das Tal.', temp: 1.5, start: 1.2, un: .8, ernte: 1, fang: 1, isst: 1, heiz: 1, faul: 1, natur: 1, zehr: 1, leid: 1, seuche: 0, grund: 42, auf: .22, zuzug: [55, 4], winter: 0, miss: 0,
+    regeln: ['Milde Winter und volle Vorräte zu Beginn', 'Gute Ernten, Wild und Fisch wachsen schnell nach'] },
+  normal: { n: 'Normal', t: 'Der erste Winter ist eine echte Prüfung.', temp: -2, start: .7, un: 1.1, ernte: .7, fang: .65, isst: 1.05, heiz: 1.5, faul: 1.2, natur: .75, zehr: 2.2, leid: 1.2, seuche: .04, grund: 36, auf: .14, zuzug: [56, 4.5], winter: .2, miss: .2,
+    regeln: ['Weniger Vorräte zu Beginn, kleinere Ernten', 'Häuser brauchen mehr Brennholz', 'Die Stimmung steigt langsamer', 'Ab dem zweiten Jahr selten ein strenger Winter oder eine Missernte'] },
+  hart: { n: 'Hart', t: 'Lange Winter und Missernten. Fehler kosten Menschen.', temp: -6, lang: 1, start: .55, un: 1.6, ernte: .6, fang: .54, isst: 1.12, heiz: 2, faul: 1.5, natur: .55, zehr: 2.8, leid: 1.7, seuche: .12, grund: 32, auf: .11, zuzug: [57, 5.5], winter: .4, miss: .35,
+    regeln: ['Die Kälte kommt früher und bleibt länger', 'Strenge Winter und Missernten sind häufig, kündigen sich aber an', 'Vorräte verderben schneller', 'Krankheiten breiten sich im ganzen Dorf aus', 'Familien kommen nur bei gutem Vorrat'] },
+  unerbittlich: { n: 'Unerbittlich', t: 'Euer Dorf kann untergehen, und dann ist es verloren.', temp: -9, lang: 1, start: .45, un: 2.2, ernte: .55, fang: .52, isst: 1.12, heiz: 2.1, faul: 1.8, natur: .35, zehr: 3, leid: 2.1, seuche: .2, grund: 28, auf: .09, zuzug: [57, 6], winter: .55, miss: .45, kette: 1, einmal: 1,
+    regeln: ['Alles von „Hart“, noch strenger', 'Unglück zieht Unglück nach: Feuer springt über, Hunger macht krank, auf Missernten folgen oft strenge Winter', 'Wild und Fisch erholen sich kaum', 'Es gibt nur einen Spielstand. Stirbt das Dorf, ist er weg'] }
+};
+/* Vorboten: angekündigt, bevor sie wirken, damit man planen kann */
+export const OMEN = {
+  winter: { n: 'Strenger Winter erwartet', t: 'Die Alten sehen es an den Ameisenhaufen: Der nächste Winter wird streng. Legt mehr Brennholz und Essen zurück.' },
+  korn: { n: 'Schlechtes Jahr für Getreide', t: 'Das Saatkorn ist vom Rost befallen. Getreide bringt dieses Jahr nicht einmal die halbe Ernte. Sät besser Gemüse.' },
+  gemuese: { n: 'Schlechtes Jahr für Gemüse', t: 'Der Boden ist voller Schnecken. Gemüse bringt dieses Jahr nicht einmal die halbe Ernte. Sät besser Getreide.' }
 };
 
 export const WETTER = {
