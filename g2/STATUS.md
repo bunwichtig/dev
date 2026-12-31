@@ -10,3 +10,9 @@ Bühne, Töne und Tipp-Kerze kommen aus `g1/quelle/`. **Bauen:** `cd g1/quelle &
 - **Stellwerk:** Glockenschläge = Wagen, gleich oft zurückläuten. Weichen stellen, Einfahrt ziehen. Gleis 1 bis 3 fasst 1 bis 3 Wagen. Grün = will abfahren. Geisterzug (5 Schläge): Gleis 3 frei, Ausfahrt offen lassen, dann Einfahrt.
 - **Fahrstuhl:** Jeder Knopf rechnet mit der Etage (+3, +5, -2, -4, -1, mal 2, halb, gespiegelt 12-x), vier davon zufällig. Karte zeigt das Ziel, Strom für 7 Fahrten. Nach drei Gästen ist auch 13 erreichbar.
 - **Waage:** 3 Kugeln/1 Wägung, 9/2, 12/3 (schwerer oder leichter unbekannt). Die Waage wählt immer das ungünstigste Ergebnis, nur echte Schlüsse führen zum Ziel. Antwort in die goldene Schale.
+- **Applaus (Gruppendruck):** Jackenfarbe = Schwelle 0 bis 3, Zuordnung wechselt. Jeder sieht nur links, rechts und die drei vor sich. Schwelle 0 nach vorn, daneben und dahinter die 1er, Schwelle 3 nach hinten in die Mitte. Drei Akte.
+- **Teich (Ego, vier Ausgänge):** Links macht dir nach, hinten links folgt der Mehrheit, hinten rechts mit dunklem Hut will vorn liegen, rechts schaut nur auf den Teich. Alle satt zum Beispiel mit 0 1 3 0 0 4 2 3. Gefundene Ausgänge stehen in localStorage `teich`.
+- **Bienentanz:** Winkel zur Senkrechten = Winkel zur Sonne, Zahl der Zitterer = Ring. Zwei Vorführungen (gleiche Blume, andere Sonne), vier Rätsel, zwei eigene Tänze.
+- **Sternwarte:** Räder nach Größe von innen nach außen, dann jeden Mond auf seinen Lichtpunkt ziehen. Vorn (unten) laufen sie nach rechts. Echte Umlaufzeiten und Bahnradien.
+
+**Regeln der vier neuen Spiele und des Automaten prüfen:** `cd g2/quelle && node neu-test.js`. Figuren kommen aus `leute.js`. Quellen der Infotexte stehen im jeweiligen Spiel unter `quellen`.

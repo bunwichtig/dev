@@ -36,6 +36,18 @@ Bauen: `npm i && npm run build`. Regeln prüfen: `npm test` (20.000 Zufallsspiel
 - **Tresor (Spoiler):** Zahlenrad drehen, bis der Zeiger grün steht, kurz halten, dreimal. Zeichen auf der Tür haben 1 bis 4 Punkte, die Walzen auch. Jeder Hebel schaltet seine Lampe und die Nachbarn, alle fünf müssen leuchten. Dann das Speichenrad drehen.
 - **Vogel (Spoiler):** Kurbel im Uhrzeigersinn, Lied nachspielen (3, 4, 5 Töne), danach die Stifte auf der Tafel von links nach rechts spielen. Farbe und Höhe = Taste.
 
+## Der Automat – leicht, spielbar (Psychologie, Thema Regeln)
+Quellen `automat.js`, `automat-logik.js`. Drei Stufen, je eine geheime Regel über drei Zahlen. Hebel = fragen, Glocke = Prüfung starten oder abbrechen, dann fünfmal Ja oder Nein. Am Ende zeigt der Streifen alle eigenen Ja und Nein.
+- **Spoiler:** Stufe 1 steigend. Stufe 2 zwei gleich, Mitte am größten oder alle unter 6. Stufe 3 Summe gerade, erste am kleinsten oder genau eine ungerade.
+
+## Info am Ende (`g1/quelle/wissen.js`)
+Neue Spiele zeigen nach dem Schluss: was du getan hast, was dahintersteckt, wo es dir begegnet, dazu „Mehr dazu“ mit Quellen. Ein kleiner motivierender Spruch ist gewünscht, aber noch nicht besprochen. Die zehn älteren Spiele haben die Info noch nicht.
+
+## Bereiche (Wunsch von D)
+Naturwissen und Technik ist nur einer von mehreren Bereichen. Dazu kommen Zusammenleben, Psychologie, Philosophie, Geschichte und Kultur. Themen: Regeln, Gruppendruck, Ego. Gesellschaftliche Rätsel dürfen eine klare Lösung, mehrere Ausgänge oder eine Überraschung am Ende haben.
+
+**Einzelne Spiele bauen:** `node build.js automat teich` (ohne Namen werden alle gebaut).
+
 ## Weitere Spielideen
 - **Ohne dich:** Dorf, das in Echtzeit weiterlebt. Findet D gut.
 - **Flickwerk:** 60-Sekunden-Runden, Maschine mit falschen Teilen am Laufen halten. Vorschlag, noch nicht entschieden.

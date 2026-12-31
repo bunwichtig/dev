@@ -11,14 +11,14 @@ window.PROJEKTE = [
   {
     kennung: "G1",
     name: "Logikspiele: Geräte",
-    text: "Drei rätselhafte Geräte ohne Anleitung: Die Kiste, Der Tresor und Der Vogel.",
+    text: "Vier rätselhafte Geräte ohne Anleitung: Die Kiste, Der Tresor, Der Vogel und Der Automat.",
     bild: "bilder/g1.jpg",
     alt: "Altes grünes Gerät mit Bildröhre, Drehreglern und Kippschaltern auf einer Werkbank"
   },
   {
     kennung: "G2",
     name: "Logikspiele: Orte",
-    text: "Sieben Rätsel mit eigenen Regeln, vom Boot im Nebel bis zum Fahrstuhl ohne Beschriftung.",
+    text: "Elf Rätsel mit eigenen Regeln, vom Boot im Nebel bis zum Theatersaal, der nicht klatschen will.",
     bild: "bilder/g2.jpg",
     alt: "Steuerstand eines Bootes bei Nacht mit Kompass, Steuerrad und Seekarte"
   },
