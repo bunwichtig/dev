@@ -24,9 +24,10 @@ Auswahlmenü „Aktuell“ / „Archiv“ mit kurzer Erklärung vor dem Laden (`
 
 | Fassung | Ort | Speichername |
 |---|---|---|
+| v2: vor Schonzeit, Garküche, neuen Arten, Mond, Hain und Ziehen zum Drehen (01.01.2027, Commit `11cda55`) | `archiv/v2/`, Quellen im Git-Stand des Commits | `gte4.v2.*` |
 | v1: vor Tagestrend, Bauplan und hellerer Nacht (28.12.2026, Commit `aec8a24`) | `archiv/v1/`, Quellen in `archiv/v1/quelle/` | `gte4.v1.*` |
 
-Archivfassungen laden Bilder und Schrift über `<base>` aus `gte4/daten/` und `gte4/schrift/`. Dort deshalb nichts löschen oder überschreiben, Neues unter neuem Namen ablegen. Vor dem nächsten größeren Umbau: `index.html`, `mockup/` und `quelle/` (ohne `backen/`) nach `archiv/v2/`, `<base>`, eigenen Speichernamen und eigene `appId` setzen, Link in `spiel.js` ergänzen.
+Archivfassungen laden Bilder und Schrift über `<base>` aus `gte4/daten/` und `gte4/schrift/`. Dort deshalb nichts löschen oder überschreiben, Neues unter neuem Namen ablegen. Vor dem nächsten größeren Umbau: `index.html` und `mockup/` aus einer Kopie der Quellen mit eigenem Namen bauen und nach `archiv/v3/` legen, `<base>`, eigenen Speichernamen und eigene `appId` setzen, Link in `spiel.js` ergänzen.
 
 ## Schwierigkeit
 Vier Stufen in `STUFE` (`daten.js`), gelesen nur über `regel(S)` in `kern.js`: Einfach (zwischen altem Mild und Normal), Normal, Hart, Unerbittlich. Bedeutung der Werte steht im Kommentar darüber, `regeln` sind die Sätze im Startmenü und Handbuch.
@@ -35,6 +36,16 @@ Vier Stufen in `STUFE` (`daten.js`), gelesen nur über `regel(S)` in `kern.js`: 
 - Alte Stände (`v` 1) werden beim Laden zu Einfach. `schau.json` bleibt v1, weil das Archiv sie mitbenutzt.
 - Stärkster Hebel ist `fang` (Beeren, Fisch, Fleisch je Gang). Schon .04 weniger kippt Hart von Wachstum zu Stillstand.
 - Abgleich mit dem Bot über fünf Jahre: Einfach ohne Tote (6 Dörfer), Normal in 3 von 18 Dörfern Tote, Hart mit dem einfachen Bot in 5 von 12 schwere Verluste, vorausplanend in 1 von 12 untergegangen, Unerbittlich 12 von 24 untergegangen. Kein Mensch hat die Stufen bisher durchgespielt.
+
+## Nahrung und Natur (Stand `v` 3, seit 01.01.2027)
+Anlass: Rückmeldung eines Testers, dass im späten Spiel auf Normal die Nahrung schleichend knapp wird. Alle Werte in `daten.js`.
+- **Schonzeit** (`SCHONUNG`, `g.sch`, Befehl `schonen`): je Sammler, Jäger, Fischer. Normal hört bei 22 % des Bestands auf, Schonen bei 50 %, Alles holen bei 5 %. Bestände: `S.wild` (gegen `wildK`), `S.fisch`, `S.lachs`, `S.aal`, `S.kraut` (0 bis 100), Sträucher `S.bb`.
+- **Arten** (`FUND`, `gibt()`): Bärlauch, Salbei, Pilze, Lachs, Aal nach Jahreszeit und Rang, seltene nur über 35 % Bestand. Sammler haben `g.su` (Befehl `suche`).
+- **Garküche** (`kueche`, `GERICHT`, `gericht()`, Befehl `gericht`): `g.rz` fest gewählt, sonst `g.ra` von allein. Portionen mal `koch` der Stufe. Heiler mischt Medizin, wenn alle gesund sind.
+- **Abwechslung**: `S.vielfalt` zählt Sorten über 3,5 % des Bedarfs. `erwartet()` Sorten für Fachwerkhäuser, dann `a.gt` = 15 % schneller. Hinterhof am Fachwerkhaus doppelt.
+- **Meisterbetrieb** (`MEISTER`, `meisterFrei()`): `st` 2 wie beim Fachwerkhaus, Zunftschild in `haeuser.js` (`meister`).
+- **Mond** (`mond()`, 8 Tage), **Alter Hain** (`S.hain`, `hainWirkt()`, Befehl `hain`), **Weißer Hirsch** (Ratsfrage `hirsch`, `S.segen`, steht danach sichtbar am Hain), **Flussgeist** (`S.groll`, Befehl `gabe`, `S.ruhe`). Erklärt im Handbuch, bedient unter „Dorf“.
+- `fang` und `koch` auf Hart und Unerbittlich sind gesenkt, damit die neuen Ketten diese Stufen nicht leicht machen. Bot, fünf bis sieben Jahre: Normal in 1 von 6 Dörfern Tote (vorher in allen 6 mindestens 32 Tote, sieben Jahre), Hart etwa 1 von 7 untergegangen, Unerbittlich 6 von 12 nach fünf Jahren. Kein Mensch hat das bisher durchgespielt.
 
 ## Welten
 Im Startmenü steht über der Schwierigkeit „In welcher Welt?“: **Flusstal** (`tal`) und **Dschungelmond** (`dschungel`, Wunsch von D: Außerirdische im Dschungel, erst einmal nur optisch). Auch über `?welt=dschungel`. Beim Wechsel lädt die Seite neu, die Wahl liegt in `gte4.welt`.
@@ -47,7 +58,7 @@ Im Startmenü steht über der Schwierigkeit „In welcher Welt?“: **Flusstal**
 - Einladungslinks tragen die Welt mit. Wer nur das Codewort eintippt, sieht dasselbe Dorf in der Welt, die bei ihm gewählt ist.
 
 ## Wünsche von D zur Oberfläche
-Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. Tag, Wetter und Tempo klein unten rechts, aufklappbar. Hamburger oben rechts. Aufgabenkarte verschiebbar. Einführung zum Spielbeginn. Kamera schräg von oben. Musik ja, Rauschen nein. Wege entstehen nur durch Laufen, kein Wegebau im Menü. Weit herauszoomen ohne Dunst. Pfeil mit Zahl an jeder Anzeige, Zeiteinheit einmal zentral. Beim Bauen müssen Grenzen klar erkennbar sein. Nacht nicht zu dunkel. Am PC Rohstoffe oben mittig und deutlich. Infokarten kommen schnell und verschwinden schnell. WASD bewegt immer die Karte, auch beim Bauen. Gedreht wird mit den Pfeiltasten (←/→ drehen, ↑/↓ Vierteldrehung oder Ackergröße), am Handy mit großen Knöpfen in der Bauleiste, halten dreht weiter. Menüs öffnen an der Klickstelle, im Menü umschaltbar links / Klickstelle / rechts (`platziere()`, gemerkt in `gte4.ort`). Leutegruppen lassen sich anklicken und werden im Dorf markiert (`GRUPPE`, `markiere()` in `zeichen.js`).
+Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. Tag, Wetter und Tempo klein unten rechts, aufklappbar. Hamburger oben rechts. Aufgabenkarte verschiebbar. Einführung zum Spielbeginn. Kamera schräg von oben. Musik ja, Rauschen nein. Wege entstehen nur durch Laufen, kein Wegebau im Menü. Weit herauszoomen ohne Dunst. Pfeil mit Zahl an jeder Anzeige, Zeiteinheit einmal zentral. Beim Bauen müssen Grenzen klar erkennbar sein. Nacht nicht zu dunkel. Am PC Rohstoffe oben mittig und deutlich. Infokarten kommen schnell und verschwinden schnell. WASD bewegt immer die Karte, auch beim Bauen. Gebäude: drücken, ziehen, loslassen, die Tür zeigt dorthin (`richte()` in `oberflaeche.js`), am Handy erst antippen, dann am Gebäude ziehen. Gedreht wird auch mit den Pfeiltasten (←/→ drehen, ↑/↓ Vierteldrehung oder Ackergröße), am Handy mit großen Knöpfen in der Bauleiste, halten dreht weiter. Menüs öffnen an der Klickstelle, im Menü umschaltbar links / Klickstelle / rechts (`platziere()`, gemerkt in `gte4.ort`). Leutegruppen lassen sich anklicken und werden im Dorf markiert (`GRUPPE`, `markiere()` in `zeichen.js`).
 
 ## 3D
 - `../daten/` enthält die Dateien, Herkunft in `../daten/QUELLEN.md` (alles CC0). `backen/` sind die Werkzeuge dazu (C-Rasterer, Python, gltf-transform), Pfade darin zeigen auf einen Arbeitsordner.
@@ -72,5 +83,6 @@ Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. 
 - Gemessen ohne Grafikkarte, 1280 × 800, Dorf im Startbild, Zeit je Bild: Niedrig vorher 2,9 s, jetzt 0,5 s, Sehr niedrig 0,15 s. Dreiecke 2,05 Mio., 0,64 Mio., 0,37 Mio. Nur das Verhältnis zählt. Der Prozessor ist nicht der Engpass (60 Bilder bei sechsfach gebremst, Grafik abgeschaltet).
 
 ## Offen
+- Musik: fünf neue Stücke sind nur technisch geprüft (Länge, Lautstärke), D hat sie noch nicht gehört. Reihenfolge und Auswahl je Welt in `ton.js` (`STUECKE`).
 - Bildrate auf echten Geräten: gemessen wurde nur ohne Grafikkarte. Auf Ds rund 4 Jahre altem Tablet (Chrome) lief „Niedrig“ vor dem Umbau vom 01.01.2027 schlecht, die Rückmeldung zur neuen Fassung fehlt noch. Der Dschungelmond zeichnet im gleichen Dorf rund 45 % mehr Dreiecke als das Flusstal. „Hoch“ ist dort noch nicht im Bild geprüft, die Prüfumgebung schafft es nicht.
 - Zusammenspiel über öffentliche Vermittler im echten Internet noch nicht bestätigt, nur mit eigener Vermittlung.
