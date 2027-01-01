@@ -1,11 +1,11 @@
 # GTE4 – Talgrund (Übergabe)
 
 Aufbau-Survival im Browser, allein oder gemeinsam (nie gegeneinander), Vorbild Manor Lords. Wunsch von D: realistische 3D-Grafik, kein Comic, kein Low-Poly.
-Stand 31.12.2026: zwei Welten (Flusstal, Dschungelmond), 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/`, nicht mehr im Startmenü verlinkt, im Archiv und zum schnellen Testen der Oberfläche) spielbar, beide mit demselben Kern und derselben Oberfläche.
+Stand 01.01.2027: zwei Welten (Flusstal, Dschungelmond), 3D-Spiel (`index.html`) und Mockup in der Draufsicht (`mockup/`, nicht mehr im Startmenü verlinkt, im Archiv und zum schnellen Testen der Oberfläche) spielbar, beide mit demselben Kern und derselben Oberfläche.
 
 - **Bauen:** `cd gte4/quelle && npm i && npm run build` schreibt `../index.html` und `../mockup/index.html`. Fertige Datei nie von Hand ändern.
 - **Prüfen:** `node regeln.js` prüft einzelne Regeln, `node test.js [Dörfer] [Jahre] [einfach|normal|hart|unerbittlich] [laut|-] [klug|-] [ab Seed]` lässt einen Bot spielen, `klug` plant voraus. `node stand.js Seed Tage` legt einen gespielten Stand nach `/tmp/stand.json`.
-- **Im Browser:** `?test` gibt `window.spiel` frei, `&seed=202` legt die Karte fest, `&lokal` verbindet Tabs im selben Browser ohne Internet, `&vermittlung=ws://localhost:…` nutzt eine eigene Vermittlung, `&guete=niedrig|mittel|hoch` und `&px=.4` stellen die Grafik.
+- **Im Browser:** `?test` gibt `window.spiel` frei, `&seed=202` legt die Karte fest, `&lokal` verbindet Tabs im selben Browser ohne Internet, `&vermittlung=ws://localhost:…` nutzt eine eigene Vermittlung, `&guete=minimal|niedrig|mittel|hoch` und `&px=.4` stellen die Grafik.
 
 | Datei in `quelle/src/` | Inhalt |
 |---|---|
@@ -64,6 +64,13 @@ Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. 
 - „Am Handy weiterspielen“ (`geraet` in `felder.js`) ist nur ein Platzhalter und sagt das auch. Die technische Verbindung will D noch besprechen.
 - Zoom: `WEIT` in `szene.js`. Dunst hängt über `zoomD` (`gemein.js`) am Abstand der Kamera und nimmt beim Herauszoomen ab.
 
+## Grafikstufen
+`GUETE` in `szene.js`: Sehr niedrig (`minimal`), Niedrig, Mittel, Hoch. Vorauswahl ist überall Niedrig (Wunsch von D), wählbar schon vor dem Laden über „Aktuell / Archiv“ und im Startmenü. Ohne eigene Wahl schaltet das Startbild unter 20 Bildern je Sekunde auf Sehr niedrig.
+- Niedrig und Sehr niedrig laufen über `sparen()` in `gemein.js` (`SPAR` 1 und 2): Rauschen aus einer Textur, kein Nachbearbeiten (Belichtung steckt in `CustomToneMapping`), Boden und Himmel zuletzt gezeichnet, Steine und Kleinteile mit weniger Dreiecken (`duenn()`), Schatten nur in jedem vierten Bild. Wer die Farbstimmung in `fin` ändert, muss `DIREKT` in `gemein.js` mitändern. Neue `ShaderMaterial` brauchen dort `toneMapping()`.
+- Sehr niedrig zusätzlich: keine Schatten (dafür dunkler Boden um Häuser, `hof`-Kanal 3), Lambert statt Standard, keine Normalen, halbes Geländenetz, weniger Gras und ferne Bäume.
+- `passeAn()` senkt bei Ruckeln die Auflösung des 3D-Bilds bis `pxMin`, die Oberfläche bleibt scharf.
+- Gemessen ohne Grafikkarte, 1280 × 800, Dorf im Startbild, Zeit je Bild: Niedrig vorher 2,9 s, jetzt 0,5 s, Sehr niedrig 0,15 s. Dreiecke 2,05 Mio., 0,64 Mio., 0,37 Mio. Nur das Verhältnis zählt. Der Prozessor ist nicht der Engpass (60 Bilder bei sechsfach gebremst, Grafik abgeschaltet).
+
 ## Offen
-- Bildrate auf echten Geräten: gemessen wurde nur ohne Grafikkarte. Das Startbild schaltet bei Ruckeln von selbst eine Stufe herunter. Der Dschungelmond zeichnet im gleichen Dorf rund 45 % mehr Dreiecke als das Flusstal. „Hoch“ ist dort noch nicht im Bild geprüft, die Prüfumgebung schafft es nicht.
+- Bildrate auf echten Geräten: gemessen wurde nur ohne Grafikkarte. Auf Ds rund 4 Jahre altem Tablet (Chrome) lief „Niedrig“ vor dem Umbau vom 01.01.2027 schlecht, die Rückmeldung zur neuen Fassung fehlt noch. Der Dschungelmond zeichnet im gleichen Dorf rund 45 % mehr Dreiecke als das Flusstal. „Hoch“ ist dort noch nicht im Bild geprüft, die Prüfumgebung schafft es nicht.
 - Zusammenspiel über öffentliche Vermittler im echten Internet noch nicht bestätigt, nur mit eigener Vermittlung.
