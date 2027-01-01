@@ -13,10 +13,10 @@ export const NOT = {
   frei: ['sucht Arbeit', 'suchen Arbeit', 'Es wird nichts gebaut. Teilt sie in einem Betrieb ein oder baut etwas.'], steht: ['kann nicht arbeiten', 'können nicht arbeiten', 'Ihr Betrieb steht still.'],
   krank: ['ist krank', 'sind krank', 'Ein Kräuterhaus mit Kräutern heilt sie schneller.', 'heiler'], schwach: ['ist geschwächt', 'sind geschwächt', 'Gutes Essen und Wärme bringen sie wieder auf die Beine.'],
   handel: ['will einen Marktplatz', 'wollen einen Marktplatz', 'Am Handelsplatz kauft und verkauft ihr Waren.', 'handel'], bunt: ['will Abwechslung beim Essen', 'wollen Abwechslung beim Essen', 'Mindestens zwei Sorten auf dem Tisch heben die Stimmung.'], werkz: ['braucht Werkzeug', 'brauchen Werkzeug', 'Mit Werkzeug arbeitet jeder ein Viertel schneller.', 'schmiede'],
-  kapelle: ['wünscht sich eine Kapelle in der Nähe', 'wünschen sich eine Kapelle in der Nähe', 'Sie wirkt im Umkreis von 90 m.', 'kapelle'], schenke: ['wünscht sich eine Schenke', 'wünschen sich eine Schenke', 'Sie braucht einen Wirt und Korn.', 'schenke'], trauer: ['trauert', 'trauern', 'Das klingt mit der Zeit ab, mit Kapelle schneller.'], wegzug: ['will wegziehen', 'wollen wegziehen', 'Die Stimmung ist zu schlecht. Gründe stehen unter „Dorf“.']
+  tafel: ['erwartet mehr Auswahl beim Essen', 'erwarten mehr Auswahl beim Essen', 'Leute im Fachwerkhaus wollen mehrere Sorten. Eine Garküche macht neue Gerichte.', 'kueche'], kapelle: ['wünscht sich eine Kapelle in der Nähe', 'wünschen sich eine Kapelle in der Nähe', 'Sie wirkt im Umkreis von 90 m.', 'kapelle'], schenke: ['wünscht sich eine Schenke', 'wünschen sich eine Schenke', 'Sie braucht einen Wirt und Korn.', 'schenke'], trauer: ['trauert', 'trauern', 'Das klingt mit der Zeit ab, mit Kapelle schneller.'], wegzug: ['will wegziehen', 'wollen wegziehen', 'Die Stimmung ist zu schlecht. Gründe stehen unter „Dorf“.']
 };
-const WUNSCH = new Set(['fachwerk', 'schenke', 'kapelle', 'bunt', 'handel', 'werkz', 'kleid', 'frei', 'trauer']); // Wünsche melden sich nach dem Wegklicken erst später wieder
-const ruhig = /Winter|wächst|Genug|gesund|Nichts|Kein Acker/;
+const WUNSCH = new Set(['fachwerk', 'schenke', 'kapelle', 'bunt', 'tafel', 'handel', 'werkz', 'kleid', 'frei', 'trauer']); // Wünsche melden sich nach dem Wegklicken erst später wieder
+export const ruhig = /Winter|Schonzeit|wächst|Genug|gesund|Nichts|Kein Acker/;
 export const stillstand = (S, g) => !!(g.fe && g.grund && BAU[g.typ].pl && !ruhig.test(g.grund) && K.arbeiter(S, g).length);
 // Einmal je Auswertung rechnen, was für alle gleich ist
 function lage(S) {
@@ -31,7 +31,7 @@ const FRAGE = {
   wasser: (L, a) => a.h && L.n[a.h] && !L.n[a.h].w ? (a.k > 0 ? [2, 'krankw'] : [1, 'brunnen']) : 0,
   arbeit: (L, a) => !K.erw(a) || a.k > 0 ? 0 : a.j ? (L.still.has(a.j) ? [1, 'steht'] : 0) : !L.bau && K.tag(L.S) > 0 ? [1, 'frei'] : 0,
   medizin: (L, a) => a.k > 0 ? [2, 'krank'] : a.g < 45 ? [a.g < 25 ? 2 : 1, 'schwach'] : 0,
-  markt: (L, a) => L.S.vielfalt < 2 && K.tag(L.S) > 0 ? [1, 'bunt'] : !L.da('handel') ? [1, 'handel'] : L.S.rang > 1 && a.j && L.S.res.werkzeug < 1 ? [1, 'werkz'] : 0,
+  markt: (L, a) => L.S.vielfalt < 2 && K.tag(L.S) > 0 ? [1, 'bunt'] : L.haus.get(a.h)?.st === 2 && L.S.vielfalt < K.erwartet(L.S) ? [1, 'tafel'] : !L.da('handel') ? [1, 'handel'] : L.S.rang > 1 && a.j && L.S.res.werkzeug < 1 ? [1, 'werkz'] : 0,
   gemein: (L, a) => L.S.stimmung < 24 ? [2, 'wegzug'] : L.S.trauer > 8 ? [1, 'trauer'] : !a.h || !L.n[a.h] ? 0 : !L.n[a.h].k ? [1, 'kapelle'] : L.S.rang > 1 && !L.n[a.h].s ? [1, 'schenke'] : 0
 };
 // Reihenfolge bei gleicher Stufe: was zuerst weh tut
@@ -40,7 +40,7 @@ export function auswerten(S) {
   const L = lage(S), th = RANGFOLGE.filter(k => offen(S, k)), je = new Map(), zahl = {}, gr = {}; for (const k of th) zahl[k] = [0, 0, 0];
   for (const a of S.leute) { const N = {}; let top = null; for (const k of th) { const r = FRAGE[k](L, a) || [0, '']; N[k] = r; zahl[k][r[0]]++; if (r[0]) { (gr[r[1]] ||= { k: r[1], th: k, st: r[0], ids: [] }).ids.push(a.id); gr[r[1]].st = Math.max(gr[r[1]].st, r[0]); } if (r[0] && (!top || r[0] > top[0])) top = [...r, k]; } je.set(a.id, { N, top }); }
   // Steht das passende Gebäude schon, liegt es an etwas anderem
-  const rat = k => { const [, , t, b] = NOT[k], l = S.geb.filter(g => g.typ === b && g.fe); if (k === 'krank' && l.length) return [l.some(g => K.arbeiter(S, g).length) ? S.res.kraeuter < 1 ? 'Dem Heiler fehlen Kräuter. Sammler bringen sie aus dem Wald.' : 'Der Heiler kümmert sich schon darum.' : 'Im Kräuterhaus arbeitet niemand. Teilt dort jemanden ein.', '']; if (k === 'schenke' && l.length && !l.some(g => g.an)) return ['Eure Schenke steht leer. Sie braucht einen Wirt und Korn.', '']; if (['friert', 'holz', 'hunger', 'vorrat', 'werkz', 'kleid'].includes(k) && l.length) return [t + ' Oder teilt dort mehr Leute ein.', b]; return [t, b]; };
+  const rat = k => { const [, , t, b] = NOT[k], l = S.geb.filter(g => g.typ === b && g.fe); if (k === 'krank' && l.length) return [l.some(g => K.arbeiter(S, g).length) ? S.res.kraeuter < 1 ? 'Dem Heiler fehlen Kräuter. Sammler bringen sie aus dem Wald.' : 'Der Heiler kümmert sich schon darum.' : 'Im Kräuterhaus arbeitet niemand. Teilt dort jemanden ein.', '']; if (k === 'schenke' && l.length && !l.some(g => g.an)) return ['Eure Schenke steht leer. Sie braucht einen Wirt und Korn.', '']; if (['friert', 'holz', 'hunger', 'vorrat', 'werkz', 'kleid', 'tafel'].includes(k) && l.length) return [t + ' Oder teilt dort mehr Leute ein.', b]; return [t, b]; };
   const W = Object.values(gr).map(g => ({ ...g, lang: WUNSCH.has(g.k), n: g.ids.length, text: g.ids.length + ' ' + (g.ids.length === 1 ? 'Mensch ' + NOT[g.k][0] : 'Leute ' + NOT[g.k][1]), rat: rat(g.k)[0], bau: rat(g.k)[1] })).filter(g => g.k !== 'steht'); // stehende Betriebe werden je Betrieb gemeldet
   const st = S.geb.filter(g => stillstand(S, g)), nach = {}; for (const g of st) (nach[g.typ] ||= []).push(g);
   for (const [t, l] of Object.entries(nach)) W.push({ k: 'b_' + t, th: 'arbeit', st: 1, n: l.length, geb: l.map(g => g.id), sy: BAU[t].kat === 'essen' ? 'kat_essen' : BAU[t].kat, text: (l.length > 1 ? l.length + '× ' : '') + BAU[t].n + ' steht still', rat: l[0].grund + '.' });
