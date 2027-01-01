@@ -65,7 +65,7 @@ Rohstoffe bündig oben, nur Symbol und Zahl, Rest beim Draufzeigen oder Halten. 
 - Zoom: `WEIT` in `szene.js`. Dunst hängt über `zoomD` (`gemein.js`) am Abstand der Kamera und nimmt beim Herauszoomen ab.
 
 ## Grafikstufen
-`GUETE` in `szene.js`: Sehr niedrig (`minimal`), Niedrig, Mittel, Hoch. Vorauswahl ist überall Niedrig (Wunsch von D), wählbar schon vor dem Laden über „Aktuell / Archiv“ und im Startmenü. Ohne eigene Wahl schaltet das Startbild unter 20 Bildern je Sekunde auf Sehr niedrig.
+`GUETE` in `szene.js`: Sehr niedrig (`minimal`), Niedrig, Mittel, Hoch. Vorauswahl ist überall Niedrig (Wunsch von D), wählbar über die kleine Auswahl oben rechts auf beiden Startseiten (`gwahl()`, Wunsch von D: klein und modern). Ohne eigene Wahl schaltet das Startbild unter 20 Bildern je Sekunde auf Sehr niedrig.
 - Niedrig und Sehr niedrig laufen über `sparen()` in `gemein.js` (`SPAR` 1 und 2): Rauschen aus einer Textur, kein Nachbearbeiten (Belichtung steckt in `CustomToneMapping`), Boden und Himmel zuletzt gezeichnet, Steine und Kleinteile mit weniger Dreiecken (`duenn()`), Schatten nur in jedem vierten Bild. Wer die Farbstimmung in `fin` ändert, muss `DIREKT` in `gemein.js` mitändern. Neue `ShaderMaterial` brauchen dort `toneMapping()`.
 - Sehr niedrig zusätzlich: keine Schatten (dafür dunkler Boden um Häuser, `hof`-Kanal 3), Lambert statt Standard, keine Normalen, halbes Geländenetz, weniger Gras und ferne Bäume.
 - `passeAn()` senkt bei Ruckeln die Auflösung des 3D-Bilds bis `pxMin`, die Oberfläche bleibt scharf.
